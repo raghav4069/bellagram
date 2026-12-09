@@ -1,0 +1,57 @@
+const express=require('express'),http=require('http'),fs=require('fs'),crypto=require('crypto');
+const bcrypt=require('bcryptjs'),jwt=require('jsonwebtoken'),multer=require('multer'),{Pool}=require('pg'),{WebSocketServer}=require('ws');
+const {VIS}=require('./visible'),path=require('path');
+const {DATABASE_URL,JWT_SECRET,PORT=3000,UPLOAD_DIR='./uploads'}=process.env;
+if(!DATABASE_URL||!JWT_SECRET||JWT_SECRET.length<32)throw new Error('Set DATABASE_URL and JWT_SECRET (32+ chars)');
+const db=new Pool({connectionString:DATABASE_URL}),app=express(),server=http.createServer(app);
+fs.mkdirSync(UPLOAD_DIR,{recursive:true});
+const types={'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp','video/mp4':'.mp4','video/webm':'.webm'};
+const upload=multer({storage:multer.diskStorage({destination:UPLOAD_DIR,filename:(r,f,cb)=>cb(null,crypto.randomUUID()+types[f.mimetype])}),
+ limits:{fileSize:50e6},fileFilter:(r,f,cb)=>cb(null,!!types[f.mimetype])});
+app.use((q,s,n)=>{s.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'strict-origin-when-cross-origin'});n()});
+app.use(express.json({limit:'20kb'}),express.static('public'));
+app.use('/uploads',express.static(UPLOAD_DIR));
+const parseDob=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d)))return null;const t=new Date(d+'T00:00:00Z');return isNaN(t)||t.toISOString().slice(0,10)!==d?null:t};
+const ageOf=t=>{const n=new Date();let a=n.getUTCFullYear()-t.getUTCFullYear();if(n.getUTCMonth()<t.getUTCMonth()||(n.getUTCMonth()==t.getUTCMonth()&&n.getUTCDate()<t.getUTCDate()))a--;return a};
+const wrap=f=>(q,s,n)=>f(q,s).catch(n);
+const verify=t=>jwt.verify(t,JWT_SECRET).id;
+const auth=(q,s,n)=>{try{q.uid=verify((q.headers.authorization||'').slice(7));n()}catch{s.status(401).json({error:'Log in again'})}};
+const hits=new Map();setInterval(()=>hits.clear(),60000).unref();
+const limit=(q,s,n)=>{const c=(hits.get(q.ip)||0)+1;hits.set(q.ip,c);c>20?s.status(429).json({error:'Too many attempts. Wait a minute'}):n()};
+const token=id=>({token:jwt.sign({id},JWT_SECRET,{expiresIn:'30d'})});
+app.get('/health',wrap(async(q,s)=>{await db.query('select 1');s.json({ok:true})}));
+app.post('/api/register',limit,wrap(async(q,s)=>{const{username,password,dob,country}=q.body;
+ if(!/^[a-z0-9_]{3,20}$/.test(username)||typeof password!='string'||password.length<8)return s.status(400).json({error:'Username: 3-20 of a-z 0-9 _. Password: 8+'});
+ const t=parseDob(dob);if(!t)return s.status(400).json({error:'Enter your date of birth'});
+ const age=ageOf(t);if(age<0||age>120)return s.status(400).json({error:'Enter a valid date of birth'});
+ if(age<13)return s.status(400).json({error:'You must be at least 13 years old to create an account'});
+ if(!/^[A-Z]{2}$/.test(String(country)))return s.status(400).json({error:'Choose your country'});
+ const r=await db.query('insert into users(username,hash,dob,country) values($1,$2,$3,$4) on conflict do nothing returning id',[username,await bcrypt.hash(password,12),dob,country]);
+ r.rows[0]?s.status(201).json(token(r.rows[0].id)):s.status(409).json({error:'Username taken'})}));
+app.post('/api/login',limit,wrap(async(q,s)=>{const u=(await db.query('select * from users where username=$1',[q.body.username])).rows[0];
+ if(u&&await bcrypt.compare(String(q.body.password),u.hash)){if(u.deactivated)await db.query('update users set deactivated=false where id=$1',[u.id]);return s.json(token(u.id))}
+ s.status(401).json({error:'Wrong username or password'})}));
+app.get('/api/posts',auth,wrap(async(q,s)=>s.json((await db.query(`select p.id,u.username,p.body,p.media,p.created,p.close_only close,p.thumb,
+ (select count(*) from likes l where l.post_id=p.id)::int likes,exists(select 1 from likes l where l.post_id=p.id and l.user_id=$1) liked,
+ exists(select 1 from saved sv where sv.kind='post' and sv.item_id=p.id and sv.user_id=$1) saved,(select count(*) from comments c where c.post_id=p.id)::int comments
+ from posts p join users u on u.id=p.user_id where ${VIS} and not exists(select 1 from user_lists m where m.kind='muted' and m.user_id=$1 and m.target=p.user_id) order by p.id desc limit 50`,[q.uid])).rows)));
+app.post('/api/posts',auth,upload.single('media'),wrap(async(q,s)=>{const body=String(q.body?.body||'').slice(0,2000),media=q.file?'/uploads/'+q.file.filename:null;
+ if(!body&&!media)return s.status(400).json({error:'Add text, a photo or a video'});
+ await db.query('insert into posts(user_id,body,media,close_only) values($1,$2,$3,$4)',[q.uid,body,media,q.body?.close==='1']);s.status(201).json({media})}));
+const sockets=new Map();
+app.get('/api/messages/:name',auth,wrap(async(q,s)=>s.json((await db.query(`select (m.sender=$1) mine,m.body from messages m join users u on u.username=$2
+ where (m.sender=$1 and m.recipient=u.id) or (m.recipient=$1 and m.sender=u.id) order by m.id desc limit 100`,[q.uid,q.params.name])).rows.reverse())));
+app.post('/api/messages/:name',auth,wrap(async(q,s)=>{const body=String(q.body.body||'').slice(0,2000),to=(await db.query('select id from users where username=$1',[q.params.name])).rows[0];
+ if(!to||!body)return s.status(400).json({error:'Check the username and message'});
+ const blocked=await db.query("select 1 from user_lists where kind='blocked' and ((user_id=$1 and target=$2) or (user_id=$2 and target=$1))",[q.uid,to.id]);
+ if(blocked.rowCount)return s.status(403).json({error:'You cannot message this person'});
+ const pref=(await db.query('select settings from users where id=$1',[to.id])).rows[0].settings;
+ if(pref.msgFrom==='following'&&!(await db.query('select 1 from user_follows where follower=$1 and followee=$2 and approved',[to.id,q.uid])).rowCount)return s.status(403).json({error:'This person is not accepting messages from you'});
+ await db.query('insert into messages(sender,recipient,body) values($1,$2,$3)',[q.uid,to.id,body]);
+ sockets.get(to.id)?.forEach(w=>w.send('message'));s.status(201).json({ok:true})}));
+require('./discover')(app,db,auth,wrap,sockets);require('./social')(app,db,auth,wrap);require('./account')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./growth')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});
+app.use((e,q,s,n)=>{console.error(e.message);s.status(e.status||500).json({error:'Request failed'})});
+new WebSocketServer({server,path:'/ws',maxPayload:2048}).on('connection',w=>{const t=setTimeout(()=>w.close(),5000);
+ w.once('message',m=>{try{const id=verify(String(m));clearTimeout(t);if(!sockets.has(id))sockets.set(id,new Set());sockets.get(id).add(w);w.on('close',()=>sockets.get(id).delete(w));w.send('ready')}catch{w.close()}})});
+db.query(fs.readFileSync(__dirname+'/schema.sql','utf8')).then(()=>server.listen(PORT,()=>console.log('listening',PORT))).catch(e=>{console.error(e);process.exit(1)});
+process.on('SIGTERM',()=>process.exit(0));
