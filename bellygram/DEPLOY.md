@@ -38,6 +38,8 @@ cd bellygram
 DB_PASSWORD=REPLACE_WITH_A_LONG_RANDOM_PASSWORD
 JWT_SECRET=REPLACE_WITH_A_RANDOM_SECRET_AT_LEAST_32_CHARACTERS
 YOUTUBE_API_KEY=
+SPOTIFY_CLIENT_ID=
+SPOTIFY_CLIENT_SECRET=
 ```
 
 Use unique secret values; do not reuse or post them in chats or GitHub. Keep `.env` on the server only.
@@ -86,7 +88,7 @@ docker compose logs --tail 50 api
 - **Port:** 3000 (HTTP inside the VM/container).
 - **Persistent data:** Docker volumes `pg` (PostgreSQL) and `uploads` (profile photos, posts, reels, stories). Back up both before upgrades or VM changes.
 - **Admin:** the default admin username is `raghavgaur`. Create that account during first setup. Do not share its password.
-- **Music:** notes currently store a track name or Spotify link as text. Full Spotify-catalog playback in the background is not included; that requires Spotify developer authorization and a compliant playback integration, plus user interaction. Browsers also restrict autoplay with sound.
+- **Music:** Spotify search requires `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` on the server. Playback is through Spotify's official interactive embed; it is not an unrestricted background soundtrack. Browser autoplay with sound may require a tap.
 - **Testing:** this package has had JavaScript syntax checks. It has not been run against a live PostgreSQL database or deployed to your Freestyle account from this environment. Run the commands above and inspect the API logs for deployment-specific errors.
 
 ## Updating an existing Freestyle deployment
@@ -103,8 +105,9 @@ git push origin main
 On the Freestyle VM, run:
 
 ```bash
+# Keep the existing server-side .env file; add Spotify values there if enabling search.
+GIT_SSH_COMMAND="ssh -i ~/.ssh/bellygram_deploy -o IdentitiesOnly=yes" git -C /home/ubuntu/bellagram pull origin main
 cd /home/ubuntu/bellagram/bellygram
-git pull origin main
 docker compose up -d --build
 docker compose ps
 docker compose logs --tail=60 api
@@ -127,6 +130,21 @@ docker compose logs --tail=80 api
 
 The sync runs at startup and periodically. An empty key means the YouTube feed cannot be populated.
 
-### Music playback limitation
+## Spotify search and player update (2026-12-10)
 
-Notes and stories can store a track title or a direct audio-file URL. The editor can preview direct MP3, M4A, OGG, or WAV URLs, and story playback exposes native audio controls. A Spotify/Instagram track name or ordinary share URL is not a playable audio stream. Full licensed music catalog playback requires a music-provider integration, provider credentials/authorization, and playback rights; browsers also require user interaction before audible playback.
+This update adds a Spotify platform in Reels and a Spotify search picker in the Create menu and Notes editor. Spotify search uses the official Web API with server-side Client Credentials; keep the Client Secret only in the server `.env` file. Create a Spotify developer app (subject to Spotify's current developer-account eligibility) and set these two additional values in the existing VM `.env`; keep the existing `DB_PASSWORD` and `JWT_SECRET` lines unchanged:
+
+```dotenv
+SPOTIFY_CLIENT_ID=your_client_id
+SPOTIFY_CLIENT_SECRET=your_client_secret
+```
+
+The compose file passes these values to the API container. After updating `.env`, rebuild the service:
+
+```bash
+docker compose up -d --build
+```
+
+If no Spotify credentials are configured, search will show a setup message, but users can still paste an ordinary `https://open.spotify.com/...` link and share it as a Spotify embed. Spotify decides which playback experience is available to each listener. Some tracks may have a music video in the official embed. This is not a way to stream Spotify audio as an unrestricted background soundtrack: Spotify playback remains in its official interactive player, and Spotify content must not be synchronized with user-uploaded video or story media. The Spotify Web Playback SDK has additional eligibility requirements, including Premium, and is not enabled here.
+
+YouTube Shorts are refreshed from the configured YouTube Data API every three hours. The feed order is shuffled using the viewer's account ID and current hour, so accounts do not all receive the same first reel. The home feed now includes a mixed selection of public posts and reels. Reel players use a larger vertical layout; Instagram is shown in its official embed frame. Audible autoplay is controlled by browser policies, so a viewer may need to tap Play or unmute once.

@@ -19,7 +19,7 @@ Bellygram is an Instagram-style social app with a Node.js/Express API, PostgreSQ
 
 ## Important music limitation
 
-The notes editor can store a track name or Spotify URL as note text, but this package does **not** include full Spotify-catalog background playback. That requires a properly authorized music-provider integration, user interaction, and compliance with the provider's playback rules. Browser autoplay with sound is also restricted. Do not treat the text field as a working music player.
+Spotify search uses the official Web API when `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` are configured on the server. Songs and eligible music videos play through Spotify's official embed; playback availability depends on Spotify's rules and the listener's account. Spotify content is not provided as synchronized background audio for uploaded videos or stories.
 
 ## Run locally
 
@@ -40,3 +40,8 @@ See [DEPLOY.md](DEPLOY.md) for GitHub and Freestyle deployment steps. The app li
 ## Validation status
 
 JavaScript syntax checks passed for `public/app.js`, `growth.js`, `server.js`, `account.js`, and `social.js`. This environment did not have Docker, PostgreSQL, or installed npm dependencies, so live database, browser end-to-end, and Freestyle deployment tests could not be run.
+
+
+### Spotify and reels
+
+The Create (+) menu includes Instagram Reel links and Spotify music/video links. Spotify catalog search is enabled by setting `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` in the server `.env`; without those keys, Spotify links can still be pasted and embedded. Playback is provided by Spotify's official player and may depend on the listener's account and region. Spotify content is not synchronized as background audio with uploaded videos or stories. YouTube Shorts refresh every three hours, and the reels feed is varied per account.

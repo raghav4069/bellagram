@@ -1,6 +1,8 @@
 const CATS=['comedy','gaming','music','food','sports','tech'];
 module.exports=(app,db,auth,wrap,sockets)=>{
- const{YOUTUBE_API_KEY:key,YT_API_BASE:base='https://www.googleapis.com/youtube/v3'}=process.env;
+ const{YOUTUBE_API_KEY:key,YT_API_BASE:base='https://www.googleapis.com/youtube/v3',SPOTIFY_CLIENT_ID:spId,SPOTIFY_CLIENT_SECRET:spSecret}=process.env;
+ let spToken='',spExpires=0;
+ async function spotifyAccess(){if(spToken&&Date.now()<spExpires-60000)return spToken;if(!spId||!spSecret)throw new Error('Spotify search is not configured. Add Spotify Client ID and Client Secret to the server environment.');const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{Authorization:'Basic '+Buffer.from(spId+':'+spSecret).toString('base64'),'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=client_credentials'});if(!r.ok)throw new Error('Spotify authorization failed ('+r.status+')');const d=await r.json();spToken=d.access_token;spExpires=Date.now()+(d.expires_in||3600)*1000;return spToken;}
  const yt=async(path,p)=>{const r=await fetch(`${base}/${path}?${new URLSearchParams({...p,key})}`);if(!r.ok)throw new Error('YouTube '+r.status);return r.json()};
  const seconds=d=>{const m=/^PT(?:(\d+)M)?(?:(\d+)S)?$/.exec(d);return m?(+m[1]||0)*60+(+m[2]||0):1e9};
  async function sync(){
@@ -16,20 +18,39 @@ module.exports=(app,db,auth,wrap,sockets)=>{
      [v.id,v.snippet.channelTitle,v.snippet.title,c,(v.snippet.tags||[]).slice(0,5).map(t=>t.toLowerCase())]);}
   }catch(e){console.error('sync',c,e.message)}}
  }
- setTimeout(()=>sync().catch(console.error),1000);setInterval(()=>sync().catch(console.error),6*3600e3).unref(); // 24 searches/day
- app.post('/api/reels',auth,wrap(async(q,s)=>{const{url,creator,category,title='',tags=''}=q.body;
-  const m=/^https:\/\/(?:www\.)?instagram\.com\/reels?\/([\w-]{5,40})\/?(?:\?.*)?$/.exec(url);
-  if(!m||!/^[\w.]{1,30}$/.test(creator)||!CATS.includes(category))return s.status(400).json({error:'Need a public Reel link, creator handle and category'});
-  const r=await db.query(`insert into reels(platform,ref,creator,title,category,tags) values('instagram',$1,$2,$3,$4,$5) on conflict do nothing`,
-   [m[1],creator,String(title).slice(0,150),category,String(tags).toLowerCase().match(/\w+/g)?.slice(0,5)||[]]);
+ setTimeout(()=>sync().catch(console.error),1000);setInterval(()=>sync().catch(console.error),3*60*60e3).unref(); // refresh public Shorts every three hours (8 refresh cycles/day)
+ app.get('/api/spotify/search',auth,wrap(async(q,s)=>{
+  const term=String(q.query.q||'').trim().slice(0,100);if(!term)return s.json({items:[]});
+  if(!spId||!spSecret)return s.status(503).json({error:'Spotify search is not configured yet. Add Spotify Client ID and Client Secret to the server environment.'});
+  const access=await spotifyAccess(),r=await fetch('https://api.spotify.com/v1/search?'+new URLSearchParams({q:term,type:'track,album,playlist',limit:'12'}),{headers:{Authorization:'Bearer '+access}});
+  if(!r.ok)throw new Error('Spotify search failed ('+r.status+')');const d=await r.json(),items=[];
+  for(const x of d.tracks?.items||[])items.push({type:'track',title:x.name,subtitle:(x.artists||[]).map(a=>a.name).join(', '),url:x.external_urls?.spotify,image:x.album?.images?.[2]?.url||x.album?.images?.[0]?.url});
+  for(const x of d.albums?.items||[])items.push({type:'album',title:x.name,subtitle:(x.artists||[]).map(a=>a.name).join(', ')+' · Album',url:x.external_urls?.spotify,image:x.images?.[2]?.url||x.images?.[0]?.url});
+  for(const x of d.playlists?.items||[])if(x)items.push({type:'playlist',title:x.name,subtitle:(x.owner?.display_name||'Spotify')+' · Playlist',url:x.external_urls?.spotify,image:x.images?.[0]?.url});
+  s.json({items:items.filter(x=>x.url).slice(0,18)});
+ }));
+ app.post('/api/reels',auth,wrap(async(q,s)=>{
+  const{url,creator='',category='music',title='',description='',tags='',platform='instagram'}=q.body;
+  if(platform==='spotify'){
+   let u;try{u=new URL(String(url||''))}catch{return s.status(400).json({error:'Paste a valid Spotify link'})}
+   const m=u.hostname==='open.spotify.com'&&u.pathname.match(/^\/(track|album|playlist|artist|show|episode)\/([A-Za-z0-9]+)\/?$/);
+   if(!m)return s.status(400).json({error:'Use a Spotify track, album, playlist, artist, show or episode link'});
+   const clean=`https://open.spotify.com/${m[1]}/${m[2]}`;
+   const r=await db.query(`insert into reels(platform,ref,creator,title,description,category,tags,owner) values('spotify',$1,$2,$3,$4,'music',$5,$6) on conflict(platform,ref) do update set title=excluded.title,description=excluded.description,tags=excluded.tags returning id`,[clean,'Spotify',String(title||'Spotify').slice(0,150),String(description||'').slice(0,1000),String(tags).toLowerCase().match(/[a-z0-9_]+/g)?.slice(0,10)||[],q.uid]);
+   sockets.forEach(set=>set.forEach(w=>w.send('reel')));return s.status(201).json({ok:true,id:r.rows[0].id});
+  }
+  const m=/^https:\/\/(?:www\.)?instagram\.com\/(?:reel|reels)\/([\w-]{5,40})\/?(?:\?.*)?$/.exec(String(url||''));
+  if(!m|| (creator&&!/^[\w.]{1,30}$/.test(creator)) || !CATS.includes(category))return s.status(400).json({error:'Need a public Instagram Reel link and a valid category'});
+  const r=await db.query(`insert into reels(platform,ref,creator,title,description,category,tags,owner) values('instagram',$1,$2,$3,$4,$5,$6,$7) on conflict do nothing`,[m[1],creator||'instagram',String(title).slice(0,150),String(description||'').slice(0,1000),category,String(tags).toLowerCase().match(/[a-z0-9_]+/g)?.slice(0,10)||[],q.uid]);
   if(r.rowCount)sockets.forEach(set=>set.forEach(w=>w.send('reel')));
-  s.status(r.rowCount?201:409).json(r.rowCount?{ok:true}:{error:'Already in the directory'})}));
+  s.status(r.rowCount?201:409).json(r.rowCount?{ok:true}:{error:'Already in the directory'});
+ }));
  app.get('/api/reels',auth,wrap(async(q,s)=>{
   await db.query(`insert into reels(platform,ref,creator,title,category) select 'bellygram',p.media,u.username,left(p.body,150),'general' from posts p join users u on u.id=p.user_id where not u.private and not u.deactivated and not p.close_only and p.media ~ '\\.(mp4|webm)$' on conflict do nothing`);
   const{tab='foryou',category='',search=''}=q.query,page=Math.max(0,parseInt(q.query.page)||0),args=[q.uid,String(category),String(search).toLowerCase(),String(q.query.platform||'')];
   const where=tab=='following'?'and exists(select 1 from follows f where f.user_id=$1 and f.platform=r.platform and f.creator=r.creator)':'';
-  const order=tab=='trending'?'opens desc,':tab=='foryou'?'(category in(select category from interests where user_id=$1)) desc,':'';
-  s.json((await db.query(`select id,platform,ref,thumb,creator,title,category,tags,(select count(*) from reel_likes x where x.reel_id=r.id)::int likes,exists(select 1 from reel_likes x where x.reel_id=r.id and x.user_id=$1) liked,exists(select 1 from saved sv where sv.kind='reel' and sv.item_id=r.id and sv.user_id=$1) saved from reels r where $1::int>0 and ($2='' or category=$2) and ($4='' or platform=$4) and ($3='' or strpos(lower(title||' '||creator),$3)>0 or $3=any(tags)) ${where} order by ${order} added desc,id desc limit 5 offset ${page*5}`,args)).rows)}));
+  const shuffle="md5(r.id::text || $1::text || date_trunc('hour',now())::text)";const order=tab=='trending'?'opens desc,added desc,id desc':tab=='foryou'?`(category in(select category from interests where user_id=$1)) desc,${shuffle}`:shuffle;
+  s.json((await db.query(`select id,platform,ref,thumb,creator,title,description,category,tags,added,(select count(*) from reel_likes x where x.reel_id=r.id)::int likes,exists(select 1 from reel_likes x where x.reel_id=r.id and x.user_id=$1) liked,exists(select 1 from saved sv where sv.kind='reel' and sv.item_id=r.id and sv.user_id=$1) saved from reels r where $1::int>0 and ($2='' or category=$2) and ($4='' or platform=$4) and ($3='' or strpos(lower(title||' '||creator),$3)>0 or $3=any(tags)) ${where} order by ${order} limit 5 offset ${page*5}`,args)).rows)}));
  app.post('/api/reels/:id/open',auth,wrap(async(q,s)=>{await db.query('update reels set opens=opens+1 where id=$1',[parseInt(q.params.id)||0]);s.json({})}));
  app.post('/api/follow',auth,wrap(async(q,s)=>{await db.query('insert into follows values($1,$2,$3) on conflict do nothing',[q.uid,String(q.body.platform),String(q.body.creator)]);s.json({})}));
  app.post('/api/interests',auth,wrap(async(q,s)=>{await db.query('delete from interests where user_id=$1',[q.uid]);

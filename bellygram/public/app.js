@@ -94,7 +94,21 @@ async function home(){const feed=h('div'),side=h('aside',{className:'side'}),
  $('#view').append(h('div',{className:'hm'},h('div',{},stories,feed),side));
  side.append(h('div',{className:'srow'},av(me,'md'),h('div',{className:'grow'},nameLink(me)),h('button',{className:'link sm',onclick:switchDlg},'Switch')),h('b',{className:'mut'},'Suggested for you'));
  api('suggested').then(l=>side.append(...l.map(u=>h('div',{className:'srow'},av(u.username),h('div',{className:'grow'},nameLink(u.username)),followBtn(u.username))),h('div',{className:'mut sm'},'\u00a9 2026 Bellygram'))).catch(()=>{});
- const ps=await api('posts');feed.replaceChildren(...(ps.length?ps.map(post):[h('div',{className:'empty'},h('h3',{},'No posts yet'),'Tap Create to share the first one.')]))}
+ const [ps,rs]=await Promise.all([api('posts'),api('reels?page=0')]);
+ const cards=ps.map(p=>({id:'p'+p.id,created:p.created,node:post(p)}));
+ rs.forEach(r=>cards.push({id:'r'+r.id,created:r.added||r.created||'',node:homeReelCard(r)}));
+ cards.sort((a,b)=>new Date(b.created||0)-new Date(a.created||0));
+ feed.replaceChildren(...(cards.length?cards.map(x=>x.node):[h('div',{className:'empty'},h('h3',{},'No posts or reels yet'),'Share a post, story or reel to get started.')]))}
+function homeReelCard(r){
+ const card=h('article',{className:'post home-reel-card'}),media=h('div',{className:'home-reel-media'});let el;
+ if(r.platform==='youtube')el=h('iframe',{src:'https://www.youtube-nocookie.com/embed/'+r.ref+'?playsinline=1&rel=0',title:r.title||'YouTube Short',allow:'encrypted-media; picture-in-picture; fullscreen',allowFullscreen:true,loading:'lazy'});
+ else if(r.platform==='instagram')el=h('iframe',{src:`https://www.instagram.com/reel/${encodeURIComponent(r.ref)}/embed/`,title:r.title||'Instagram Reel',allow:'encrypted-media; picture-in-picture; fullscreen',allowFullscreen:true,loading:'lazy'});
+ else if(r.platform==='bellygram')el=h('video',{src:r.ref,poster:r.thumb||'',controls:true,playsInline:true,preload:'metadata'});
+ else el=player(r);
+ media.append(el);
+ card.append(h('div',{className:'ph'},av(r.creator),r.platform==='spotify'?h('b',{},'Spotify'):nameLink(r.creator),h('span',{className:'badge'},r.platform),h('span',{className:'grow'}),h('button',{className:'btn',onclick:()=>{rq={tab:'foryou',platform:r.platform,category:'',search:''};go('reels')}},'More reels')),
+  media,h('div',{className:'pbody'},h('b',{},r.title||'Reel'),r.description?h('div',{className:'tx'},r.description):null,h('div',{className:'tx'},(r.tags||[]).map(t=>'#'+t).join(' '))));return card
+}
 function post(p){
  const art=h('article',{className:'post'}),likes=h('div',{style:'font-weight:700'}),
  heart=h('button',{className:'ab heart',title:'Like',onclick:async()=>{try{await api(`posts/${p.id}/like`,{});p.liked=!p.liked;p.likes+=p.liked?1:-1;paint()}catch{}}},ic('heart')),
@@ -135,15 +149,37 @@ async function notifs(){const l=await api('notifications'),rq_=await api('reques
  $('#view').append(h('div',{style:'max-width:600px;margin:0 auto;padding:0 12px'},h('div',{className:'bar'},h('h2',{},'Notifications')),reqs.length?[h('b',{},'Follow requests'),...reqs,h('hr',{style:'margin:12px 0'})]:null,...(l.length?l.map(n=>h('div',{className:'srow',style:'padding:10px 0'},av(n.username,'md'),h('div',{},nameLink(n.username),' '+(T[n.kind]||''),h('div',{className:'mut sm'},ago(n.created))))):[h('div',{className:'empty'},'No notifications yet.')])))}
 
 /* ---------- reels ---------- */
-function player(r){const ref='https://www.youtube.com/embed/'+r.ref+'?playsinline=1&autoplay=1&mute=1&rel=0';
- if(r.platform=='youtube')return h('iframe',{src:ref,referrerPolicy:'strict-origin-when-cross-origin',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowFullscreen:true});
- if(r.platform=='bellygram')return h('video',{src:r.ref,poster:r.thumb||'',controls:true,playsInline:true,loop:true,muted:true,autoplay:true});
- const b=h('blockquote',{className:'instagram-media'});b.dataset.instgrmPermalink=`https://www.instagram.com/reel/${r.ref}/`;b.dataset.instgrmVersion='14';b.append(h('a',{href:b.dataset.instgrmPermalink},'View on Instagram'));return b}
+function spotifyEmbedUrl(value){
+ try{const u=new URL(String(value||''));if(!['open.spotify.com','www.open.spotify.com'].includes(u.hostname))return'';
+  const m=u.pathname.match(/^\/(track|album|playlist|artist|show|episode)\/([A-Za-z0-9]+)\/?$/);return m?`https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`:'';
+ }catch{return''}
+}
+async function spotifySearchInto(query,container,onPick){
+ const term=query.trim();if(!term){container.replaceChildren(h('div',{className:'mut sm'},'Type a song or artist first.'));return}
+ container.replaceChildren(h('div',{className:'mut sm'},'Searching Spotify…'));
+ try{const data=await api('spotify/search?q='+encodeURIComponent(term));
+  container.replaceChildren(...(data.items.length?data.items.map(item=>h('button',{className:'spotify-result',onclick:()=>onPick(item)},item.image?h('img',{src:item.image,alt:''}):null,h('span',{},h('b',{},item.title),h('small',{},item.subtitle)))):[h('div',{className:'mut sm'},'No results found. Try another search.')]))
+ }catch(e){container.replaceChildren(h('div',{className:'err'},e.error||'Spotify search is unavailable.'))}
+}
+function addSpotifyDlg(){
+ const search=h('input',{className:'inp',placeholder:'Search songs, artists, albums or playlists'}),results=h('div',{className:'spotify-results'}),url=h('input',{className:'inp',placeholder:'Or paste a Spotify link'}),title=h('input',{className:'inp',placeholder:'Title'}),desc=h('textarea',{className:'inp',placeholder:'Description (optional)',maxLength:1000}),tags=h('input',{className:'inp',placeholder:'Tags (optional)'}),preview=h('div',{className:'spotify-preview'}),err=h('div',{className:'err'});
+ const show=()=>{const src=spotifyEmbedUrl(url.value);preview.replaceChildren(src?h('iframe',{src,title:'Spotify preview',allow:'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',allowFullscreen:true,loading:'lazy'}):null)};
+ const pick=x=>{url.value=x.url;title.value=x.title;show()};
+ const searchBtn=h('button',{className:'btn',onclick:()=>spotifySearchInto(search.value,results,pick)},'Search');search.onkeydown=e=>{if(e.key==='Enter')searchBtn.click()};url.oninput=show;
+ const d=modal([h('div',{className:'mt'},'Share Spotify music or video'),h('div',{className:'spotify-search-row'},search,searchBtn),results,url,title,desc,tags,preview,h('div',{className:'mut sm'},'Playback is handled by Spotify’s official player. Eligible tracks may include a music video. Spotify tracks cannot be synchronized as background sound with your own video or story.'),err,
+  h('button',{className:'btn pri full',onclick:async()=>{if(!spotifyEmbedUrl(url.value)){err.textContent='Choose a search result or paste a valid open.spotify.com link.';return}try{await api('reels',{platform:'spotify',url:url.value,title:title.value||'Spotify',description:desc.value,tags:tags.value});d.close();rq.platform='spotify';go('reels')}catch(e){err.textContent=e.error||'Could not share Spotify link'}}},'Share Spotify'),h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')],'wide');
+}
+function player(r){
+ if(r.platform=='spotify')return h('iframe',{className:'spotify-player',src:spotifyEmbedUrl(r.ref),title:r.title||'Spotify player',allow:'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',allowFullscreen:true,loading:'lazy'});
+ if(r.platform=='youtube')return h('iframe',{src:'https://www.youtube-nocookie.com/embed/'+r.ref+'?playsinline=1&autoplay=1&mute=0&rel=0',referrerPolicy:'strict-origin-when-cross-origin',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowFullscreen:true,title:r.title||'YouTube Short'});
+ if(r.platform=='bellygram'){const v=h('video',{src:r.ref,poster:r.thumb||'',controls:true,playsInline:true,loop:true,muted:false,autoplay:true,preload:'metadata'});v.volume=1;return v}
+ return h('iframe',{className:'instagram-player',src:`https://www.instagram.com/reel/${encodeURIComponent(r.ref)}/embed/`,title:r.title||'Instagram Reel',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowFullscreen:true,loading:'lazy',referrerPolicy:'strict-origin-when-cross-origin'});
+}
 const orig=r=>r.platform=='youtube'?'https://www.youtube.com/watch?v='+r.ref:r.platform=='instagram'?`https://www.instagram.com/reel/${r.ref}/`:r.ref;
 addEventListener('keydown',e=>{if(view=='reels'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&(e.key=='ArrowDown'||e.key=='ArrowUp')){e.preventDefault();$('#rv')?.scrollBy({top:(e.key=='ArrowDown'?1:-1)*$('#rv').clientHeight,behavior:reduce()?'auto':'smooth'})}});
 function reels(){let page=0,busy=0,done=0;const feed=h('div',{id:'rv'}),
  type=h('select',{className:'inp reel-filter','aria-label':'Reel type'},h('option',{value:'foryou'},'For you'),h('option',{value:'trending'},'Trending'),h('option',{value:'following'},'Following')),
- platform=h('select',{className:'inp reel-filter','aria-label':'Platform'},h('option',{value:''},'All platforms'),h('option',{value:'instagram'},'Instagram'),h('option',{value:'youtube'},'YouTube'),h('option',{value:'bellygram'},'Bellygram')),
+ platform=h('select',{className:'inp reel-filter','aria-label':'Platform'},h('option',{value:''},'All platforms'),h('option',{value:'instagram'},'Instagram'),h('option',{value:'youtube'},'YouTube'),h('option',{value:'bellygram'},'Bellygram'),h('option',{value:'spotify'},'Spotify')),
  step=d=>feed.scrollBy({top:d*feed.clientHeight,behavior:reduce()?'auto':'smooth'});
  type.value=rq.tab||'foryou';platform.value=rq.platform||'';
  const filters=h('div',{className:'reel-filters'},h('label',{},h('span',{},'Type'),type),h('label',{},h('span',{},'Platform'),platform));
@@ -151,21 +187,18 @@ function reels(){let page=0,busy=0,done=0;const feed=h('div',{id:'rv'}),
  const seen=new IntersectionObserver(es=>es.forEach(e=>{const box=e.target.querySelector('.pl');if(e.isIntersecting){if(!box.firstChild){box.append(player(e.target.r));window.instgrm?.Embeds.process()}if(!e.target.nextSibling)more()}else box.replaceChildren()}),{root:feed,threshold:.6});
  $('#view').append(h('div',{className:'reels-page'},h('div',{className:'reels-head'},h('h2',{},'Reels'),filters),h('div',{className:'rw'},feed,h('div',{className:'arrows'},h('button',{title:'Previous',onclick:()=>step(-1)},ic('up')),h('button',{title:'Next',onclick:()=>step(1)},ic('down'))))));
  async function more(){if(busy||done)return;busy=1;try{const l=await api('reels?'+new URLSearchParams({tab:rq.tab||'foryou',platform:rq.platform||'',page}));page++;done=l.length<5;
-  if(page==1&&!l.length)feed.append(h('div',{className:'empty'},rq.platform=='youtube'?'No YouTube Shorts are available. Check that a YouTube Data API key is configured on the server.':'No reels here yet. Use the + button to add a reel.'));
+  if(page==1&&!l.length)feed.append(h('div',{className:'empty'},rq.platform=='youtube'?'No YouTube Shorts are available. Check that a YouTube Data API key is configured on the server.':rq.platform=='spotify'?'No Spotify tracks or videos have been shared yet. Use + to add a Spotify link.':'No reels here yet. Use the + button to add a reel.'));
   l.forEach(r=>{const lk=h('button',{className:'rb',onclick:async()=>{await api(`reels/${r.id}/like`,{});r.liked=!r.liked;r.likes+=r.liked?1:-1;paint()}}),sv=h('button',{className:'rb sv',onclick:async()=>{r.saved=(await api(`saved/reel/${r.id}`,{})).saved;paint()}}),
    paint=()=>{lk.className='rb'+(r.liked?' on':'');lk.replaceChildren(ic('heart'),h('small',{},String(cnt(r.likes)??'')));sv.className='rb sv'+(r.saved?' on':'');sv.replaceChildren(ic('bookmark'),h('small',{},r.saved?'Saved':'Save'))};paint();
    const f=h('button',{className:'rb',onclick:async()=>{await api('follow',r);f.replaceChildren(ic('check'),h('small',{},'Following'))}},ic('plus'),h('small',{},'Follow')),
    op=h('a',{className:'rb',href:orig(r),target:'_blank',rel:'noopener',onclick:()=>api(`reels/${r.id}/open`,{})},ic('open'),h('small',{},'Original'));
-   const s=h('div',{className:'reel'},h('div',{className:'pl'}),h('div',{className:'rail'},lk,sv,h('button',{className:'rb',title:'Comments',onclick:()=>reelComments(r)},ic('comment'),h('small',{},'Comment')),h('button',{className:'rb',title:'Share',onclick:async e=>{const b=e.currentTarget;if(await shareLink(reelLink(r),r.title||'Reel on Bellygram'))b.querySelector('small').textContent='Copied'}},ic('share'),h('small',{},'Share')),f,op),h('div',{className:'meta'},h('div',{className:'srow',style:'padding-bottom:6px'},av(r.creator),h('b',{},r.creator),h('span',{className:'badge'},r.platform)),h('div',{},r.title),h('div',{style:'color:var(--link)'},(r.tags||[]).map(t=>'#'+t).join(' '))));s.r=r;feed.append(s);seen.observe(s)});
+   const s=h('div',{className:'reel'},h('div',{className:'pl'}),h('div',{className:'rail'},lk,sv,h('button',{className:'rb',title:'Comments',onclick:()=>reelComments(r)},ic('comment'),h('small',{},'Comment')),h('button',{className:'rb',title:'Share',onclick:async e=>{const b=e.currentTarget;if(await shareLink(reelLink(r),r.title||'Reel on Bellygram'))b.querySelector('small').textContent='Copied'}},ic('share'),h('small',{},'Share')),f,op),h('div',{className:'meta'},h('div',{className:'srow',style:'padding-bottom:6px'},av(r.creator),h('b',{},r.creator),h('span',{className:'badge'},r.platform)),h('div',{},r.title),r.description?h('div',{className:'sm'},r.description):null,h('div',{style:'color:var(--link)'},(r.tags||[]).map(t=>'#'+t).join(' '))));s.r=r;feed.append(s);seen.observe(s)});
  }catch(e){if(page==0)feed.append(h('div',{className:'empty'},e.error||'Could not load reels'))}finally{busy=0}}
  more()}
-function addReelDlg(){const f=n=>h('input',{className:'inp',placeholder:n}),url=f('https://www.instagram.com/reel/\u2026'),cr=f('Creator handle (no @)'),ti=f('Title'),tg=f('Hashtags, like #pasta #quick'),
- cat=h('select',{className:'inp'},Object.keys(CATS).map(c=>h('option',{value:c},CATS[c]+' '+c))),err=h('div',{className:'err'}),bulk=h('textarea',{className:'inp',placeholder:'Paste Instagram Reel links, one per line'}),note=h('div',{className:'ok'});
- const d=modal([h('div',{className:'mt'},'Add a public Instagram Reel'),url,cr,ti,tg,cat,err,
-  h('button',{className:'btn pri full',onclick:async()=>{try{await api('reels',{url:url.value,creator:cr.value,title:ti.value,tags:tg.value,category:cat.value});d.close();if(view=='reels')go('reels')}catch(e){err.textContent=e.error||'Could not add'}}},'Add Reel'),
-  h('hr'),h('div',{className:'sm',style:'font-weight:600'},'Add many at once'),bulk,note,
-  h('button',{className:'btn pri full',onclick:async()=>{try{const r=await api('reels/bulk',{urls:bulk.value,category:cat.value});note.textContent=`Found ${r.found} links, added ${r.added} new.`;if(r.added){bulk.value='';if(view=='reels')go('reels')}}catch(e){note.textContent=e.error||'Failed'}}},'Add all links'),
-  h('button',{className:'btn full',onclick:()=>d.close()},'Close')])}
+function addReelDlg(){const f=n=>h('input',{className:'inp',placeholder:n}),url=f('https://www.instagram.com/reel/…'),cr=f('Creator handle (without @)'),ti=f('Title'),desc=h('textarea',{className:'inp',placeholder:'Description (optional)',maxLength:1000}),tg=f('Tags (optional), e.g. dance, funny'),cat=h('select',{className:'inp'},Object.keys(CATS).map(c=>h('option',{value:c},CATS[c]+' '+c))),err=h('div',{className:'err'});
+ const d=modal([h('div',{className:'mt'},'Add Instagram Reel'),url,cr,ti,desc,tg,cat,err,
+ h('button',{className:'btn pri full',onclick:async()=>{try{await api('reels',{platform:'instagram',url:url.value,creator:cr.value,title:ti.value,description:desc.value,tags:tg.value,category:cat.value});d.close();rq.platform='instagram';go('reels')}catch(e){err.textContent=e.error||'Could not add'}}},'Add Instagram Reel'),h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')],'wide')}
+
 
 /* ---------- messages ---------- */
 async function chat(){const list=h('div'),thr=h('div',{className:'dmr'}),res=h('div'),who=h('input',{className:'inp',placeholder:'Search people'});let t;
@@ -290,14 +323,14 @@ function storyView(list){let i=0,t;const o=h('div',{style:'position:fixed;inset:
   hd.replaceChildren(av(s.username,'md'),h('b',{},s.username),h('span',{style:'opacity:.7'},ago(s.created)),s.close_only?h('span',{style:'background:#1db954;border-radius:8px;padding:1px 8px;font-size:12px'},'Close friends'):null,h('span',{className:'grow'}),
    s.username==me?h('button',{className:'btn',onclick:async e=>{e.stopPropagation();await api('stories/'+s.id,null,'DELETE');list.splice(i,1);if(list.length){i=Math.min(i,list.length-1);show()}else close()}},'Delete'):null,h('button',{className:'btn',onclick:e=>{e.stopPropagation();close()}},'Close'));
   const vid=isVid(s.media),el=h(vid?'video':'img',{src:s.media,style:'max-width:100vw;max-height:92vh;object-fit:contain'});if(vid){el.autoplay=true;el.playsInline=true;el.onended=next}else t=setTimeout(next,5000);
-  const audioUrl=/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:\?.*)?$/i.test(s.song||'');box.replaceChildren(el,s.song?h('div',{style:'position:absolute;bottom:24px;left:0;right:0;text-align:center;text-shadow:0 0 6px #000'},'\u266A '+s.song):null,audioUrl?h('audio',{src:s.song,controls:true,preload:'none',style:'position:absolute;bottom:58px;left:50%;transform:translateX(-50%);width:min(90vw,360px)'}):null)}
+  const audioUrl=/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:\?.*)?$/i.test(s.song||''),sp=spotifyEmbedUrl(s.song);box.replaceChildren(el,s.song&&!sp?h('div',{style:'position:absolute;bottom:24px;left:0;right:0;text-align:center;text-shadow:0 0 6px #000'},'\u266A '+s.song):null,audioUrl?h('audio',{src:s.song,controls:true,preload:'none',style:'position:absolute;bottom:58px;left:50%;transform:translateX(-50%);width:min(90vw,360px)'}):null,sp?h('a',{href:s.song,target:'_blank',rel:'noopener',style:'position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#1db954;color:#07140b;padding:10px 16px;border-radius:999px;font-weight:700;text-decoration:none'},'Open song in Spotify'):null)}
  o.append(box,bars,hd,h('div',{style:'position:absolute;left:0;top:70px;bottom:0;width:30%;z-index:1',onclick:prev}),h('div',{style:'position:absolute;right:0;top:70px;bottom:0;width:30%;z-index:1',onclick:next}));document.body.append(o);document.addEventListener('keydown',key);show()}
 
 /* create: post / reel / story, with thumbnail, crop, audience */
 function cropBlob(src,w,hh,ratio){return new Promise(res=>{let sw=w,sh=hh,sx=0,sy=0;if(ratio){const cur=w/hh;if(cur>ratio){sw=hh*ratio;sx=(w-sw)/2}else{sh=w/ratio;sy=(hh-sh)/2}}const c=document.createElement('canvas');c.width=Math.min(1080,Math.round(sw));c.height=Math.round(c.width*sh/sw);c.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);c.toBlob(res,'image/jpeg',.9)})}
-function createDlg(kind){if(!kind){const d=modal([h('div',{className:'mt'},'Create'),h('div',{className:'create-options'},...['post','reel','story','cancel'].map(k=>h('button',{className:'btn full',onclick:()=>{d.close();if(k!='cancel')createDlg(k)}},k[0].toUpperCase()+k.slice(1))))]);return}
+function createDlg(kind){if(!kind){const opts=[['post','Post'],['reel','Reel'],['story','Story'],['instagram','Instagram Reel link'],['spotify','Spotify music / video'],['cancel','Cancel']];const d=modal([h('div',{className:'mt'},'Create'),h('div',{className:'create-options'},...opts.map(([k,label])=>h('button',{className:'btn full',onclick:()=>{d.close();if(k=='instagram')addReelDlg();else if(k=='spotify')addSpotifyDlg();else if(k!='cancel')createDlg(k)}},label)))]);return}
  let file,thumb,vidEl;const title={post:'Create new post',reel:'Create new reel',story:'New story (disappears after 24 hours)'}[kind],err=h('div',{className:'err'}),prev=h('div'),cap=h('textarea',{className:'inp',placeholder:kind=='story'?'':'Write a caption\u2026',maxLength:2000,hidden:true}),
- song=h('input',{className:'inp',placeholder:'Track title or direct MP3/OGG URL (optional)',maxLength:500,hidden:true}),
+ song=h('input',{className:'inp',placeholder:'Spotify link or direct MP3/OGG URL (optional)',maxLength:500,hidden:true}),
  aud=h('select',{className:'inp'},h('option',{value:'followers'},kind=='story'?'Who can see it: my followers':'Who can see it: my followers'),h('option',{value:'close'},'Close friends only')),
  cat=h('select',{className:'inp'},Object.keys(CATS).map(c=>h('option',{value:c},CATS[c]+' '+c))),also=h('input',{type:'checkbox',style:'width:20px;height:20px'}),alsoRow=h('label',{className:'rd'},h('span',{},'Also add to my story'),also),
  inp=h('input',{type:'file',accept:kind=='reel'?'video/*':'image/*,video/*',hidden:true}),drop=h('label',{className:'drop'},ic('create',56),h('div',{style:'font-size:18px'},'Choose a '+(kind=='reel'?'video':'photo or video')),h('span',{className:'btn pri'},'Select from gallery'),inp),
@@ -320,7 +353,7 @@ function createDlg(kind){if(!kind){const d=modal([h('div',{className:'mt'},'Crea
 const NOTE_BG=['#4a5df9','#e1306c','#1db954','#f5a623','#8e44ad','#2d3436'],EMOJI=['😀','😂','😍','🥳','😎','🔥','💯','🎶','❤️','😴','🙌','✨'];
 function noteDlg(cur,done){
  const t=h('textarea',{className:'note-editor',placeholder:'Share a thought…',maxLength:60,value:cur?.body||''}),
- song=h('input',{className:'inp',placeholder:'Track title or direct MP3/OGG audio URL',maxLength:500,value:cur?.song||''}),audioPreview=h('audio',{controls:true,preload:'none',hidden:true,style:'width:100%'}),
+ song=h('input',{className:'inp',placeholder:'Spotify link or direct MP3/OGG URL (optional)',maxLength:500,value:cur?.song||''}),songSearch=h('input',{className:'inp',placeholder:'Search Spotify to add a song'}),songResults=h('div',{className:'spotify-results'}),audioPreview=h('audio',{controls:true,preload:'none',hidden:true,style:'width:100%'}),songPreview=h('div',{className:'spotify-preview'}),
  err=h('div',{className:'err'});let bg=cur?.bg||NOTE_BG[0],emoji='';
  const palette=h('div',{className:'note-palette',hidden:true}),prev=h('div',{className:'note-preview'});
  const draw=()=>{prev.style.background=bg;prev.replaceChildren(h('span',{className:'note-emoji'},emoji),h('span',{},t.value||'Your note'))};
@@ -334,12 +367,12 @@ function noteDlg(cur,done){
   h('div',{className:'note-toolbar'},emojiBtn,h('span',{},'Write a note')),
   prev,t,
   h('div',{className:'note-bottom'},h('span',{className:'mut sm'},'Visible for 24 hours'),colorBtn),
-  palette,song,err,
+  palette,h('div',{className:'spotify-search-row'},songSearch,h('button',{className:'btn',onclick:()=>spotifySearchInto(songSearch.value,songResults,x=>{song.value=x.url;song.onchange();songResults.replaceChildren()})},'Search')),songResults,song,audioPreview,songPreview,h('div',{className:'mut sm'},'Spotify opens in its official player; it cannot play as a background track in a note or story.'),err,
   h('button',{className:'btn pri full',onclick:async()=>{try{await api('notes',{body:(emoji+' '+t.value).trim(),bg,song:song.value});d.close();done()}catch(e){err.textContent=e.error||'Could not share'}}},'Share note (24 hours)'),
   cur?h('button',{className:'btn full',onclick:async()=>{await api('notes',null,'DELETE');d.close();done()}},'Delete note'):null,
   h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')
  ]);
- song.onchange=()=>{const v=song.value.trim();if(/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:\?.*)?$/i.test(v)){audioPreview.src=v;audioPreview.hidden=false}else{audioPreview.pause();audioPreview.removeAttribute('src');audioPreview.hidden=true}};song.onchange();
+ song.onchange=()=>{const v=song.value.trim(),sp=spotifyEmbedUrl(v);if(/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:\?.*)?$/i.test(v)){audioPreview.src=v;audioPreview.hidden=false}else{audioPreview.pause();audioPreview.removeAttribute('src');audioPreview.hidden=true}songPreview.replaceChildren(sp?h('iframe',{src:sp,title:'Spotify note player',allow:'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',loading:'lazy'}):null)};song.oninput=song.onchange;song.onchange();
  draw();
 }
 const _chat=chat;chat=async function(){await _chat();const dml=document.querySelector('.dml');if(!dml)return;const row=h('div',{className:'row',style:'display:flex;gap:10px;overflow-x:auto;padding:8px 0'});dml.insertBefore(row,dml.children[1]||null);

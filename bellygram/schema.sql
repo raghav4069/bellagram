@@ -28,6 +28,7 @@ alter table users add column if not exists is_admin boolean not null default fal
 alter table users add column if not exists deactivated boolean not null default false;
 alter table posts add column if not exists thumb text;
 alter table reels add column if not exists thumb text;
+alter table reels add column if not exists description text not null default '';
 alter table reels add column if not exists owner int references users on delete set null;
 create table if not exists stories(id serial primary key,user_id int not null references users on delete cascade,media text not null,close_only boolean not null default false,song text,created timestamptz not null default now());
 create table if not exists notes(user_id int primary key references users on delete cascade,body text not null,bg text not null default '#4a5df9',song text,created timestamptz not null default now());
