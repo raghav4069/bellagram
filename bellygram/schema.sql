@@ -36,3 +36,11 @@ create table if not exists reel_comments(id serial primary key,reel_id int not n
 
 alter table users add column if not exists avatar text;
 alter table users add column if not exists verified_manual boolean not null default false;
+
+-- Notes song metadata; safe to apply on existing installations.
+alter table notes add column if not exists song_provider text;
+alter table notes add column if not exists song_title text;
+alter table notes add column if not exists song_artist text;
+alter table notes add column if not exists song_album text;
+alter table notes add column if not exists song_artwork text;
+alter table notes add column if not exists song_preview text;
