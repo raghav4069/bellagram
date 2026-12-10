@@ -88,3 +88,45 @@ docker compose logs --tail 50 api
 - **Admin:** the default admin username is `raghavgaur`. Create that account during first setup. Do not share its password.
 - **Music:** notes currently store a track name or Spotify link as text. Full Spotify-catalog playback in the background is not included; that requires Spotify developer authorization and a compliant playback integration, plus user interaction. Browsers also restrict autoplay with sound.
 - **Testing:** this package has had JavaScript syntax checks. It has not been run against a live PostgreSQL database or deployed to your Freestyle account from this environment. Run the commands above and inspect the API logs for deployment-specific errors.
+
+## Updating an existing Freestyle deployment
+
+From the GitHub Codespaces repository root, update the project files, then run:
+
+```bash
+cd /workspaces/bellagram
+git add bellygram
+git commit -m "Improve reels, comments and mobile messaging"
+git push origin main
+```
+
+On the Freestyle VM, run:
+
+```bash
+cd /home/ubuntu/bellagram/bellygram
+git pull origin main
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=60 api
+curl -i http://localhost:3000/health
+```
+
+The existing domain-to-VM TLS route should remain in place; no new VM or domain route is needed for an application code update.
+
+### YouTube Shorts feed
+
+The YouTube source is populated by the background sync in `discover.js`. Set `YOUTUBE_API_KEY` in the VM's `.env` to a Google Cloud API key with YouTube Data API v3 enabled, then restart the API:
+
+```bash
+nano .env
+# set YOUTUBE_API_KEY=your_key_without_quotes
+# save, then:
+docker compose up -d --force-recreate api
+docker compose logs --tail=80 api
+```
+
+The sync runs at startup and periodically. An empty key means the YouTube feed cannot be populated.
+
+### Music playback limitation
+
+Notes and stories can store a track title or a direct audio-file URL. The editor can preview direct MP3, M4A, OGG, or WAV URLs, and story playback exposes native audio controls. A Spotify/Instagram track name or ordinary share URL is not a playable audio stream. Full licensed music catalog playback requires a music-provider integration, provider credentials/authorization, and playback rights; browsers also require user interaction before audible playback.

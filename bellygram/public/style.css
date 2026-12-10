@@ -174,3 +174,56 @@ a.link{text-decoration:none}
 .logo .lg-s{width:34px;height:34px;object-fit:contain;background:none;box-shadow:none;border-radius:10px}.auth-brand{display:flex;flex-direction:column;align-items:center;gap:4px}.auth-brand img{width:64px;height:64px;object-fit:contain}.auth-brand .logo-t{font-size:52px;text-align:center}
 
 .chat-section{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:700;margin:16px 0 8px}.request-row{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px solid var(--line)}.request-row .btn{padding:6px 9px;font-size:12px}
+
+/* Reels: immersive vertical viewer and compact filters */
+.reels-page{width:100%;max-width:1100px;margin:0 auto;padding:0 8px}
+.reels-head{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:760px;margin:0 auto 10px}
+.reels-head h2{margin:0;font-size:20px}
+.reel-filters{display:flex;gap:10px;align-items:end}
+.reel-filters label{display:grid;gap:4px;font-size:11px;color:var(--mut);font-weight:700}
+.reel-filter{min-width:145px;padding:8px 30px 8px 10px}
+.rw{max-width:none;width:100%;margin:0 auto}
+#rv{height:calc(100dvh - 112px);min-height:420px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+#rv::-webkit-scrollbar{display:none}
+.reel{height:100%;min-height:420px;grid-template-columns:minmax(110px,1fr) minmax(240px, min(52vh, 430px)) 58px;gap:12px;align-items:end;padding:8px max(12px,calc((100% - 920px)/2))}
+.reel .pl{height:100%;width:100%;aspect-ratio:9/16;max-width:none;border-radius:12px;overflow:hidden;align-self:center;box-shadow:0 8px 32px #0008}
+.reel .pl>*{width:100%;height:100%;object-fit:cover}
+.reel .pl iframe{background:#000}
+.reel .pl blockquote.instagram-media{width:100%!important;max-width:100%!important;min-width:0!important;height:100%!important;margin:0!important;overflow:auto!important;border-radius:12px}
+.reel .meta{align-self:end;padding:0 0 18px;max-width:260px;overflow-wrap:anywhere}
+.reel .rail{align-self:end;padding-bottom:18px}
+.reel-comments-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}
+.reel-comments-list{display:flex;flex-direction:column;gap:14px;max-height:min(58vh,520px);overflow:auto;padding:14px 2px}
+.reel-comments-list .c{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:start;gap:9px;font-size:14px}
+.reel-comments-list .c .av{grid-row:span 2}
+.reel-comments-list .c span{line-height:1.45;overflow-wrap:anywhere}
+.reel-comment-compose{display:flex;align-items:center;gap:9px;border-top:1px solid var(--line);padding-top:12px}
+.reel-comment-compose .inp{flex:1;min-width:0;border-radius:999px}
+.create-options{display:grid;gap:9px;max-height:55vh;overflow-y:auto;padding-right:3px}
+.avatar-placeholder{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#e5e7eb;color:#fff;overflow:hidden}
+.avatar-placeholder svg{width:100%;height:100%;fill:#fff}
+.chat-list-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.request-shortcut{font-size:12px;color:var(--link);padding:5px 8px;border-radius:8px;background:var(--sec)}
+.chat-back{display:none}
+@media(max-width:767px){
+ main:has(.reels-page){padding-top:48px;padding-bottom:50px}
+ .reels-page{padding:0 0 4px}
+ .reels-head{padding:0 12px;margin-bottom:6px;align-items:center}
+ .reel-filters{gap:6px}
+ .reel-filter{min-width:112px;max-width:36vw;font-size:12px;padding:7px 22px 7px 7px}
+ #rv{height:calc(100dvh - 146px);min-height:360px}
+ .reel{height:100%;min-height:360px;display:grid;grid-template-columns:minmax(0,1fr) 48px;grid-template-rows:1fr auto;grid-template-areas:"pl rail" "meta meta";gap:4px;padding:0 8px 8px}
+ .reel .pl{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:8px}
+ .reel .pl>*{object-fit:contain}
+ .reel .meta{max-width:none;padding:2px 8px 6px}
+ .reel .rail{padding-bottom:12px;gap:13px}
+ .arrows{display:none}
+ .dm{display:block;height:calc(100dvh - 114px);min-height:0;overflow:hidden}
+ .dml{height:100%;padding:12px;display:flex}
+ .dmr{display:none;height:100%;min-height:0}
+ .dm.mobile-thread .dml{display:none}
+ .dm.mobile-thread .dmr{display:flex}
+ .dmr>.ph{min-height:54px;display:flex;align-items:center;gap:9px}
+ .chat-back{display:inline-grid;place-items:center}
+ .thr{min-height:0}
+}
