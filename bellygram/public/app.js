@@ -355,18 +355,18 @@ function noteView(n,done,own=false){
  const audioUrl=/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:\?.*)?$/i.test(n.song||'');
  const sp=spotifyEmbedUrl(n.song);
  const audio=audioUrl?h('audio',{src:n.song,autoplay:true,preload:'auto',hidden:true}):null;
- const spotify=sp?h('iframe',{src:sp.replace('?','?autoplay=1&'),title:'Note music',allow:'autoplay; encrypted-media; clipboard-write',style:'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;border:0'}):null;
+ // Spotify requires its own visible player; browsers may block hidden/cross-origin autoplay.
+ const spotify=sp?h('iframe',{src:sp,title:'Play note music',allow:'autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture',allowFullscreen:true,loading:'eager',style:'display:block;width:100%;max-width:420px;height:152px;margin:14px auto 0;border:0;border-radius:12px'}):null;
  const preview=h('div',{className:'note-preview',style:'background:'+(n.bg||NOTE_BG[0])+';min-height:220px;font-size:clamp(24px,5vw,34px);padding:28px;white-space:pre-wrap;overflow-wrap:anywhere'},n.body);
  const err=h('div',{className:'err'});
  let d;
  const remove=async()=>{try{await api('notes',null,'DELETE');d.close();done();noteDlg(null,done)}catch(e){err.textContent=e.error||'Could not delete note'}};
- d=modal([preview,err,
+ d=modal([preview,spotify,err,
   own?h('button',{className:'btn danger full',onclick:remove},'Delete note'):null,
   h('button',{className:'btn full',onclick:()=>d.close()},'Close')
  ]);
  if(audio)d.append(audio);
- if(spotify)d.append(spotify);
- d.addEventListener('close',()=>{if(audio){audio.pause();audio.removeAttribute('src')}if(spotify)spotify.src='about:blank'},{once:true});
+ d.addEventListener('close',()=>{if(audio){audio.pause();audio.removeAttribute('src')}},{once:true});
  if(audio)audio.play().catch(()=>{});
 }
 function noteDlg(cur,done){
