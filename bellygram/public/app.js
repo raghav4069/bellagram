@@ -351,6 +351,24 @@ function createDlg(kind){if(!kind){const opts=[['post','Post'],['reel','Reel'],[
 
 /* notes in messages */
 const NOTE_BG=['#4a5df9','#e1306c','#1db954','#f5a623','#8e44ad','#2d3436'],EMOJI=['😀','😂','😍','🥳','😎','🔥','💯','🎶','❤️','😴','🙌','✨'];
+function noteView(n,done,own=false){
+ const audioUrl=/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:\?.*)?$/i.test(n.song||'');
+ const sp=spotifyEmbedUrl(n.song);
+ const audio=audioUrl?h('audio',{src:n.song,autoplay:true,preload:'auto',hidden:true}):null;
+ const spotify=sp?h('iframe',{src:sp.replace('?','?autoplay=1&'),title:'Note music',allow:'autoplay; encrypted-media; clipboard-write',style:'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;border:0'}):null;
+ const preview=h('div',{className:'note-preview',style:'background:'+(n.bg||NOTE_BG[0])+';min-height:220px;font-size:clamp(24px,5vw,34px);padding:28px;white-space:pre-wrap;overflow-wrap:anywhere'},n.body);
+ const err=h('div',{className:'err'});
+ let d;
+ const remove=async()=>{try{await api('notes',null,'DELETE');d.close();done();noteDlg(null,done)}catch(e){err.textContent=e.error||'Could not delete note'}};
+ d=modal([preview,err,
+  own?h('button',{className:'btn danger full',onclick:remove},'Delete note'):null,
+  h('button',{className:'btn full',onclick:()=>d.close()},'Close')
+ ]);
+ if(audio)d.append(audio);
+ if(spotify)d.append(spotify);
+ d.addEventListener('close',()=>{if(audio){audio.pause();audio.removeAttribute('src')}if(spotify)spotify.src='about:blank'},{once:true});
+ if(audio)audio.play().catch(()=>{});
+}
 function noteDlg(cur,done){
  const t=h('textarea',{className:'note-editor',placeholder:'Share a thought…',maxLength:60,value:cur?.body||''}),
  song=h('input',{className:'inp',placeholder:'Spotify link or direct MP3/OGG URL (optional)',maxLength:500,value:cur?.song||''}),songSearch=h('input',{className:'inp',placeholder:'Search Spotify to add a song'}),songResults=h('div',{className:'spotify-results'}),audioPreview=h('audio',{controls:true,preload:'none',hidden:true,style:'width:100%'}),songPreview=h('div',{className:'spotify-preview'}),
@@ -358,7 +376,7 @@ function noteDlg(cur,done){
  const palette=h('div',{className:'note-palette',hidden:true}),prev=h('div',{className:'note-preview'});
  const draw=()=>{prev.style.background=bg;prev.replaceChildren(h('span',{className:'note-emoji'},emoji),h('span',{},t.value||'Your note'))};
  t.oninput=draw;
- const colors=h('div',{className:'note-colors'},NOTE_BG.map(c=>h('button',{title:'Set background',style:`background:${c}`,onclick:()=>{bg=c;draw()}})));
+ const colors=h('div',{className:'note-colors'},NOTE_BG.map(c=>h('button',{title:'Set background',style:'background:'+c,onclick:()=>{bg=c;draw()}})));
  palette.append(colors);
  const emojiBtn=h('button',{className:'note-emoji-btn',title:'Add emoji',onclick:()=>{const m=modal([h('div',{className:'mt'},'Choose an emoji'),h('div',{className:'emoji-grid'},EMOJI.map(e=>h('button',{className:'btn',onclick:()=>{emoji=e;draw();m.close()}},e)))]);}});
  const colorBtn=h('button',{className:'note-color-btn',title:'Change note background',onclick:()=>palette.hidden=!palette.hidden},'Background colour');
@@ -367,9 +385,8 @@ function noteDlg(cur,done){
   h('div',{className:'note-toolbar'},emojiBtn,h('span',{},'Write a note')),
   prev,t,
   h('div',{className:'note-bottom'},h('span',{className:'mut sm'},'Visible for 24 hours'),colorBtn),
-  palette,h('div',{className:'spotify-search-row'},songSearch,h('button',{className:'btn',onclick:()=>spotifySearchInto(songSearch.value,songResults,x=>{song.value=x.url;song.onchange();songResults.replaceChildren()})},'Search')),songResults,song,audioPreview,songPreview,h('div',{className:'mut sm'},'Spotify opens in its official player; it cannot play as a background track in a note or story.'),err,
+  palette,h('div',{className:'spotify-search-row'},songSearch,h('button',{className:'btn',onclick:()=>spotifySearchInto(songSearch.value,songResults,x=>{song.value=x.url;song.onchange();songResults.replaceChildren()})},'Search')),songResults,song,audioPreview,songPreview,h('div',{className:'mut sm'},'Direct audio links can play automatically when your browser allows it. Spotify may require playback permission from its player.'),err,
   h('button',{className:'btn pri full',onclick:async()=>{try{await api('notes',{body:(emoji+' '+t.value).trim(),bg,song:song.value});d.close();done()}catch(e){err.textContent=e.error||'Could not share'}}},'Share note (24 hours)'),
-  cur?h('button',{className:'btn full',onclick:async()=>{await api('notes',null,'DELETE');d.close();done()}},'Delete note'):null,
   h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')
  ]);
  song.onchange=()=>{const v=song.value.trim(),sp=spotifyEmbedUrl(v);if(/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:\?.*)?$/i.test(v)){audioPreview.src=v;audioPreview.hidden=false}else{audioPreview.pause();audioPreview.removeAttribute('src');audioPreview.hidden=true}songPreview.replaceChildren(sp?h('iframe',{src:sp,title:'Spotify note player',allow:'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',loading:'lazy'}):null)};song.oninput=song.onchange;song.onchange();
@@ -377,14 +394,14 @@ function noteDlg(cur,done){
 }
 const _chat=chat;chat=async function(){await _chat();const dml=document.querySelector('.dml');if(!dml)return;const row=h('div',{className:'row',style:'display:flex;gap:10px;overflow-x:auto;padding:8px 0'});dml.insertBefore(row,dml.children[1]||null);
  const load=async()=>{let l=[];try{l=await api('notes')}catch{}const mine=l.find(n=>n.username==me);
-  const mineCard=h('div',{style:'text-align:center;cursor:pointer;flex:none;width:76px',onclick:()=>noteDlg(mine,load)},
-   h('div',{style:`font-size:11px;padding:4px 8px;border-radius:12px;color:#fff;background:${mine?mine.bg:'var(--sec)'};margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap`},mine?mine.body:'Add note'),av(me,'md'),h('div',{className:'mut sm'},'Your note'));
-  const otherCards=l.filter(n=>n.username!=me).map(n=>{if(n.avatar)avatarCache[n.username]=n.avatar;return h('div',{style:'text-align:center;cursor:pointer;flex:none;width:76px',onclick:()=>{peer=n.username;go('chat')}},
-   h('div',{title:n.song?'♪ '+n.song:'',style:`font-size:11px;padding:4px 8px;border-radius:12px;color:#fff;background:${n.bg};margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap`},n.body),av(n.username,'md'),h('div',{className:'mut sm'},n.username))});
+  const mineCard=h('div',{style:'text-align:center;cursor:pointer;flex:none;width:76px',onclick:()=>mine?noteView(mine,load,true):noteDlg(null,load)},
+   h('div',{style:'font-size:11px;padding:4px 8px;border-radius:12px;color:#fff;background:'+(mine?mine.bg:'var(--sec)')+';margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},mine?mine.body:'Add note'),av(me,'md'),h('div',{className:'mut sm'},mine?'Your note':'Add note'));
+  const otherCards=l.filter(n=>n.username!=me).map(n=>{if(n.avatar)avatarCache[n.username]=n.avatar;return h('div',{style:'text-align:center;cursor:pointer;flex:none;width:76px',onclick:()=>noteView(n,load,false)},
+   h('div',{title:n.song?'♪ '+n.song:'',style:'font-size:11px;padding:4px 8px;border-radius:12px;color:#fff;background:'+n.bg+';margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},n.body),av(n.username,'md'),h('div',{className:'mut sm'},n.username))});
   row.replaceChildren(mineCard,...otherCards)};
  load()};
 
-/* reels: comments, share, delete own */
+/* reels: comments, share, delete own *//* reels: comments, share, delete own */
 async function reelComments(r){const list=h('div',{style:'max-height:40vh;overflow:auto'}),inp=h('input',{className:'inp',placeholder:'Add a comment\u2026',maxLength:500}),err=h('div',{className:'err'});
  const load=async()=>{const l=await api(`reels/${r.id}/comments`);list.replaceChildren(...(l.length?l.map(c=>h('div',{className:'c'},av(c.username),h('b',{},c.username),h('span',{},c.body),c.mine?h('button',{onclick:async()=>{await api('reel-comments/'+c.id,null,'DELETE');load()}},'Delete'):null)):[h('div',{className:'mut sm'},'No comments yet.')]))};
  const send=async()=>{if(!inp.value.trim())return;try{await api(`reels/${r.id}/comments`,{body:inp.value});inp.value='';load()}catch(e){err.textContent=e.error||'Could not comment'}};inp.onkeydown=e=>{if(e.key=='Enter')send()};
