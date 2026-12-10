@@ -49,7 +49,7 @@ app.post('/api/messages/:name',auth,wrap(async(q,s)=>{const body=String(q.body.b
  if(pref.msgFrom==='following'&&!(await db.query('select 1 from user_follows where follower=$1 and followee=$2 and approved',[to.id,q.uid])).rowCount)return s.status(403).json({error:'This person is not accepting messages from you'});
  await db.query('insert into messages(sender,recipient,body) values($1,$2,$3)',[q.uid,to.id,body]);
  sockets.get(to.id)?.forEach(w=>w.send('message'));s.status(201).json({ok:true})}));
-require('./discover')(app,db,auth,wrap,sockets);require('./social')(app,db,auth,wrap);require('./account')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./growth')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});
+require('./discover')(app,db,auth,wrap,sockets);require('./social')(app,db,auth,wrap);require('./notes')(app,db,auth,wrap);require('./account')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./growth')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});
 app.use((e,q,s,n)=>{console.error(e.message);s.status(e.status||500).json({error:'Request failed'})});
 new WebSocketServer({server,path:'/ws',maxPayload:2048}).on('connection',w=>{const t=setTimeout(()=>w.close(),5000);
  w.once('message',m=>{try{const id=verify(String(m));clearTimeout(t);if(!sockets.has(id))sockets.set(id,new Set());sockets.get(id).add(w);w.on('close',()=>sockets.get(id).delete(w));w.send('ready')}catch{w.close()}})});
