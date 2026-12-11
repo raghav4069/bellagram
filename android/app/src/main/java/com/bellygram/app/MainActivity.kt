@@ -21,6 +21,7 @@ class MainActivity : Activity() {
         Manifest.permission.CAMERA,
         Manifest.permission.RECORD_AUDIO
     )
+    private var fileCallback: android.webkit.ValueCallback<Array<android.net.Uri>>? = null
     private val appHost = "bellygram.style.dev"
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,6 +44,12 @@ class MainActivity : Activity() {
             }
         }
         webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(v: WebView, cb: android.webkit.ValueCallback<Array<android.net.Uri>>, p: FileChooserParams): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = cb
+                startActivityForResult(p.createIntent(), 43)
+                return true
+            }
             override fun onPermissionRequest(request: PermissionRequest) {
                 runOnUiThread {
                     if (request.origin.host != appHost) {
@@ -69,6 +76,22 @@ class MainActivity : Activity() {
                 }
             }
         }
+        webView.addJavascriptInterface(object {
+            @android.webkit.JavascriptInterface fun setToken(t: String) {
+                getSharedPreferences("bg", MODE_PRIVATE).edit().putString("t", t).apply()
+                val i = android.content.Intent(this@MainActivity, CallService::class.java)
+                if (t.isEmpty()) stopService(i) else ContextCompat.startForegroundService(this@MainActivity, i)
+            }
+        }, "BellygramNative")
+        if (android.os.Build.VERSION.SDK_INT >= 33) ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 42)
+        if (android.os.Build.VERSION.SDK_INT >= 34 && !getSystemService(android.app.NotificationManager::class.java).canUseFullScreenIntent())
+            startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, android.net.Uri.parse("package:$packageName")))
+        webView.setDownloadListener { url, _, disposition, mime, _ ->
+            val r = android.app.DownloadManager.Request(android.net.Uri.parse(url))
+                .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+            r.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, android.webkit.URLUtil.guessFileName(url, disposition, mime))
+            if (android.os.Build.VERSION.SDK_INT >= 29) getSystemService(android.app.DownloadManager::class.java).enqueue(r)
+        }
         webView.loadUrl("https://bellygram.style.dev/")
     }
 
@@ -88,6 +111,18 @@ class MainActivity : Activity() {
             }
         }
     }
+
+    override fun onActivityResult(code: Int, result: Int, data: android.content.Intent?) {
+        super.onActivityResult(code, result, data)
+        if (code == 43) {
+            fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data))
+            fileCallback = null
+        }
+    }
+
+    override fun onResume() { super.onResume(); visible = true; getSystemService(android.app.NotificationManager::class.java).cancel(2) }
+    override fun onPause() { visible = false; super.onPause() }
+    companion object { @Volatile var visible = false }
 
     override fun onBackPressed() {
         if (::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()

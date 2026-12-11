@@ -50,7 +50,7 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
   const cats=['comedy','gaming','music','food','sports','tech'];
   if(kind=='post')await db.query('insert into posts(user_id,body,media,thumb,close_only) values($1,$2,$3,$4,$5)',[q.uid,cap,url,th,close]);
   else if(kind=='reel'){const me=(await db.query('select username from users where id=$1',[q.uid])).rows[0].username;await db.query("insert into reels(platform,ref,creator,title,category,tags,thumb,owner) values('bellygram',$1,$2,$3,$4,$5,$6,$7)",[url,me,cap.slice(0,150),cats.includes(b.category)?b.category:'comedy',[...new Set(cap.toLowerCase().match(/#(\w{1,30})/g)||[])].map(x=>x.slice(1)).slice(0,5),th,q.uid])}
-  else if(kind=='story'){await db.query('insert into stories(user_id,media,close_only,song) values($1,$2,$3,$4)',[q.uid,url,b.audience=='close',String(b.song||'').slice(0,80)||null]);if(b.alsoReel==='1'&&vid){const me=(await db.query('select username from users where id=$1',[q.uid])).rows[0].username;await db.query("insert into reels(platform,ref,creator,title,category,tags,thumb,owner) values('bellygram',$1,$2,$3,'comedy',$4,$5,$6)",[url,me,cap.slice(0,150),[...new Set(cap.toLowerCase().match(/#(\w{1,30})/g)||[])].map(x=>x.slice(1)).slice(0,5),th,q.uid])}}
+  else if(kind=='story'){await db.query('insert into stories(user_id,media,close_only,song) values($1,$2,$3,$4)',[q.uid,url,b.audience=='close',String(b.song||'').slice(0,80)||null])}
   else{cleanup();return s.status(400).json({error:'Unknown type'})}
   if(kind!='story'&&b.alsoStory==='1'){const ext=path.extname(m.filename),n2=crypto.randomUUID()+ext;await fs.promises.copyFile(path.join(UPLOAD_DIR,m.filename),path.join(UPLOAD_DIR,n2));await db.query('insert into stories(user_id,media,close_only) values($1,$2,$3)',[q.uid,'/uploads/'+n2,close])}
   s.status(201).json({})}));
@@ -61,6 +61,10 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
  app.post('/api/reels/:id/comments',auth,wrap(async(q,s)=>{const b=String(q.body.body||'').trim().slice(0,500);if(!b)return s.status(400).json({error:'Write a comment first'});
   const r=await db.query('insert into reel_comments(reel_id,user_id,body) select id,$2,$3 from reels where id=$1',[parseInt(q.params.id)||0,q.uid,b]);r.rowCount?s.status(201).json({}):s.status(404).json({error:'Reel not found'})}));
  app.delete('/api/reel-comments/:id',auth,wrap(async(q,s)=>{await db.query('delete from reel_comments where id=$1 and user_id=$2',[parseInt(q.params.id)||0,q.uid]);s.json({})}));
+ app.post('/api/reels/:id/story',auth,wrap(async(q,s)=>{const r=(await db.query('select platform,ref from reels where id=$1',[parseInt(q.params.id)||0])).rows[0];if(!r)return s.status(404).json({error:'Reel not found'});
+  let media=`embed:${r.platform}:${r.ref}`;
+  if(r.platform=='bellygram'){const n=require('crypto').randomUUID()+path.extname(r.ref);await fs.promises.copyFile(path.join(UPLOAD_DIR,path.basename(r.ref)),path.join(UPLOAD_DIR,n));media='/uploads/'+n}
+  await db.query('insert into stories(user_id,media,close_only) values($1,$2,false)',[q.uid,media]);s.status(201).json({})}));
  // ---- stories (24h)
  app.get('/api/stories',auth,wrap(async(q,s)=>s.json((await db.query(`select s.id,s.media,s.close_only,s.song,s.created,u.username,u.avatar from stories s join users u on u.id=s.user_id where s.created>now()-interval '24 hours' and not u.deactivated
   and (s.user_id=$1 or (${blockedSQL('s.user_id')} and (not u.private or exists(select 1 from user_follows f where f.follower=$1 and f.followee=s.user_id and f.approved))

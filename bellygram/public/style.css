@@ -325,17 +325,31 @@ a.link{text-decoration:none}
 [data-theme=glass] .dmr>.ph,[data-theme=glass] .mf{border-color:#ffffffa8}
 @media(max-width:767px){.notes-strip{margin-inline:-2px;padding-inline:4px}.chat-title{font-size:18px}.chat-thread-head{padding:10px 12px!important}}
 
-/* Consistent iOS-style glass treatment for comment surfaces in every theme. */
-.cm,.cm .cin,.reel-comments-list,.reel-comment-compose{
- background:color-mix(in srgb,var(--sec) 62%,transparent);
- border:1px solid color-mix(in srgb,var(--fg) 13%,transparent);
- backdrop-filter:blur(22px) saturate(165%);
- -webkit-backdrop-filter:blur(22px) saturate(165%);
- box-shadow:0 10px 28px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.22);
+/* Clean glass finish for comments, sharing sheets and interactive lists */
+[data-theme=glass] .md .mb,[data-theme=glass] .cm,[data-theme=glass] .mm,
+[data-theme=glass] .request-row,[data-theme=glass] .chat-section,
+[data-theme=glass] .chat-list-heading,[data-theme=glass] .cv,
+[data-theme=glass] .people-row,[data-theme=glass] .reel-comments-head,
+[data-theme=glass] .reel-comment-compose,[data-theme=glass] .share-sheet,
+[data-theme=glass] .list-row {
+  background:rgba(255,255,255,.58);
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:0 8px 28px rgba(35,55,85,.08);
+  backdrop-filter:blur(20px) saturate(145%);
+  -webkit-backdrop-filter:blur(20px) saturate(145%);
 }
-.cm{border-radius:18px;margin:0 8px 8px}
-.cm .cin{border-radius:999px;padding:8px 10px}
-.reel-comments-list{border-radius:16px;padding:14px}
-.reel-comment-compose{border-radius:16px;padding:10px;margin-top:10px}
-dialog .cm,dialog .reel-comments-list,dialog .reel-comment-compose{color:var(--fg)}
-@supports not (backdrop-filter:blur(2px)){.cm,.cm .cin,.reel-comments-list,.reel-comment-compose{background:var(--sec)}}
+[data-theme=glass] .md .mb {border-radius:24px}
+[data-theme=glass] .cm {border-radius:18px;padding:12px}
+[data-theme=glass] .mm,[data-theme=glass] .request-row,[data-theme=glass] .cv {border-radius:15px}
+[data-theme=glass] .md .inp,[data-theme=glass] .cm .inp,
+[data-theme=glass] .mf .inp {background:rgba(255,255,255,.72);border-color:#ffffffc9;color:#172338}
+[data-theme=glass] .cm .c {border-bottom:1px solid rgba(82,110,150,.12)}
+[data-theme=glass] .cm .cin {border-top:1px solid rgba(82,110,150,.15)}
+.call-btn{min-width:40px;padding:8px 11px;border-radius:999px;font-size:17px}
+.call-dialog{width:min(560px,94vw)}
+.call-stage{position:relative;display:grid;place-items:center;min-height:230px;overflow:hidden;border-radius:20px;background:#111827}
+.call-remote{width:100%;max-height:58vh;object-fit:contain}
+.call-audio{width:1px;height:1px;opacity:0}
+.call-local{position:absolute;right:12px;bottom:12px;width:clamp(86px,24%,150px);max-height:180px;object-fit:cover;border:2px solid #fff;border-radius:14px;background:#263449}
+.call-status{text-align:center;padding:12px;color:var(--mut);font-size:13px}
+@media(max-width:767px){.call-dialog{width:calc(100vw - 24px)}.call-stage{min-height:210px}.call-remote{max-height:52vh}}

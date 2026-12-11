@@ -38,7 +38,7 @@ app.get('/api/posts',auth,wrap(async(q,s)=>s.json((await db.query(`select p.id,u
 app.post('/api/posts',auth,upload.single('media'),wrap(async(q,s)=>{const body=String(q.body?.body||'').slice(0,2000),media=q.file?'/uploads/'+q.file.filename:null;
  if(!body&&!media)return s.status(400).json({error:'Add text, a photo or a video'});
  await db.query('insert into posts(user_id,body,media,close_only) values($1,$2,$3,$4)',[q.uid,body,media,q.body?.close==='1']);s.status(201).json({media})}));
-const sockets=new Map();
+const sockets=new Map(),ringing=new Map();
 app.get('/api/messages/:name',auth,wrap(async(q,s)=>s.json((await db.query(`select (m.sender=$1) mine,m.body from messages m join users u on u.username=$2
  where (m.sender=$1 and m.recipient=u.id) or (m.recipient=$1 and m.sender=u.id) order by m.id desc limit 100`,[q.uid,q.params.name])).rows.reverse())));
 app.post('/api/messages/:name',auth,wrap(async(q,s)=>{const body=String(q.body.body||'').slice(0,2000),to=(await db.query('select id from users where username=$1',[q.params.name])).rows[0];
@@ -51,7 +51,21 @@ app.post('/api/messages/:name',auth,wrap(async(q,s)=>{const body=String(q.body.b
  sockets.get(to.id)?.forEach(w=>w.send('message'));s.status(201).json({ok:true})}));
 require('./discover')(app,db,auth,wrap,sockets);require('./social')(app,db,auth,wrap);require('./account')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./growth')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});
 app.use((e,q,s,n)=>{console.error(e.message);s.status(e.status||500).json({error:'Request failed'})});
-new WebSocketServer({server,path:'/ws',maxPayload:2048}).on('connection',w=>{const t=setTimeout(()=>w.close(),5000);
- w.once('message',m=>{try{const id=verify(String(m));clearTimeout(t);if(!sockets.has(id))sockets.set(id,new Set());sockets.get(id).add(w);w.on('close',()=>sockets.get(id).delete(w));w.send('ready')}catch{w.close()}})});
+new WebSocketServer({server,path:'/ws',maxPayload:65536}).on('connection',w=>{const t=setTimeout(()=>w.close(),5000);let uid=null;
+ w.once('message',m=>{try{uid=verify(String(m));clearTimeout(t);if(!sockets.has(uid))sockets.set(uid,new Set());sockets.get(uid).add(w);w.on('close',()=>{const set=sockets.get(uid);set?.delete(w);if(set&&!set.size)sockets.delete(uid)});w.send('ready');const c=ringing.get(uid);if(c&&Date.now()-c.at<45000)c.packets.forEach(p=>w.send(p))}catch{w.close()}});
+ w.on('message',async raw=>{if(!uid)return;try{const msg=JSON.parse(String(raw));if(msg.type!=='call'||!['offer','answer','ice','end','reject'].includes(msg.action)||typeof msg.to!=='string')return;
+  const target=(await db.query('select id from users where username=$1',[msg.to])).rows[0];if(!target)return;
+  const blocked=await db.query("select 1 from user_lists where kind='blocked' and ((user_id=$1 and target=$2) or (user_id=$2 and target=$1))",[uid,target.id]);if(blocked.rowCount)return;
+  const pref=(await db.query('select settings from users where id=$1',[target.id])).rows[0]?.settings||{};
+  if(pref.msgFrom==='following'&&!(await db.query('select 1 from user_follows where follower=$1 and followee=$2 and approved',[target.id,uid])).rowCount)return;
+  const sender=(await db.query('select username from users where id=$1',[uid])).rows[0]?.username;if(!sender)return;
+  const packet=JSON.stringify({type:'call',action:msg.action,from:sender,description:msg.description||null,candidate:msg.candidate||null,media:msg.media==='video'?'video':'audio'});
+  if(msg.action==='offer')ringing.set(target.id,{from:uid,at:Date.now(),packets:[packet]});
+  else if(msg.action==='ice')ringing.get(target.id)?.from===uid&&ringing.get(target.id).packets.push(packet);
+  else{ringing.delete(uid);ringing.delete(target.id)}
+  if(['answer','reject','end'].includes(msg.action))sockets.get(uid)?.forEach(o=>o!==w&&o.send(JSON.stringify({type:'call',action:'handled',from:sender})));
+  sockets.get(target.id)?.forEach(peer=>{if(peer.readyState===1)peer.send(packet)});
+ }catch{}});
+});
 db.query(fs.readFileSync(__dirname+'/schema.sql','utf8')).then(()=>server.listen(PORT,()=>console.log('listening',PORT))).catch(e=>{console.error(e);process.exit(1)});
 process.on('SIGTERM',()=>process.exit(0));

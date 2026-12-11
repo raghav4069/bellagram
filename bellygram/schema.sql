@@ -36,3 +36,5 @@ create table if not exists reel_comments(id serial primary key,reel_id int not n
 
 alter table users add column if not exists avatar text;
 alter table users add column if not exists verified_manual boolean not null default false;
+
+create table if not exists reel_reposts(user_id int not null references users on delete cascade,reel_id int not null references reels on delete cascade,created timestamptz not null default now(),primary key(user_id,reel_id));
