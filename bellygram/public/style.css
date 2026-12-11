@@ -299,3 +299,28 @@ a.link{text-decoration:none}
 .reel-refresh img { width: 22px; height: 22px; object-fit: contain; animation: bellygram-refresh-spin .8s linear infinite; }
 @keyframes bellygram-refresh-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .reel-refresh img { animation: none; } }
+
+
+/* Stage 2: Notes, chats and glass interaction polish */
+.notes-strip{display:flex;gap:12px;overflow-x:auto;padding:12px 2px 16px;margin:0 0 12px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.note-card{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:78px;cursor:pointer;text-align:center}
+.note-card>div:first-child{width:100%;min-height:44px;max-height:58px;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff55;border-radius:13px;padding:6px 7px;color:#fff;font-size:11px;line-height:1.25;white-space:normal;overflow:hidden;overflow-wrap:anywhere;box-shadow:0 5px 16px #0002}
+.note-card .av{width:42px;height:42px;border:2px solid var(--bg);box-shadow:0 0 0 2px var(--pri)}
+.note-card .mut{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:20px;margin:2px 0 8px}
+.dml>.inp{border-radius:999px;padding:11px 14px}
+.cv{padding:10px;border-radius:12px;transition:background .18s,transform .18s}
+.cv:hover{transform:translateX(2px)}
+.chat-thread-head{min-height:58px;display:flex;align-items:center;gap:10px}
+.chat-thread-head .av{width:38px;height:38px}
+.bub{padding:10px 14px;line-height:1.45;box-shadow:0 2px 8px #0000000a}
+.mf .inp{border-radius:999px;padding:11px 15px}
+.mf .btn{border-radius:999px;padding-inline:20px}
+.cm,.reel-comments-head,.reel-comment-compose,.mb,.mm,.request-row,.chat-section{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.cm{border:1px solid color-mix(in srgb,var(--line) 60%,transparent);background:color-mix(in srgb,var(--sec) 82%,transparent)}
+.mb{background:color-mix(in srgb,var(--sec) 88%,transparent)}
+[data-theme=glass] .cm,[data-theme=glass] .mm,[data-theme=glass] .request-row,[data-theme=glass] .chat-section{background:#ffffff72;border-color:#ffffffa8}
+[data-theme=glass] .bub{background:#ffffffa8;color:#172338;border:1px solid #ffffffb8}
+[data-theme=glass] .bub.me{background:#5277b9;color:#fff;border-color:#5277b9}
+[data-theme=glass] .dmr>.ph,[data-theme=glass] .mf{border-color:#ffffffa8}
+@media(max-width:767px){.notes-strip{margin-inline:-2px;padding-inline:4px}.chat-title{font-size:18px}.chat-thread-head{padding:10px 12px!important}}
