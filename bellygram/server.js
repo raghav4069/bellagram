@@ -51,7 +51,7 @@ app.post('/api/messages/:name',auth,wrap(async(q,s)=>{const body=String(q.body.b
  sockets.get(to.id)?.forEach(w=>w.send('message'));s.status(201).json({ok:true})}));
 require('./discover')(app,db,auth,wrap,sockets);require('./social')(app,db,auth,wrap);require('./account')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./growth')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});
 app.use((e,q,s,n)=>{console.error(e.message);s.status(e.status||500).json({error:'Request failed'})});
-new WebSocketServer({server,path:'/ws',maxPayload:2048}).on('connection',w=>{const t=setTimeout(()=>w.close(),5000);let uid=null;
+new WebSocketServer({server,path:'/ws',maxPayload:65536}).on('connection',w=>{const t=setTimeout(()=>w.close(),5000);let uid=null;
  w.once('message',m=>{try{uid=verify(String(m));clearTimeout(t);if(!sockets.has(uid))sockets.set(uid,new Set());sockets.get(uid).add(w);w.on('close',()=>{const set=sockets.get(uid);set?.delete(w);if(set&&!set.size)sockets.delete(uid)});w.send('ready')}catch{w.close()}});
  w.on('message',async raw=>{if(!uid)return;try{const msg=JSON.parse(String(raw));if(msg.type!=='call'||!['offer','answer','ice','end','reject'].includes(msg.action)||typeof msg.to!=='string')return;
   const target=(await db.query('select id from users where username=$1',[msg.to])).rows[0];if(!target)return;
