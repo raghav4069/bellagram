@@ -47,14 +47,23 @@ async function messageRequests(open,reload){const list=h('div'),d=modal([h('div'
 
 /* Instagram-style note editor with free music search */
 noteDlg=(cur,done)=>{let bg=cur?.bg||'#262a30',song=cur?.song||'';
- const t=h('textarea',{className:'ig-text',placeholder:'Today’s vibe…',maxLength:60,value:cur?.body||''}),bubble=h('div',{className:'ig-bubble'},t),paint=()=>bubble.style.background=bg;
+ const t=h('textarea',{className:'ig-text',placeholder:'Today’s vibe…',maxLength:56,value:noteText(cur?.body||'')}),badge=h('span',{className:'note-badge'},(cur?.body||'').includes(SEP)?cur.body.split(SEP)[0]:''),bubble=h('div',{className:'ig-bubble'},badge,t),paint=()=>bubble.style.background=bg;
  const colors=h('div',{className:'note-colors',hidden:true},['#262a30',...NOTE_BG].map(c=>h('button',{style:'background:'+c,onclick:()=>{bg=c;paint()}})));
- const emojis=h('div',{className:'ig-emojis',hidden:true},EMOJI.map(e=>h('button',{onclick:()=>{t.value=(t.value+e).slice(0,60)}},e)));
+ const emojis=h('div',{className:'ig-emojis',hidden:true},EMOJI.map(e=>h('button',{onclick:()=>{badge.textContent=badge.textContent===e?'':e}},e)));
  const q=h('input',{className:'inp',placeholder:'Search songs'}),results=h('div',{className:'spotify-results'}),player=h('audio',{controls:true,hidden:!song}),link=h('input',{className:'inp',placeholder:'Or paste a Spotify / MP3 link',value:song}),err=h('div',{className:'err'});
- const setSong=u=>{song=u;link.value=u;const direct=/\.(mp3|m4a|ogg|wav)(\?.*)?$/i.test(u);player.hidden=!direct;if(direct)player.src=u;else player.removeAttribute('src')};link.oninput=()=>setSong(link.value.trim());setSong(song);
+ const from=h('input',{type:'range',min:0,max:29,step:1,value:0}),fromText=h('div',{className:'sm'}),pickRow=h('div',{hidden:true},fromText,from);
+ const showFrom=()=>fromText.textContent='Play from 0:'+String(from.value).padStart(2,'0');
+ from.oninput=()=>{showFrom();song=song.split('#')[0]+'#t='+from.value;link.value=song;player.currentTime=+from.value;player.play().catch(()=>{})};
+ player.onloadedmetadata=()=>{from.max=Math.max(0,Math.floor(player.duration)-5);from.value=+(song.split('#t=')[1]||0);showFrom()};
+ const setSong=u=>{song=u;link.value=u;const direct=/\.(mp3|m4a|ogg|wav)([?#].*)?$/i.test(u);player.hidden=!direct;pickRow.hidden=!direct;if(direct)player.src=u;else player.removeAttribute('src')};link.oninput=()=>setSong(link.value.trim());setSong(song);
  let timer;q.oninput=()=>{clearTimeout(timer);timer=setTimeout(async()=>{if(!q.value.trim())return results.replaceChildren();try{const l=await api('music/search?q='+encodeURIComponent(q.value));results.replaceChildren(...l.map(x=>h('button',{className:'spotify-result',onclick:()=>{setSong(x.url);player.play().catch(()=>{});results.replaceChildren()}},h('img',{src:x.image,alt:''}),h('span',{},h('b',{},x.title),h('small',{},x.artist)))))}catch(e){err.textContent=e.error||'Search failed'}},350)};
- const music=h('div',{hidden:true,className:'ig-music'},q,results,player,link,h('div',{className:'mut sm'},'30-second previews provided courtesy of iTunes'));
+ const music=h('div',{hidden:true,className:'ig-music'},q,results,player,pickRow,link,h('div',{className:'mut sm'},'30-second previews provided courtesy of iTunes'));
  const d=modal([h('button',{className:'ib ig-x',title:'Close',onclick:()=>d.close()},ic('close')),
   h('div',{className:'ig-center'},bubble,h('div',{className:'ig-av'},av(me,'lg'),h('button',{className:'ig-emo',title:'Emoji',onclick:()=>emojis.hidden=!emojis.hidden},'☺'),h('button',{className:'ig-pal',title:'Background',onclick:()=>colors.hidden=!colors.hidden},'🎨')),colors,emojis,h('button',{className:'btn',onclick:()=>music.hidden=!music.hidden},'♫ Music'),music,err),
-  h('div',{className:'ig-foot'},h('span',{className:'sm'},'Visible for 24 hours'),h('button',{className:'btn pri',onclick:async()=>{try{await api('notes',{body:t.value,bg,song});d.close();done()}catch(e){err.textContent=e.error||'Could not share'}}},'Share'))],'call-full');
+  h('div',{className:'ig-foot'},h('span',{className:'sm'},'Visible for 24 hours'),h('button',{className:'btn pri',onclick:async()=>{try{await api('notes',{body:badge.textContent&&t.value.trim()?badge.textContent+SEP+t.value.slice(0,56):t.value,bg,song});d.close();done()}catch(e){err.textContent=e.error||'Could not share'}}},'Share'))],'call-full');
  d.classList.add('note-full');d.addEventListener('close',()=>player.pause());paint()};
+
+/* note emoji sticker */
+const SEP='\u2063';
+function noteText(b){return String(b).split(SEP).pop()}
+function noteBadge(b){return String(b).includes(SEP)?h('span',{className:'note-badge'},b.split(SEP)[0]):null}

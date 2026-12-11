@@ -51,7 +51,7 @@ function authScreen(mode='login'){const box=$('#auth'),err=h('div',{className:'e
  [u,p].forEach(i=>i.onkeydown=e=>{if(e.key=='Enter')go_()});
  const saved=store.accounts.map(a=>h('button',{className:'btn full',onclick:()=>{tok=localStorage.t=a.t;me=localStorage.me=a.u;location.reload()}},'Continue as '+a.u));
  box.replaceChildren(h('div',{className:'au'},
-  h('div',{className:'card'},h('div',{className:'auth-brand'},h('img',{src:'/logo.svg',alt:'Bellygram logo'}),h('div',{className:'logo-t'},'Bellygram')),
+  h('div',{className:'card'},h('div',{className:'auth-brand'},h('img',{src:'/logo.png',alt:'Bellygram logo'}),h('div',{className:'logo-t'},'Bellygram')),
    mode=='register'?h('div',{className:'sub'},'Sign up to see photos and reels from your friends.'):null,
    u,p,mode=='register'?[h('div',{className:'sm',style:'font-weight:600;margin-top:6px'},'Birthday'),dp.el,h('div',{className:'fine'},'Add your own date of birth. This won\u2019t be part of your public profile.'),h('div',{className:'sm',style:'font-weight:600;margin-top:6px'},'Country'),cs]:null,
    err,h('button',{className:'btn pri full',onclick:go_},mode=='login'?'Log in':'Sign up'),saved.length?[h('hr'),...saved]:null),
@@ -60,7 +60,7 @@ function authScreen(mode='login'){const box=$('#auth'),err=h('div',{className:'e
 /* ---------- shell: corner sidebar + More menu ---------- */
 const NAV=[['home','Home'],['search','Search'],['reels','Reels'],['chat','Messages'],['notif','Notifications'],['create','Create'],['me','Profile']];
 function buildShell(){
- $('#sb').replaceChildren(h('div',{className:'logo',onclick:()=>{pu='';go('home')}},h('img',{className:'lg-s',src:'/logo.svg',alt:'Bellygram logo'}),h('span',{className:'lg-f'},'Bellygram')),
+ $('#sb').replaceChildren(h('div',{className:'logo',onclick:()=>{pu='';go('home')}},h('img',{className:'lg-s',src:'/logo.png',alt:'Bellygram logo'}),h('span',{className:'lg-f'},'Bellygram')),
   h('nav',{},NAV.map(([v,t])=>h('button',{className:'ni n-'+v,dataset:{v},title:t,'aria-label':t,onclick:()=>{pu='';go(v)}},ic(v),h('span',{className:'lb'},t)))),
   h('button',{className:'ni nmore',title:'More','aria-label':'More',onclick:toggleMore},ic('menu'),h('span',{className:'lb'},'More')));
  $('#mtop').replaceChildren(h('div',{className:'logo-t',onclick:()=>go('home')},'Bellygram'),h('div',{},h('button',{className:'ib',title:'Create',onclick:()=>go('create')},ic('create')),h('button',{className:'ib',title:'Notifications',onclick:()=>go('notif')},ic('heart')),h('button',{className:'ib',title:'More',onclick:toggleMore},ic('menu'))))}
@@ -184,7 +184,7 @@ function reels(){let page=0,busy=0,done=0;const feed=h('div',{id:'rv'}),
  step=d=>feed.scrollBy({top:d*feed.clientHeight,behavior:reduce()?'auto':'smooth'});
  type.value=rq.tab||'foryou';platform.value=rq.platform||'';
  const filters=h('div',{className:'reel-filters'},h('label',{},h('span',{},'Type'),type),h('label',{},h('span',{},'Platform'),platform));
- const refresh=h('div',{className:'reel-refresh',hidden:true},h('img',{src:'/logo.svg',alt:''}),h('span',{},'Refreshing…'));
+ const refresh=h('div',{className:'reel-refresh',hidden:true},h('img',{src:'/logo.png',alt:''}),h('span',{},'Refreshing…'));
  let pullStart=0;
  feed.addEventListener('touchstart',e=>{if(feed.scrollTop<=2)pullStart=e.touches[0].clientY},{passive:true});
  feed.addEventListener('touchcancel',()=>{pullStart=0},{passive:true});
@@ -344,7 +344,7 @@ function storyView(list){let i=0,t;const o=h('div',{style:'position:fixed;inset:
   hd.replaceChildren(av(s.username,'md'),h('b',{},s.username),h('span',{style:'opacity:.7'},ago(s.created)),s.close_only?h('span',{style:'background:#1db954;border-radius:8px;padding:1px 8px;font-size:12px'},'Close friends'):null,h('span',{className:'grow'}),
    s.username==me?h('button',{className:'btn',onclick:async e=>{e.stopPropagation();await api('stories/'+s.id,null,'DELETE');list.splice(i,1);if(list.length){i=Math.min(i,list.length-1);show()}else close()}},'Delete'):null,h('button',{className:'btn',onclick:e=>{e.stopPropagation();close()}},'Close'));
   const em=s.media.startsWith('embed:')&&s.media.split(':'),vid=!em&&isVid(s.media),el=em?h('iframe',{src:player({platform:em[1],ref:em.slice(2).join(':')}).src,allow:'autoplay; encrypted-media',style:'width:min(100vw,420px);height:80vh;border:0'}):h(vid?'video':'img',{src:s.media,style:'max-width:100vw;max-height:92vh;object-fit:contain'});if(vid){el.autoplay=true;el.playsInline=true;el.onended=next}else if(!em)t=setTimeout(next,5000);
-  const audioUrl=/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:\?.*)?$/i.test(s.song||''),sp=spotifyEmbedUrl(s.song);box.replaceChildren(el,s.song&&!sp?h('div',{style:'position:absolute;bottom:24px;left:0;right:0;text-align:center;text-shadow:0 0 6px #000'},'\u266A '+s.song):null,audioUrl?h('audio',{src:s.song,controls:true,preload:'none',style:'position:absolute;bottom:58px;left:50%;transform:translateX(-50%);width:min(90vw,360px)'}):null,sp?h('a',{href:s.song,target:'_blank',rel:'noopener',style:'position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#1db954;color:#07140b;padding:10px 16px;border-radius:999px;font-weight:700;text-decoration:none'},'Open song in Spotify'):null)}
+  const audioUrl=/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:[?#].*)?$/i.test(s.song||''),sp=spotifyEmbedUrl(s.song);box.replaceChildren(el,s.song&&!sp?h('div',{style:'position:absolute;bottom:24px;left:0;right:0;text-align:center;text-shadow:0 0 6px #000'},'\u266A '+s.song):null,audioUrl?h('audio',{src:s.song,controls:true,preload:'none',style:'position:absolute;bottom:58px;left:50%;transform:translateX(-50%);width:min(90vw,360px)'}):null,sp?h('a',{href:s.song,target:'_blank',rel:'noopener',style:'position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#1db954;color:#07140b;padding:10px 16px;border-radius:999px;font-weight:700;text-decoration:none'},'Open song in Spotify'):null)}
  o.append(box,bars,hd,h('div',{style:'position:absolute;left:0;top:70px;bottom:0;width:30%;z-index:1',onclick:prev}),h('div',{style:'position:absolute;right:0;top:70px;bottom:0;width:30%;z-index:1',onclick:next}));document.body.append(o);document.addEventListener('keydown',key);show()}
 
 /* create: post / reel / story, with thumbnail, crop, audience */
@@ -373,12 +373,12 @@ function createDlg(kind){if(!kind){const opts=[['post','Post'],['reel','Reel'],[
 /* notes in messages */
 const NOTE_BG=['#4a5df9','#e1306c','#1db954','#f5a623','#8e44ad','#2d3436'],EMOJI=['😀','😂','😍','🥳','😎','🔥','💯','🎶','❤️','😴','🙌','✨'];
 function noteView(n,done,own=false){
- const audioUrl=/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:\?.*)?$/i.test(n.song||'');
+ const audioUrl=/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:[?#].*)?$/i.test(n.song||'');
  const sp=spotifyEmbedUrl(n.song);
  const audio=audioUrl?h('audio',{src:n.song,autoplay:true,preload:'auto',hidden:true}):null;
  // Spotify requires its own visible player; browsers may block hidden/cross-origin autoplay.
  const spotify=sp?h('iframe',{src:sp,title:'Play note music',allow:'autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture',allowFullscreen:true,loading:'eager',style:'display:block;width:100%;max-width:420px;height:152px;margin:14px auto 0;border:0;border-radius:12px'}):null;
- const preview=h('div',{className:'note-preview',style:'background:'+(n.bg||NOTE_BG[0])+';min-height:220px;font-size:clamp(24px,5vw,34px);padding:28px;white-space:pre-wrap;overflow-wrap:anywhere'},n.body);
+ const preview=h('div',{className:'note-preview',style:'background:'+(n.bg||NOTE_BG[0])+';min-height:220px;font-size:clamp(24px,5vw,34px);padding:28px;white-space:pre-wrap;overflow-wrap:anywhere;position:relative'},noteText(n.body),noteBadge(n.body));
  const err=h('div',{className:'err'});
  let d;
  const remove=async()=>{try{await api('notes',null,'DELETE');d.close();done();noteDlg(null,done)}catch(e){err.textContent=e.error||'Could not delete note'}};
@@ -410,15 +410,15 @@ function noteDlg(cur,done){
   h('button',{className:'btn pri full',onclick:async()=>{try{await api('notes',{body:(emoji+' '+t.value).trim(),bg,song:song.value});d.close();done()}catch(e){err.textContent=e.error||'Could not share'}}},'Share note (24 hours)'),
   h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')
  ]);
- song.onchange=()=>{const v=song.value.trim(),sp=spotifyEmbedUrl(v);if(/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:\?.*)?$/i.test(v)){audioPreview.src=v;audioPreview.hidden=false}else{audioPreview.pause();audioPreview.removeAttribute('src');audioPreview.hidden=true}songPreview.replaceChildren(sp?h('iframe',{src:sp,title:'Spotify note player',allow:'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',loading:'lazy'}):null)};song.oninput=song.onchange;song.onchange();
+ song.onchange=()=>{const v=song.value.trim(),sp=spotifyEmbedUrl(v);if(/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:[?#].*)?$/i.test(v)){audioPreview.src=v;audioPreview.hidden=false}else{audioPreview.pause();audioPreview.removeAttribute('src');audioPreview.hidden=true}songPreview.replaceChildren(sp?h('iframe',{src:sp,title:'Spotify note player',allow:'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',loading:'lazy'}):null)};song.oninput=song.onchange;song.onchange();
  draw();
 }
 const _chat=chat;chat=async function(){await _chat();const dml=document.querySelector('.dml');if(!dml)return;const row=h('div',{className:'notes-strip'});dml.insertBefore(row,dml.children[1]||null);
  const load=async()=>{let l=[];try{l=await api('notes')}catch{}const mine=l.find(n=>n.username==me);
   const mineCard=h('div',{className:'note-card mine-note',onclick:()=>mine?noteView(mine,load,true):noteDlg(null,load)},
-   h('div',{style:'font-size:11px;padding:4px 8px;border-radius:12px;color:#fff;background:'+(mine?mine.bg:'var(--sec)')+';margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},mine?mine.body:'Add note'),av(me,'md'),h('div',{className:'mut sm'},mine?'Your note':'Add note'));
+   h('div',{style:'font-size:11px;padding:4px 8px;border-radius:12px;color:#fff;background:'+(mine?mine.bg:'var(--sec)')+';margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},mine?noteText(mine.body):'Add note'),mine?noteBadge(mine.body):null,av(me,'md'),h('div',{className:'mut sm'},mine?'Your note':'Add note'));
   const otherCards=l.filter(n=>n.username!=me).map(n=>{if(n.avatar)avatarCache[n.username]=n.avatar;return h('div',{className:'note-card',onclick:()=>noteView(n,load,false)},
-   h('div',{title:n.song?'♪ '+n.song:'',style:'font-size:11px;padding:4px 8px;border-radius:12px;color:#fff;background:'+n.bg+';margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},n.body),av(n.username,'md'),h('div',{className:'mut sm'},n.username))});
+   h('div',{title:n.song?'♪ '+n.song:'',style:'font-size:11px;padding:4px 8px;border-radius:12px;color:#fff;background:'+n.bg+';margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},noteText(n.body)),noteBadge(n.body),av(n.username,'md'),h('div',{className:'mut sm'},n.username))});
   row.replaceChildren(mineCard,...otherCards)};
  load()};
 
