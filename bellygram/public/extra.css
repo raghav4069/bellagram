@@ -1,6 +1,6 @@
 /* glass comments and share sheet in every theme */
 .cm,dialog.md:not(.call-full){background:color-mix(in srgb,var(--sec) 55%,transparent)!important;backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid #ffffff38!important;border-radius:20px;box-shadow:0 8px 32px #0004}
-dialog.md .mb,.reel-comments-head,.reel-comment-compose{background:transparent!important}
+dialog.md .mb,.reel-comments-head{background:transparent!important}
 [data-theme=glass] .cm,[data-theme=glass] dialog.md:not(.call-full){background:#ffffff80!important;color:#172338}
 dialog.md.call-full{position:fixed;inset:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;color:#fff;background:radial-gradient(circle at 20% 25%,#6a2c91,transparent 55%),radial-gradient(circle at 90% 80%,#e0784f,transparent 55%),#1a1230}
 .call-full .mb{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:transparent}
