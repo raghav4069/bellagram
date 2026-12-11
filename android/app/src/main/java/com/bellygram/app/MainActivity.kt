@@ -77,6 +77,19 @@ class MainActivity : Activity() {
             }
         }
         webView.addJavascriptInterface(object {
+            @android.webkit.JavascriptInterface fun setSpeaker(on: Boolean) {
+                val am = getSystemService(android.media.AudioManager::class.java)
+                am.mode = android.media.AudioManager.MODE_IN_COMMUNICATION
+                if (android.os.Build.VERSION.SDK_INT >= 31) {
+                    val type = if (on) android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER else android.media.AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
+                    am.availableCommunicationDevices.firstOrNull { it.type == type }?.let { am.setCommunicationDevice(it) }
+                } else am.isSpeakerphoneOn = on
+            }
+            @android.webkit.JavascriptInterface fun endCallAudio() {
+                val am = getSystemService(android.media.AudioManager::class.java)
+                if (android.os.Build.VERSION.SDK_INT >= 31) am.clearCommunicationDevice() else am.isSpeakerphoneOn = false
+                am.mode = android.media.AudioManager.MODE_NORMAL
+            }
             @android.webkit.JavascriptInterface fun setToken(t: String) {
                 getSharedPreferences("bg", MODE_PRIVATE).edit().putString("t", t).apply()
                 val i = android.content.Intent(this@MainActivity, CallService::class.java)
