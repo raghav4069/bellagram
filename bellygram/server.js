@@ -56,6 +56,8 @@ new WebSocketServer({server,path:'/ws',maxPayload:65536}).on('connection',w=>{co
  w.on('message',async raw=>{if(!uid)return;try{const msg=JSON.parse(String(raw));if(msg.type!=='call'||!['offer','answer','ice','end','reject'].includes(msg.action)||typeof msg.to!=='string')return;
   const target=(await db.query('select id from users where username=$1',[msg.to])).rows[0];if(!target)return;
   const blocked=await db.query("select 1 from user_lists where kind='blocked' and ((user_id=$1 and target=$2) or (user_id=$2 and target=$1))",[uid,target.id]);if(blocked.rowCount)return;
+  const pref=(await db.query('select settings from users where id=$1',[target.id])).rows[0]?.settings||{};
+  if(pref.msgFrom==='following'&&!(await db.query('select 1 from user_follows where follower=$1 and followee=$2 and approved',[target.id,uid])).rowCount)return;
   const sender=(await db.query('select username from users where id=$1',[uid])).rows[0]?.username;if(!sender)return;
   const packet=JSON.stringify({type:'call',action:msg.action,from:sender,description:msg.description||null,candidate:msg.candidate||null,media:msg.media==='video'?'video':'audio'});
   sockets.get(target.id)?.forEach(peer=>{if(peer.readyState===1)peer.send(packet)});
