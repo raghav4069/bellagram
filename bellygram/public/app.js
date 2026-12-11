@@ -51,7 +51,7 @@ function authScreen(mode='login'){const box=$('#auth'),err=h('div',{className:'e
  [u,p].forEach(i=>i.onkeydown=e=>{if(e.key=='Enter')go_()});
  const saved=store.accounts.map(a=>h('button',{className:'btn full',onclick:()=>{tok=localStorage.t=a.t;me=localStorage.me=a.u;location.reload()}},'Continue as '+a.u));
  box.replaceChildren(h('div',{className:'au'},
-  h('div',{className:'card'},h('div',{className:'auth-brand'},h('img',{src:'/logo.png',alt:'Bellygram logo'}),h('div',{className:'logo-t'},'Bellygram')),
+  h('div',{className:'card'},h('div',{className:'auth-brand'},h('img',{src:'/logo.png?v=2',alt:'Bellygram logo'}),h('div',{className:'logo-t'},'Bellygram')),
    mode=='register'?h('div',{className:'sub'},'Sign up to see photos and reels from your friends.'):null,
    u,p,mode=='register'?[h('div',{className:'sm',style:'font-weight:600;margin-top:6px'},'Birthday'),dp.el,h('div',{className:'fine'},'Add your own date of birth. This won\u2019t be part of your public profile.'),h('div',{className:'sm',style:'font-weight:600;margin-top:6px'},'Country'),cs]:null,
    err,h('button',{className:'btn pri full',onclick:go_},mode=='login'?'Log in':'Sign up'),saved.length?[h('hr'),...saved]:null),
@@ -60,7 +60,7 @@ function authScreen(mode='login'){const box=$('#auth'),err=h('div',{className:'e
 /* ---------- shell: corner sidebar + More menu ---------- */
 const NAV=[['home','Home'],['search','Search'],['reels','Reels'],['chat','Messages'],['notif','Notifications'],['create','Create'],['me','Profile']];
 function buildShell(){
- $('#sb').replaceChildren(h('div',{className:'logo',onclick:()=>{pu='';go('home')}},h('img',{className:'lg-s',src:'/logo.png',alt:'Bellygram logo'}),h('span',{className:'lg-f'},'Bellygram')),
+ $('#sb').replaceChildren(h('div',{className:'logo',onclick:()=>{pu='';go('home')}},h('img',{className:'lg-s',src:'/logo.png?v=2',alt:'Bellygram logo'}),h('span',{className:'lg-f'},'Bellygram')),
   h('nav',{},NAV.map(([v,t])=>h('button',{className:'ni n-'+v,dataset:{v},title:t,'aria-label':t,onclick:()=>{pu='';go(v)}},ic(v),h('span',{className:'lb'},t)))),
   h('button',{className:'ni nmore',title:'More','aria-label':'More',onclick:toggleMore},ic('menu'),h('span',{className:'lb'},'More')));
  $('#mtop').replaceChildren(h('div',{className:'logo-t',onclick:()=>go('home')},'Bellygram'),h('div',{},h('button',{className:'ib',title:'Create',onclick:()=>go('create')},ic('create')),h('button',{className:'ib',title:'Notifications',onclick:()=>go('notif')},ic('heart')),h('button',{className:'ib',title:'More',onclick:toggleMore},ic('menu'))))}
@@ -184,7 +184,7 @@ function reels(){let page=0,busy=0,done=0;const feed=h('div',{id:'rv'}),
  step=d=>feed.scrollBy({top:d*feed.clientHeight,behavior:reduce()?'auto':'smooth'});
  type.value=rq.tab||'foryou';platform.value=rq.platform||'';
  const filters=h('div',{className:'reel-filters'},h('label',{},h('span',{},'Type'),type),h('label',{},h('span',{},'Platform'),platform));
- const refresh=h('div',{className:'reel-refresh',hidden:true},h('img',{src:'/logo.png',alt:''}),h('span',{},'Refreshing…'));
+ const refresh=h('div',{className:'reel-refresh',hidden:true},h('img',{src:'/logo.png?v=2',alt:''}),h('span',{},'Refreshing…'));
  let pullStart=0;
  feed.addEventListener('touchstart',e=>{if(feed.scrollTop<=2)pullStart=e.touches[0].clientY},{passive:true});
  feed.addEventListener('touchcancel',()=>{pullStart=0},{passive:true});
