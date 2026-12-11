@@ -5,11 +5,13 @@ on:
   pull_request:
     paths:
       - "android/**"
+      - "bellygram/public/**"
       - ".github/workflows/android-apk.yml"
   push:
     branches: [ main ]
     paths:
       - "android/**"
+      - "bellygram/public/**"
       - ".github/workflows/android-apk.yml"
 
 permissions:
