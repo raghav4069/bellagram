@@ -86,6 +86,7 @@ function go(v){if(v=='create'){createDlg();return}closeMore();view=v;
  document.querySelectorAll('.sb [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==v&&(v!='me'||!pu||pu==me)));
  const m=$('#view');m.className=v=='settings'?'flush':'';m.replaceChildren();scrollTo(0,0);({home,search,reels,chat,notif:notifs,me:profile,settings,activity,saved})[v]()}
 const isVid=m=>!!m&&/mp4|webm$/.test(m);
+const reelDescription=t=>{const words=String(t||'').trim().split(/\s+/);return words.length>=4?words.slice(0,3).join(' ')+'…':String(t||'')};
 function followBtn(n,on=false,after,req=false){const lab=r=>r.following?'Following':r.requested?'Requested':'Follow',b=h('button',{className:on||req?'btn':'btn pri',onclick:async()=>{try{const r=await api(`people/${n}/follow`,{});b.textContent=lab(r);b.className=r.following||r.requested?'btn':'btn pri';after?.()}catch{}}},on?'Following':req?'Requested':'Follow');return b}
 
 /* ---------- home / posts ---------- */
@@ -107,7 +108,7 @@ function homeReelCard(r){
  else el=player(r);
  media.append(el);
  card.append(h('div',{className:'ph'},av(r.creator),r.platform==='spotify'?h('b',{},'Spotify'):nameLink(r.creator),h('span',{className:'badge'},r.platform),h('span',{className:'grow'}),h('button',{className:'btn',onclick:()=>{rq={tab:'foryou',platform:r.platform,category:'',search:''};go('reels')}},'More reels')),
-  media,h('div',{className:'pbody'},h('b',{},r.title||'Reel'),r.description?h('div',{className:'tx'},r.description):null,h('div',{className:'tx'},(r.tags||[]).map(t=>'#'+t).join(' '))));return card
+  media,h('div',{className:'pbody'},h('b',{},r.title||'Reel'),r.description?h('div',{className:'tx'},reelDescription(r.description)):null,h('div',{className:'tx'},(r.tags||[]).map(t=>'#'+t).join(' '))));return card
 }
 function post(p){
  const art=h('article',{className:'post'}),likes=h('div',{style:'font-weight:700'}),
@@ -183,16 +184,20 @@ function reels(){let page=0,busy=0,done=0;const feed=h('div',{id:'rv'}),
  step=d=>feed.scrollBy({top:d*feed.clientHeight,behavior:reduce()?'auto':'smooth'});
  type.value=rq.tab||'foryou';platform.value=rq.platform||'';
  const filters=h('div',{className:'reel-filters'},h('label',{},h('span',{},'Type'),type),h('label',{},h('span',{},'Platform'),platform));
+ const refresh=h('div',{className:'reel-refresh',hidden:true},h('img',{src:'/logo.svg',alt:''}),h('span',{},'Refreshing…'));
+ let pullStart=0;
+ feed.addEventListener('touchstart',e=>{if(feed.scrollTop<=2)pullStart=e.touches[0].clientY},{passive:true});
+ feed.addEventListener('touchend',e=>{if(!pullStart)return;const distance=e.changedTouches[0].clientY-pullStart;pullStart=0;if(distance>82&&feed.scrollTop<=2&&!busy){refresh.hidden=false;reload();setTimeout(()=>{refresh.hidden=true},900)}},{passive:true});
  const reload=()=>{rq.tab=type.value;rq.platform=platform.value;page=0;busy=0;done=0;feed.replaceChildren();more()};type.onchange=reload;platform.onchange=reload;
  const seen=new IntersectionObserver(es=>es.forEach(e=>{const box=e.target.querySelector('.pl');if(e.isIntersecting){if(!box.firstChild){box.append(player(e.target.r));window.instgrm?.Embeds.process()}if(!e.target.nextSibling)more()}else box.replaceChildren()}),{root:feed,threshold:.6});
- $('#view').append(h('div',{className:'reels-page'},h('div',{className:'reels-head'},h('h2',{},'Reels'),filters),h('div',{className:'rw'},feed,h('div',{className:'arrows'},h('button',{title:'Previous',onclick:()=>step(-1)},ic('up')),h('button',{title:'Next',onclick:()=>step(1)},ic('down'))))));
- async function more(){if(busy||done)return;busy=1;try{const l=await api('reels?'+new URLSearchParams({tab:rq.tab||'foryou',platform:rq.platform||'',page}));page++;done=l.length<5;
+ $('#view').append(h('div',{className:'reels-page'},h('div',{className:'reels-head'},h('h2',{},'Reels'),filters),h('div',{className:'rw'},refresh,feed,h('div',{className:'arrows'},h('button',{title:'Previous',onclick:()=>step(-1)},ic('up')),h('button',{title:'Next',onclick:()=>step(1)},ic('down'))))));
+ async function more(){if(busy||done)return;busy=1;try{const l=await api('reels?'+new URLSearchParams({tab:rq.tab||'foryou',platform:rq.platform||'',page,refresh:Date.now()}));page++;done=l.length<5;
   if(page==1&&!l.length)feed.append(h('div',{className:'empty'},rq.platform=='youtube'?'No YouTube Shorts are available. Check that a YouTube Data API key is configured on the server.':rq.platform=='spotify'?'No Spotify tracks or videos have been shared yet. Use + to add a Spotify link.':'No reels here yet. Use the + button to add a reel.'));
   l.forEach(r=>{const lk=h('button',{className:'rb',onclick:async()=>{await api(`reels/${r.id}/like`,{});r.liked=!r.liked;r.likes+=r.liked?1:-1;paint()}}),sv=h('button',{className:'rb sv',onclick:async()=>{r.saved=(await api(`saved/reel/${r.id}`,{})).saved;paint()}}),
    paint=()=>{lk.className='rb'+(r.liked?' on':'');lk.replaceChildren(ic('heart'),h('small',{},String(cnt(r.likes)??'')));sv.className='rb sv'+(r.saved?' on':'');sv.replaceChildren(ic('bookmark'),h('small',{},r.saved?'Saved':'Save'))};paint();
    const f=h('button',{className:'rb',onclick:async()=>{await api('follow',r);f.replaceChildren(ic('check'),h('small',{},'Following'))}},ic('plus'),h('small',{},'Follow')),
    op=h('a',{className:'rb',href:orig(r),target:'_blank',rel:'noopener',onclick:()=>api(`reels/${r.id}/open`,{})},ic('open'),h('small',{},'Original'));
-   const s=h('div',{className:'reel'},h('div',{className:'pl'}),h('div',{className:'rail'},lk,sv,h('button',{className:'rb',title:'Comments',onclick:()=>reelComments(r)},ic('comment'),h('small',{},'Comment')),h('button',{className:'rb',title:'Share',onclick:async e=>{const b=e.currentTarget;if(await shareLink(reelLink(r),r.title||'Reel on Bellygram'))b.querySelector('small').textContent='Copied'}},ic('share'),h('small',{},'Share')),f,op),h('div',{className:'meta'},h('div',{className:'srow',style:'padding-bottom:6px'},av(r.creator),h('b',{},r.creator),h('span',{className:'badge'},r.platform)),h('div',{},r.title),r.description?h('div',{className:'sm'},r.description):null,h('div',{style:'color:var(--link)'},(r.tags||[]).map(t=>'#'+t).join(' '))));s.r=r;feed.append(s);seen.observe(s)});
+   const s=h('div',{className:'reel'},h('div',{className:'pl'}),h('div',{className:'rail'},lk,sv,h('button',{className:'rb',title:'Comments',onclick:()=>reelComments(r)},ic('comment'),h('small',{},'Comment')),h('button',{className:'rb',title:'Share',onclick:async e=>{const b=e.currentTarget;if(await shareLink(reelLink(r),r.title||'Reel on Bellygram'))b.querySelector('small').textContent='Copied'}},ic('share'),h('small',{},'Share')),f,op),h('div',{className:'meta'},h('div',{className:'srow',style:'padding-bottom:6px'},av(r.creator),h('b',{},r.creator),h('span',{className:'badge'},r.platform)),h('div',{},r.title),r.description?h('div',{className:'sm'},reelDescription(r.description)):null,h('div',{style:'color:var(--link)'},(r.tags||[]).map(t=>'#'+t).join(' '))));s.r=r;feed.append(s);seen.observe(s)});
  }catch(e){if(page==0)feed.append(h('div',{className:'empty'},e.error||'Could not load reels'))}finally{busy=0}}
  more()}
 function addReelDlg(){const f=n=>h('input',{className:'inp',placeholder:n}),url=f('https://www.instagram.com/reel/…'),cr=f('Creator handle (without @)'),ti=f('Title'),desc=h('textarea',{className:'inp',placeholder:'Description (optional)',maxLength:1000}),tg=f('Tags (optional), e.g. dance, funny'),cat=h('select',{className:'inp'},Object.keys(CATS).map(c=>h('option',{value:c},CATS[c]+' '+c))),err=h('div',{className:'err'});
