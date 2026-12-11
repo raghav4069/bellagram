@@ -51,7 +51,15 @@ app.post('/api/messages/:name',auth,wrap(async(q,s)=>{const body=String(q.body.b
  sockets.get(to.id)?.forEach(w=>w.send('message'));s.status(201).json({ok:true})}));
 require('./discover')(app,db,auth,wrap,sockets);require('./social')(app,db,auth,wrap);require('./account')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./growth')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});
 app.use((e,q,s,n)=>{console.error(e.message);s.status(e.status||500).json({error:'Request failed'})});
-new WebSocketServer({server,path:'/ws',maxPayload:2048}).on('connection',w=>{const t=setTimeout(()=>w.close(),5000);
- w.once('message',m=>{try{const id=verify(String(m));clearTimeout(t);if(!sockets.has(id))sockets.set(id,new Set());sockets.get(id).add(w);w.on('close',()=>sockets.get(id).delete(w));w.send('ready')}catch{w.close()}})});
+new WebSocketServer({server,path:'/ws',maxPayload:2048}).on('connection',w=>{const t=setTimeout(()=>w.close(),5000);let uid=null;
+ w.once('message',m=>{try{uid=verify(String(m));clearTimeout(t);if(!sockets.has(uid))sockets.set(uid,new Set());sockets.get(uid).add(w);w.on('close',()=>{const set=sockets.get(uid);set?.delete(w);if(set&&!set.size)sockets.delete(uid)});w.send('ready')}catch{w.close()}});
+ w.on('message',async raw=>{if(!uid)return;try{const msg=JSON.parse(String(raw));if(msg.type!=='call'||!['offer','answer','ice','end','reject'].includes(msg.action)||typeof msg.to!=='string')return;
+  const target=(await db.query('select id from users where username=$1',[msg.to])).rows[0];if(!target)return;
+  const blocked=await db.query("select 1 from user_lists where kind='blocked' and ((user_id=$1 and target=$2) or (user_id=$2 and target=$1))",[uid,target.id]);if(blocked.rowCount)return;
+  const sender=(await db.query('select username from users where id=$1',[uid])).rows[0]?.username;if(!sender)return;
+  const packet=JSON.stringify({type:'call',action:msg.action,from:sender,description:msg.description||null,candidate:msg.candidate||null,media:msg.media==='video'?'video':'audio'});
+  sockets.get(target.id)?.forEach(peer=>{if(peer.readyState===1)peer.send(packet)});
+ }catch{}});
+});
 db.query(fs.readFileSync(__dirname+'/schema.sql','utf8')).then(()=>server.listen(PORT,()=>console.log('listening',PORT))).catch(e=>{console.error(e);process.exit(1)});
 process.on('SIGTERM',()=>process.exit(0));
