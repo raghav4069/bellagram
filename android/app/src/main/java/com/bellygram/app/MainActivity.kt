@@ -22,7 +22,7 @@ class MainActivity : Activity() {
         Manifest.permission.RECORD_AUDIO
     )
     private var fileCallback: android.webkit.ValueCallback<Array<android.net.Uri>>? = null
-    private val appHost = "bellygram.style.dev"
+    private val appHost by lazy { getString(R.string.app_host) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -105,7 +105,7 @@ class MainActivity : Activity() {
             r.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, android.webkit.URLUtil.guessFileName(url, disposition, mime))
             if (android.os.Build.VERSION.SDK_INT >= 29) getSystemService(android.app.DownloadManager::class.java).enqueue(r)
         }
-        webView.loadUrl("https://bellygram.style.dev/")
+        webView.loadUrl("https://$appHost/")
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

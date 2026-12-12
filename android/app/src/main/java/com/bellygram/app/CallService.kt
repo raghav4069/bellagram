@@ -42,7 +42,7 @@ class CallService : Service() {
     private fun connect() {
         val token = getSharedPreferences("bg", MODE_PRIVATE).getString("t", "") ?: ""
         if (token.isEmpty()) { stopSelf(); return }
-        socket = client.newWebSocket(Request.Builder().url("wss://bellygram.style.dev/ws").build(), object : WebSocketListener() {
+        socket = client.newWebSocket(Request.Builder().url("wss://" + getString(R.string.app_host) + "/ws").build(), object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) { webSocket.send(token) }
             override fun onMessage(webSocket: WebSocket, text: String) {
                 val m = try { JSONObject(text) } catch (e: Exception) { return }

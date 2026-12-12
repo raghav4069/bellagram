@@ -1,0 +1,4 @@
+<resources>
+    <!-- The only place the server address is set. Change it and rebuild. -->
+    <string name="app_host">bellygram.toxic.qzz.io</string>
+</resources>
