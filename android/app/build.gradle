@@ -6,7 +6,7 @@ plugins {
 def generatedBellygramAssets = layout.buildDirectory.dir("generated/bellygramAssets")
 
 tasks.register("bundleBellygramProject", Copy) {
-    from(rootProject.projectDir.parentFile.resolve("bellygram"))
+    from(new File(rootProject.projectDir.parentFile, "bellygram"))
     into(generatedBellygramAssets.map { it.dir("bellygram-project") })
     exclude(".env", ".git/**", "node_modules/**", "uploads/**")
 }
