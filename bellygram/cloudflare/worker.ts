@@ -310,6 +310,25 @@ export default {
       return json({ok:true},201);
     }
 
+
+    const likeMatch=path.match(/^\/api\/posts\/(\d+)\/like$/);
+    if(likeMatch&&method==="POST"){
+      const id=Number(likeMatch[1]);
+      const del=await env.DB.prepare("DELETE FROM likes WHERE user_id=? AND post_id=?").bind(uid,id).run();
+      if(del.meta.changes===0){
+        const post=await env.DB.prepare("SELECT user_id FROM posts WHERE id=?").bind(id).first<any>();
+        if(!post) return fail("Post not found",404);
+        await env.DB.prepare("INSERT INTO likes(user_id,post_id) VALUES(?,?) ON CONFLICT DO NOTHING").bind(uid,id).run();
+        if(post.user_id!==uid) await env.DB.prepare("INSERT INTO notifications(user_id,actor,kind) VALUES(?,?,'like')").bind(post.user_id,uid).run();
+      }
+      return json({});
+    }
+    if(path==="/api/activity/likes"&&method==="GET"){
+      const posts=await env.DB.prepare("SELECT 'post' kind,p.id,u.username,p.body,p.media FROM likes l JOIN posts p ON p.id=l.post_id JOIN users u ON u.id=p.user_id WHERE l.user_id=? AND (u.deactivated=0 OR p.user_id=?) AND (u.private=0 OR p.user_id=? OR EXISTS(SELECT 1 FROM user_follows f WHERE f.follower=? AND f.followee=p.user_id AND f.approved=1)) AND NOT EXISTS(SELECT 1 FROM user_lists b WHERE b.kind='blocked' AND ((b.user_id=? AND b.target=p.user_id) OR (b.user_id=p.user_id AND b.target=?))) AND (p.close_only=0 OR p.user_id=? OR EXISTS(SELECT 1 FROM user_lists c WHERE c.kind='close' AND c.user_id=p.user_id AND c.target=?)) ORDER BY p.id DESC LIMIT 100").bind(uid,uid,uid,uid,uid,uid,uid,uid).all();
+      const reels=await env.DB.prepare("SELECT CASE WHEN r.platform='youtube' THEN 'yt' ELSE 'reel' END kind,r.id,r.platform,r.ref,r.creator,r.title FROM reel_likes l JOIN reels r ON r.id=l.reel_id WHERE l.user_id=? ORDER BY r.id DESC LIMIT 100").bind(uid).all();
+      return json([...posts.results,...reels.results]);
+    }
+
     return fail("This API route has not been migrated yet", 501);
   },
 };
