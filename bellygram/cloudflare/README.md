@@ -1,57 +1,63 @@
 # Bellygram Cloudflare migration
 
-This directory is the first migration stage for the existing Bellygram app in `main`.
+This directory ports the Bellygram backend from the Express/PostgreSQL implementation in the repository into Cloudflare Workers, D1 and R2. The existing Node server remains intact as the rollback target.
 
 ## Target architecture
 
 - **Workers**: HTTP API and static web app.
-- **D1**: SQLite database replacing the current PostgreSQL dependency after a data migration.
-- **R2**: durable storage for avatars, post media, reels and stories (replacing local `UPLOAD_DIR`).
-- **Durable Objects**: authenticated WebSocket sessions and call signaling.
+- **D1**: SQLite database, using the translated schema in `schema.sql`.
+- **R2**: media objects (replacing the old disk-backed upload directory).
+- **Durable Objects**: planned authenticated WebSocket sessions and call signaling. These are not implemented in this stage.
 
-The current Express server cannot be deployed unchanged to Workers: it depends on Node's HTTP server, Express middleware, `pg`, disk-backed Multer uploads and the `ws` server. The SQL schema also uses PostgreSQL-only types and syntax. This migration therefore needs a route-by-route port, not a change to the Android hostname alone.
+## Implemented in the API-core stage
 
-## Current status
+The Worker now contains initial implementations for:
 
-This PR deliberately establishes the D1 schema and deployment configuration without switching production traffic. The Worker currently exposes a health endpoint and serves the existing static frontend; API routes return an explicit `501` until their Cloudflare implementations are ported. **Do not deploy this as the production Bellygram backend yet.**
+- `GET /health`
+- `POST /api/register` and `POST /api/login`, including bcrypt-compatible password verification, the existing 13+ registration rule and HS256 JWTs.
+- `GET /api/me`
+- `GET /api/posts`, with private-account, approved-follow, close-friends, block and mute filtering.
+- `POST /api/posts`, accepting text or multipart media uploads to R2 (50 MB limit; JPG, PNG, WebP, MP4 and WebM).
+- `GET/POST /api/messages/:username`, including block and message-preference checks.
+- `GET /api/search`
+- `GET /uploads/*`, serving R2 objects.
 
-The Android app continues to use its existing host. No production Worker, D1 database, R2 bucket, domain, or secret was changed by this PR.
+This is deliberately a partial port. Every other API route continues to return an explicit 501 response; do not treat the Worker as a complete replacement backend.
 
-## Required environment bindings
+## Not yet implemented
 
-Before a staging deployment, create a D1 database and an R2 bucket in the intended Cloudflare account, then replace the placeholder D1 database ID in `wrangler.jsonc`. Bindings are named `DB` and `MEDIA`.
+- Remaining endpoints in `server.js`, `discover.js`, `social.js`, `account.js` and `growth.js`: follows/requests, profiles, settings, lists, likes, comments, saves, reels, stories, notes, reports, admin functions and activity views.
+- Avatar, story, reel, thumbnail and unified upload workflows.
+- Authenticated WebSocket notifications, chat push and WebRTC call signaling using Durable Objects.
+- Background YouTube refresh and Spotify search.
+- Automated integration tests and end-to-end Android WebView validation.
 
-Set `JWT_SECRET` as a Worker secret (minimum 32 characters). Do not commit secrets or paste them into source files. The legacy password hashes are bcrypt hashes; the authentication port must verify those hashes compatibly or use a controlled password-reset migration before switching users over.
+## Deployment requirements
 
-## Data migration requirements
+Before staging deployment, create a **new staging** D1 database and R2 bucket in the intended Cloudflare account, then replace the placeholder D1 database ID in `wrangler.jsonc`. Bindings are named `DB` and `MEDIA`.
 
-1. Export the live PostgreSQL database from the existing host or a verified backup.
-2. Transform PostgreSQL-specific types and statements into the D1 schema in `schema.sql`.
-3. Import and reconcile row counts, foreign keys, and representative user records in a staging D1 database.
-4. Copy every referenced upload from the old upload volume or backup into R2, preserving a stable mapping from old `/uploads/...` paths to R2 object keys.
-5. Port and test all API routes in `server.js`, `discover.js`, `social.js`, `account.js`, and `growth.js`, including privacy rules in `visible.js`.
-6. Port authenticated chat and call signaling to Durable Objects and test reconnect, multi-device delivery, authorization, and call lifecycle.
-7. Run end-to-end tests against staging before changing the Worker route or Android `app_host`.
+Set `JWT_SECRET` as an encrypted Worker secret (minimum 32 characters). Keep all provider credentials encrypted; never commit secrets or paste them into source files.
 
-The Freestyle host is currently unavailable, so this PR cannot export the live database or media. The GitHub repository contains application source and schema, not users' production data.
+Apply `schema.sql` only to the new staging D1 database. Do not point production traffic at an empty D1 database.
 
-## Important compatibility checklist
+## Production data migration
 
-- Preserve the existing 13+ account eligibility check and DOB validation.
-- Preserve bcrypt password verification for existing accounts.
-- Preserve all feed visibility, private-account, close-friends, block/mute, message-request and follow-approval rules.
-- Preserve all post/reel/story/note/comment/save/report/admin endpoints.
-- Enforce the existing 50 MB upload limit and accepted MIME types at the Worker/R2 boundary.
-- Keep Spotify and YouTube credentials in encrypted Worker secrets/vars; never expose provider secrets to the browser.
-- Keep the current backend running until the staging implementation passes acceptance tests and a rollback plan is ready.
+The original app stores production accounts, messages and other records in PostgreSQL and media in the old server's upload volume. GitHub contains application source and schema, not those production records or media.
 
-## Local checks
+A verified PostgreSQL export and upload backup are required to:
+1. Transform and import the real records into D1.
+2. Copy every referenced upload into R2 while preserving stable URLs.
+3. Reconcile row counts, foreign keys and representative account/feed/message records.
 
-From `bellygram/`:
+The old Freestyle host is currently unavailable, so this stage cannot migrate production data. Do not reset passwords, create a blank production database, or change the Android host as a workaround.
 
-```bash
-npm test
-npx wrangler dev --config wrangler.jsonc
-```
+## Acceptance gates before cutover
 
-The Worker health route is only a deployment smoke-test at this stage; it is not evidence that the complete Bellygram API has migrated.
+1. Finish every API route and the Durable Object WebSocket/call implementation.
+2. Provision staging D1/R2 and configure Worker secrets without exposing them in source.
+3. Run API tests for authentication, feed visibility, private profiles, blocks, close friends, messages, uploads and account lifecycle.
+4. Import a verified backup and reconcile all records and media.
+5. Test chat, calls, media playback and the Android WebView on multiple devices/networks.
+6. Prepare a rollback plan, then only change the production route and Android `app_host` after explicit validation.
+
+The existing Express server and Android host are intentionally unchanged.
