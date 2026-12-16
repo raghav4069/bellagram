@@ -64,7 +64,7 @@ class TerminalActivity : Activity() {
             includeFontPadding = true
             setTextColor(0xFFB8F4D4.toInt())
         }
-        scroll.addView(output, ScrollView.LayoutParams(-1, -2))
+        scroll.addView(output, FrameLayout.LayoutParams(-1, -2))
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -74,7 +74,7 @@ class TerminalActivity : Activity() {
         input = EditText(this).apply {
             hint = "Type help"
             textSize = 15f
-            singleLine = true
+            setSingleLine(true)
             setTextColor(0xFFFFFFFF.toInt())
             setHintTextColor(0xFF718398.toInt())
             setPadding(12, 0, 12, 0)
