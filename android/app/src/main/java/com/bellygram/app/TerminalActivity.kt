@@ -35,7 +35,7 @@ class TerminalActivity : Activity() {
         output=TextView(this).apply { textSize=13f; typeface=android.graphics.Typeface.MONOSPACE; setTextColor(0xFFB8F4D4.toInt()) }
         scroll.addView(output); root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
         val row=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
-        input=EditText(this).apply { hint="Type help"; setTextColor(-1); setHintTextColor(0xFF718398.toInt()); singleLine=true }
+        input=EditText(this).apply { hint="Type help"; setTextColor(-1); setHintTextColor(0xFF718398.toInt()); setSingleLine(true) }
         row.addView(input,LinearLayout.LayoutParams(0,52,1f)); button(row,"RUN") { runCommand() }; root.addView(row)
         setContentView(root)
         val projectDir = File(filesDir, "bellygram-project")
