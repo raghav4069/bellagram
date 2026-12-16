@@ -38,8 +38,28 @@ class TerminalActivity : Activity() {
         input=EditText(this).apply { hint="Type help"; setTextColor(-1); setHintTextColor(0xFF718398.toInt()); singleLine=true }
         row.addView(input,LinearLayout.LayoutParams(0,52,1f)); button(row,"RUN") { runCommand() }; root.addView(row)
         setContentView(root)
+        val projectDir = File(filesDir, "bellygram-project")
+        if (!projectDir.exists()) {
+            try { copyAssetFolder("bellygram-project", projectDir); log("Bundled Bellygram project extracted to " + projectDir.absolutePath) }
+            catch (e: Exception) { log("PROJECT EXTRACTION ERROR: " + e.message) }
+        }
         log("BELLYGRAM MOBILE TERMINAL"); log("Android ${android.os.Build.VERSION.RELEASE}")
         log("Workspace: ${filesDir.absolutePath}"); log("Backend runtime: NOT INSTALLED"); log("Type help.")
+    }
+
+    private fun copyAssetFolder(assetPath: String, destination: File) {
+        destination.mkdirs()
+        val names = assets.list(assetPath) ?: emptyArray()
+        for (name in names) {
+            val childAsset = "$assetPath/$name"
+            val childFile = File(destination, name)
+            try {
+                assets.open(childAsset).use { source ->
+                    childFile.parentFile?.mkdirs()
+                    childFile.outputStream().use { target -> source.copyTo(target) }
+                }
+            } catch (_: java.io.IOException) { copyAssetFolder(childAsset, childFile) }
+        }
     }
 
     private fun button(parent: LinearLayout, label: String, click: () -> Unit) {
@@ -77,10 +97,11 @@ class TerminalActivity : Activity() {
         val cmd=input.text.toString().trim().lowercase(Locale.ROOT); input.setText(""); if(cmd.isEmpty()) return
         log("> $cmd")
         when(cmd) {
-            "help" -> log("Commands: help, status, pwd, ls, imported, clear. Use buttons for server controls and file import.")
+            "help" -> log("Commands: help, status, pwd, ls, project, imported, clear. Use buttons for server controls and file import.")
             "status","server status" -> log("Server unavailable: Android backend runtime not installed.")
             "pwd" -> log(filesDir.absolutePath)
-            "ls" -> { val fs=File(filesDir,"telegram-imports").listFiles().orEmpty(); if(fs.isEmpty()) log("(no imported files)") else fs.forEach { log("${it.name} ${it.length()} bytes") } }
+            "project" -> { val dir = File(filesDir, "bellygram-project"); log(dir.absolutePath); dir.walkTopDown().filter { it.isFile }.forEach { log(it.relativeTo(dir).path) } }
+            "ls" -> { val fs=File(filesDir,"bellygram-project").listFiles().orEmpty(); if(fs.isEmpty()) log("(project folder empty)") else fs.forEach { log((if(it.isDirectory) "[DIR] " else "") + it.name) } }
             "imported" -> log(imported?.takeIf { it.exists() }?.absolutePath ?: "No file imported in this session.")
             "clear" -> output.text=""
             else -> log("Command not allowed. This is an app-scoped terminal, not a root shell.")

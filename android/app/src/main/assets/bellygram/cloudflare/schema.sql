@@ -1,0 +1,168 @@
+-- Cloudflare D1 schema for Bellygram.
+-- This is a SQLite/D1 translation of the PostgreSQL schema, not a production
+-- data export. Apply to a NEW staging D1 database only after reviewing it.
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT NOT NULL UNIQUE,
+  hash TEXT NOT NULL,
+  bio TEXT NOT NULL DEFAULT '',
+  dob TEXT,
+  country TEXT,
+  private INTEGER NOT NULL DEFAULT 0,
+  settings TEXT NOT NULL DEFAULT '{}',
+  created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  username_changes INTEGER NOT NULL DEFAULT 0,
+  tags TEXT NOT NULL DEFAULT '[]',
+  color TEXT,
+  is_admin INTEGER NOT NULL DEFAULT 0,
+  deactivated INTEGER NOT NULL DEFAULT 0,
+  avatar TEXT,
+  verified_manual INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS posts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  body TEXT NOT NULL,
+  media TEXT,
+  close_only INTEGER NOT NULL DEFAULT 0,
+  created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  thumb TEXT
+);
+
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  sender INTEGER NOT NULL REFERENCES users(id),
+  recipient INTEGER NOT NULL REFERENCES users(id),
+  body TEXT NOT NULL,
+  created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS messages_pair_idx ON messages(sender, recipient, id);
+
+CREATE TABLE IF NOT EXISTS reels (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  platform TEXT NOT NULL,
+  ref TEXT NOT NULL,
+  creator TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT '',
+  category TEXT NOT NULL,
+  tags TEXT NOT NULL DEFAULT '[]',
+  opens INTEGER NOT NULL DEFAULT 0,
+  added TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fetched TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  thumb TEXT,
+  description TEXT NOT NULL DEFAULT '',
+  owner INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  UNIQUE(platform, ref)
+);
+
+CREATE TABLE IF NOT EXISTS follows (
+  user_id INTEGER REFERENCES users(id),
+  platform TEXT,
+  creator TEXT,
+  PRIMARY KEY(user_id, platform, creator)
+);
+
+CREATE TABLE IF NOT EXISTS interests (
+  user_id INTEGER REFERENCES users(id),
+  category TEXT,
+  PRIMARY KEY(user_id, category)
+);
+
+CREATE TABLE IF NOT EXISTS likes (
+  user_id INTEGER REFERENCES users(id),
+  post_id INTEGER REFERENCES posts(id),
+  PRIMARY KEY(user_id, post_id)
+);
+
+CREATE TABLE IF NOT EXISTS reel_likes (
+  user_id INTEGER REFERENCES users(id),
+  reel_id INTEGER REFERENCES reels(id) ON DELETE CASCADE,
+  PRIMARY KEY(user_id, reel_id)
+);
+
+CREATE TABLE IF NOT EXISTS user_follows (
+  follower INTEGER REFERENCES users(id),
+  followee INTEGER REFERENCES users(id),
+  approved INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY(follower, followee)
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER REFERENCES users(id),
+  actor INTEGER REFERENCES users(id),
+  kind TEXT NOT NULL,
+  created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS comments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  body TEXT NOT NULL,
+  created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS saved (
+  user_id INTEGER REFERENCES users(id),
+  kind TEXT,
+  item_id INTEGER,
+  created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(user_id, kind, item_id)
+);
+
+CREATE TABLE IF NOT EXISTS user_lists (
+  user_id INTEGER REFERENCES users(id),
+  kind TEXT,
+  target INTEGER REFERENCES users(id),
+  PRIMARY KEY(user_id, kind, target)
+);
+
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER REFERENCES users(id),
+  body TEXT NOT NULL,
+  created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS stories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  media TEXT NOT NULL,
+  close_only INTEGER NOT NULL DEFAULT 0,
+  song TEXT,
+  created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS notes (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  bg TEXT NOT NULL DEFAULT '#4a5df9',
+  song TEXT,
+  created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS reel_comments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  reel_id INTEGER NOT NULL REFERENCES reels(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS dm_accepted (
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  other INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY(user_id, other)
+);
+
+CREATE TABLE IF NOT EXISTS reel_reposts (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reel_id INTEGER NOT NULL REFERENCES reels(id) ON DELETE CASCADE,
+  created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(user_id, reel_id)
+);
