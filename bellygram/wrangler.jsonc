@@ -13,7 +13,6 @@
       "binding": "DB",
       "database_name": "bellygram",
       "database_id": "REPLACE_WITH_NEW_STAGING_D1_DATABASE_ID",
-      "migrations_dir": "cloudflare/migrations"
     }
   ],
   "r2_buckets": [
