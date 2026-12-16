@@ -239,6 +239,96 @@ export default {
       return json(rows.results);
     }
 
+
+    if (path === "/api/settings" && method === "POST") {
+      const validators: Record<string,(v:any)=>boolean> = {
+        notifLikes:v=>typeof v==="boolean", notifFollows:v=>typeof v==="boolean",
+        msgFrom:v=>["everyone","following"].includes(v),
+        commentsFrom:v=>["everyone","followers","mutual","off"].includes(v),
+        hideCustom:v=>typeof v==="boolean", hideCounts:v=>typeof v==="boolean",
+        reduceMotion:v=>typeof v==="boolean",
+        hiddenWords:v=>Array.isArray(v)&&v.length<=100&&v.every((w:any)=>typeof w==="string"&&w.trim().length>0&&w.length<=40)
+      };
+      const patch:any={};
+      for(const [k,v] of Object.entries(await request.json().catch(()=>({})) as any)) {
+        if(!validators[k]||!validators[k](v)) return fail("Invalid setting: "+k,400);
+        patch[k]=k==="hiddenWords"?[...new Set((v as string[]).map(w=>w.trim().toLowerCase()))]:v;
+      }
+      const row=await env.DB.prepare("SELECT settings FROM users WHERE id=?").bind(uid).first<any>();
+      if(!row) return fail("User not found",404);
+      let settings:any={}; try{settings=JSON.parse(row.settings||"{}")}catch{}
+      Object.assign(settings,patch);
+      await env.DB.prepare("UPDATE users SET settings=? WHERE id=?").bind(JSON.stringify(settings),uid).run();
+      return json(settings);
+    }
+    if(path==="/api/me/private"&&method==="POST"){
+      const b=await request.json().catch(()=>null) as any;
+      if(typeof b?.private!=="boolean") return fail("Invalid value",400);
+      await env.DB.prepare("UPDATE users SET private=? WHERE id=?").bind(b.private?1:0,uid).run();
+      if(!b.private) await env.DB.prepare("UPDATE user_follows SET approved=1 WHERE followee=?").bind(uid).run();
+      return json({private:b.private});
+    }
+    const list=path.match(/^\/api\/lists\/(blocked|close|restricted|muted)(?:\/([a-z0-9_]{3,20}))?$/);
+    if(list&&method==="GET"&&!list[2]){
+      const r=await env.DB.prepare("SELECT u.username FROM user_lists l JOIN users u ON u.id=l.target WHERE l.user_id=? AND l.kind=? ORDER BY u.username").bind(uid,list[1]).all();
+      return json(r.results);
+    }
+    if(list&&method==="POST"&&list[2]){
+      const t=await env.DB.prepare("SELECT id FROM users WHERE username=?").bind(list[2]).first<any>();
+      if(!t||t.id===uid) return fail("Cannot add this user",400);
+      const del=await env.DB.prepare("DELETE FROM user_lists WHERE user_id=? AND kind=? AND target=?").bind(uid,list[1],t.id).run();
+      const on=del.meta.changes===0;
+      if(on){
+        await env.DB.prepare("INSERT INTO user_lists(user_id,kind,target) VALUES(?,?,?)").bind(uid,list[1],t.id).run();
+        if(list[1]==="blocked") await env.DB.prepare("DELETE FROM user_follows WHERE (follower=? AND followee=?) OR (follower=? AND followee=?)").bind(uid,t.id,t.id,uid).run();
+      }
+      return json({on});
+    }
+    const save=path.match(/^\/api\/saved\/(post|reel)\/(\d+)$/);
+    if(save&&method==="POST"){
+      const kind=save[1],id=Number(save[2]),del=await env.DB.prepare("DELETE FROM saved WHERE user_id=? AND kind=? AND item_id=?").bind(uid,kind,id).run();
+      const saved=del.meta.changes===0;
+      if(saved){
+        const table=kind==="post"?"posts":"reels";
+        if(!await env.DB.prepare("SELECT id FROM "+table+" WHERE id=?").bind(id).first()) return fail("Not found",404);
+        await env.DB.prepare("INSERT INTO saved(user_id,kind,item_id) VALUES(?,?,?)").bind(uid,kind,id).run();
+      }
+      return json({saved});
+    }
+    if(path==="/api/activity/posts"&&method==="GET"){
+      const r=await env.DB.prepare("SELECT id,media,body,created FROM posts WHERE user_id=? ORDER BY id DESC LIMIT 200").bind(uid).all();
+      return json(r.results);
+    }
+    if(path==="/api/activity/comments"&&method==="GET"){
+      const r=await env.DB.prepare("SELECT c.id,c.body,c.created,u.username owner FROM comments c JOIN posts p ON p.id=c.post_id JOIN users u ON u.id=p.user_id WHERE c.user_id=? ORDER BY c.id DESC LIMIT 100").bind(uid).all();
+      return json(r.results);
+    }
+    if(path==="/api/report"&&method==="POST"){
+      const body=String((await request.json().catch(()=>({})) as any).body||"").trim().slice(0,2000);
+      if(body.length<5) return fail("Describe the problem in a few words",400);
+      await env.DB.prepare("INSERT INTO reports(user_id,body) VALUES(?,?)").bind(uid,body).run();
+      return json({ok:true},201);
+    }
+
+
+    const likeMatch=path.match(/^\/api\/posts\/(\d+)\/like$/);
+    if(likeMatch&&method==="POST"){
+      const id=Number(likeMatch[1]);
+      const del=await env.DB.prepare("DELETE FROM likes WHERE user_id=? AND post_id=?").bind(uid,id).run();
+      if(del.meta.changes===0){
+        const post=await env.DB.prepare("SELECT user_id FROM posts WHERE id=?").bind(id).first<any>();
+        if(!post) return fail("Post not found",404);
+        await env.DB.prepare("INSERT INTO likes(user_id,post_id) VALUES(?,?) ON CONFLICT DO NOTHING").bind(uid,id).run();
+        if(post.user_id!==uid) await env.DB.prepare("INSERT INTO notifications(user_id,actor,kind) VALUES(?,?,'like')").bind(post.user_id,uid).run();
+      }
+      return json({});
+    }
+    if(path==="/api/activity/likes"&&method==="GET"){
+      const posts=await env.DB.prepare("SELECT 'post' kind,p.id,u.username,p.body,p.media FROM likes l JOIN posts p ON p.id=l.post_id JOIN users u ON u.id=p.user_id WHERE l.user_id=? AND (u.deactivated=0 OR p.user_id=?) AND (u.private=0 OR p.user_id=? OR EXISTS(SELECT 1 FROM user_follows f WHERE f.follower=? AND f.followee=p.user_id AND f.approved=1)) AND NOT EXISTS(SELECT 1 FROM user_lists b WHERE b.kind='blocked' AND ((b.user_id=? AND b.target=p.user_id) OR (b.user_id=p.user_id AND b.target=?))) AND (p.close_only=0 OR p.user_id=? OR EXISTS(SELECT 1 FROM user_lists c WHERE c.kind='close' AND c.user_id=p.user_id AND c.target=?)) ORDER BY p.id DESC LIMIT 100").bind(uid,uid,uid,uid,uid,uid,uid,uid).all();
+      const reels=await env.DB.prepare("SELECT CASE WHEN r.platform='youtube' THEN 'yt' ELSE 'reel' END kind,r.id,r.platform,r.ref,r.creator,r.title FROM reel_likes l JOIN reels r ON r.id=l.reel_id WHERE l.user_id=? ORDER BY r.id DESC LIMIT 100").bind(uid).all();
+      return json([...posts.results,...reels.results]);
+    }
+
     return fail("This API route has not been migrated yet", 501);
   },
 };
