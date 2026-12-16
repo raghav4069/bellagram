@@ -2,9 +2,9 @@ package com.bellygram.app
 
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -19,7 +19,6 @@ class TerminalActivity : Activity() {
     private lateinit var output: TextView
     private lateinit var input: EditText
     private lateinit var scroll: ScrollView
-    private var imported: File? = null
     private var fullscreen = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,7 +43,7 @@ class TerminalActivity : Activity() {
         button(actions, "RESTART") { serverAction("restart") }
         root.addView(actions, LinearLayout.LayoutParams(-1, 48))
         val files = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        button(files, "IMPORT PROJECT FILE") { chooseFile() }
+        button(files, "OPEN WEBSITE") { openWebsite() }
         button(files, "FULLSCREEN") {
             fullscreen = !fullscreen
             title.visibility = if (fullscreen) View.GONE else View.VISIBLE
@@ -97,8 +96,9 @@ class TerminalActivity : Activity() {
         log("BELLYGRAM MOBILE TERMINAL")
         log("Android ${android.os.Build.VERSION.RELEASE}")
         log("Workspace: ${filesDir.absolutePath}")
-        log("Backend runtime: NOT INSTALLED")
-        log("Type help.")
+        log("Local backend runtime: NOT INSTALLED")
+        log("Online website: https://bellygram.style.dev")
+        log("Type help, or use OPEN WEBSITE.")
     }
 
     private fun rounded(color: Int, radius: Int): GradientDrawable =
@@ -150,34 +150,12 @@ class TerminalActivity : Activity() {
         Toast.makeText(this, "Backend runtime not installed", Toast.LENGTH_SHORT).show()
     }
 
-    private fun chooseFile() {
-        startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "*/*"
-        }, 701)
-    }
-
-    @Deprecated("Document picker compatibility")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != 701 || resultCode != RESULT_OK) return
-        val uri: Uri = data?.data ?: return
+    private fun openWebsite() {
         try {
-            val name = contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
-                ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "telegram-file"
-            val dir = File(filesDir, "telegram-imports").apply { mkdirs() }
-            val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(100)
-            val dest = File(dir, safe)
-            contentResolver.openInputStream(uri).use { src ->
-                requireNotNull(src).use { stream -> dest.outputStream().use { stream.copyTo(it) } }
-            }
-            imported = dest
-            log("Imported ${dest.name} (${dest.length()} bytes)")
-            log("Saved: ${dest.absolutePath}")
-            log("Copied into app storage only; not executed or uploaded.")
-            Toast.makeText(this, "File imported", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://bellygram.style.dev")))
+            log("Opening Bellygram website in browser.")
         } catch (e: Exception) {
-            log("IMPORT ERROR: ${e.message}")
+            log("Could not open website: " + e.message)
         }
     }
 
@@ -187,7 +165,7 @@ class TerminalActivity : Activity() {
         if (cmd.isEmpty()) return
         log("> $cmd")
         when (cmd) {
-            "help" -> log("Commands: help, status, pwd, ls, project, imported, clear. Use buttons for server controls and file import.")
+            "help" -> log("Commands: help, status, pwd, ls, project, website, clear. Use OPEN WEBSITE to visit Bellygram online.")
             "status", "server status" -> log("Server unavailable: Android backend runtime not installed.")
             "pwd" -> log(filesDir.absolutePath)
             "project" -> {
@@ -200,7 +178,7 @@ class TerminalActivity : Activity() {
                 if (fs.isEmpty()) log("(project folder empty)")
                 else fs.forEach { log((if (it.isDirectory) "[DIR] " else "") + it.name) }
             }
-            "imported" -> log(imported?.takeIf { it.exists() }?.absolutePath ?: "No file imported in this session.")
+            "website", "open website" -> openWebsite()
             "clear" -> output.text = ""
             else -> log("Command not allowed. This is an app-scoped terminal, not a root shell.")
         }
