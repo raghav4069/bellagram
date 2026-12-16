@@ -61,3 +61,7 @@ The old Freestyle host is currently unavailable, so this stage cannot migrate pr
 6. Prepare a rollback plan, then only change the production route and Android `app_host` after explicit validation.
 
 The existing Express server and Android host are intentionally unchanged.
+
+## Account-feature stage (in review)
+
+The follow-up branch adds D1-backed implementations for settings validation and persistence, private-account toggling (including approving pending followers when made public), blocked/close/restricted/muted lists, post/reel save toggles, liked-content activity, post likes and notifications, account activity lists, and user reports. This remains a partial migration: comments, profile/follow flows, reels/stories/notes, remaining upload workflows, messaging requests, and WebSocket chat/call signaling still need implementation and testing. No staging resources or production traffic have been changed.
