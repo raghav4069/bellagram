@@ -151,7 +151,7 @@ class MainActivity : Activity() {
         }, delay)
     }
 
-    /** Plays a soft, original bubble-pop startup motif tuned to the current battery level. */
+    /** Plays the earlier cinematic three-note startup sound, selected by battery level. */
     private fun playOriginalIntroSound() {
         Thread {
             var track: AudioTrack? = null
@@ -166,42 +166,33 @@ class MainActivity : Activity() {
                         if (level >= 0 && scale > 0) level * 100 / scale else 100
                     }
 
-                // Same bubbly character, with a different pitch range for each battery band.
-                val base = when {
-                    battery <= 50 -> 420.0
-                    battery <= 69 -> 560.0
-                    else -> 720.0
+                val notes = when {
+                    battery <= 50 -> doubleArrayOf(196.00, 261.63, 329.63)
+                    battery <= 69 -> doubleArrayOf(293.66, 392.00, 587.33)
+                    else -> doubleArrayOf(440.00, 587.33, 880.00)
                 }
                 val rate = 44100
-                val duration = 1.35
+                val duration = 1.45
                 val pcm = ShortArray((rate * duration).toInt())
-                val starts = doubleArrayOf(0.06, 0.28, 0.53)
-                val ratios = doubleArrayOf(1.0, 1.27, 1.60)
-                val lengths = doubleArrayOf(0.24, 0.29, 0.58)
-
+                val starts = doubleArrayOf(0.08, 0.30, 0.57)
+                val lengths = doubleArrayOf(0.28, 0.34, 0.78)
                 for (i in pcm.indices) {
                     val t = i.toDouble() / rate
                     var sample = 0.0
-                    for (n in starts.indices) {
+                    for (n in notes.indices) {
                         val local = t - starts[n]
                         if (local >= 0.0 && local <= lengths[n]) {
-                            // A quick upward pitch bend gives each rounded note a liquid bubble quality.
-                            val bend = 0.22
-                            val sweep = local + bend * (1.0 - kotlin.math.exp(-local * 17.0)) / 17.0
-                            val frequency = base * ratios[n]
-                            val phase = 2.0 * PI * frequency * sweep
-                            val attack = (local / 0.009).coerceIn(0.0, 1.0)
-                            val envelope = kotlin.math.exp(-local * if (n == 2) 6.0 else 9.0)
-                            val bubble = sin(phase) + 0.24 * sin(phase * 2.02) + 0.07 * sin(phase * 3.1)
-                            // Tiny soft pop at the beginning, without a harsh click.
-                            val pop = sin(2.0 * PI * frequency * 2.8 * local) *
-                                kotlin.math.exp(-local * 75.0) * 0.12
-                            sample += (bubble * attack * envelope * 0.19) + pop
+                            val attack = (local / 0.016).coerceIn(0.0, 1.0)
+                            val decay = kotlin.math.exp(-local * if (n == 2) 3.1 else 5.0)
+                            val fundamental = sin(2.0 * PI * notes[n] * local)
+                            val harmonic = sin(2.0 * PI * notes[n] * 2.0 * local) * 0.16
+                            sample += (fundamental + harmonic) * attack * decay * 0.17
                         }
                     }
-                    pcm[i] = (sample.coerceIn(-0.82, 0.82) * 24500.0).toInt().toShort()
+                    val impactHz = if (battery <= 50) 58.0 else if (battery <= 69) 72.0 else 92.0
+                    val impact = sin(2.0 * PI * impactHz * t) * kotlin.math.exp(-t * 8.5) * 0.16
+                    pcm[i] = ((sample + impact).coerceIn(-0.88, 0.88) * 26000.0).toInt().toShort()
                 }
-
                 track = AudioTrack.Builder()
                     .setAudioAttributes(AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
@@ -213,7 +204,7 @@ class MainActivity : Activity() {
                     .setTransferMode(AudioTrack.MODE_STATIC).build()
                 track.write(pcm, 0, pcm.size)
                 track.play()
-                Thread.sleep(1450L)
+                Thread.sleep(1650L)
             } catch (_: Exception) {
             } finally {
                 try { track?.stop() } catch (_: Exception) { }
