@@ -7,6 +7,8 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.graphics.Canvas
+import android.graphics.Path
+import android.graphics.RectF
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -149,34 +151,51 @@ class MainActivity : Activity() {
         }, delay)
     }
 
-    /** One-shot original console-style startup chime (not a copied PS5 recording). */
+    /** Plays one of three original, synthesized startup sounds selected by battery level. */
     private fun playOriginalIntroSound() {
         Thread {
             var track: AudioTrack? = null
             try {
+                val battery = getSystemService(android.os.BatteryManager::class.java)
+                    ?.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
+                    ?.takeIf { it in 0..100 }
+                    ?: run {
+                        val status = registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+                        val level = status?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
+                        val scale = status?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100) ?: 100
+                        if (level >= 0 && scale > 0) (level * 100 / scale) else 100
+                    }
+
+                // 1–50%: deeper, restrained tone. 51–69%: balanced tone.
+                // 70–100%: brighter, higher-pitched tone (70 belongs to this range).
+                val notes = when {
+                    battery <= 50 -> doubleArrayOf(196.00, 261.63, 329.63)
+                    battery <= 69 -> doubleArrayOf(293.66, 392.00, 587.33)
+                    else -> doubleArrayOf(440.00, 587.33, 880.00)
+                }
                 val rate = 44100
-                val duration = 1.55
+                val duration = 1.45
                 val pcm = ShortArray((rate * duration).toInt())
-                val notes = doubleArrayOf(392.00, 523.25, 783.99)
-                val starts = doubleArrayOf(0.10, 0.34, 0.66)
-                val lengths = doubleArrayOf(0.32, 0.38, 0.78)
+                val starts = doubleArrayOf(0.08, 0.30, 0.57)
+                val lengths = doubleArrayOf(0.28, 0.34, 0.78)
                 for (i in pcm.indices) {
                     val t = i.toDouble() / rate
                     var sample = 0.0
                     for (n in notes.indices) {
                         val local = t - starts[n]
                         if (local >= 0.0 && local <= lengths[n]) {
-                            val attack = (local / 0.018).coerceIn(0.0, 1.0)
-                            val decay = kotlin.math.exp(-local * (if (n == 2) 3.0 else 5.2))
+                            val attack = (local / 0.016).coerceIn(0.0, 1.0)
+                            val decay = kotlin.math.exp(-local * if (n == 2) 3.1 else 5.0)
                             val fundamental = sin(2.0 * PI * notes[n] * local)
-                            val harmonic = sin(2.0 * PI * notes[n] * 2.01 * local) * 0.18
-                            sample += (fundamental + harmonic) * attack * decay * (if (n == 2) 0.24 else 0.16)
+                            val harmonic = sin(2.0 * PI * notes[n] * 2.0 * local) * 0.16
+                            sample += (fundamental + harmonic) * attack * decay * 0.17
                         }
                     }
-                    val lowHit = sin(2.0 * PI * (72.0 - 18.0 * t) * t) *
-                        kotlin.math.exp(-t * 9.0) * 0.20
-                    pcm[i] = ((sample + lowHit).coerceIn(-0.88, 0.88) * 26000.0).toInt().toShort()
+                    val impactHz = if (battery <= 50) 58.0 else if (battery <= 69) 72.0 else 92.0
+                    val impact = sin(2.0 * PI * impactHz * t) * kotlin.math.exp(-t * 8.5) * 0.16
+                    pcm[i] = ((sample + impact).coerceIn(-0.88, 0.88) * 26000.0).toInt().toShort()
                 }
+
                 track = AudioTrack.Builder()
                     .setAudioAttributes(AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
@@ -188,7 +207,7 @@ class MainActivity : Activity() {
                     .setTransferMode(AudioTrack.MODE_STATIC).build()
                 track.write(pcm, 0, pcm.size)
                 track.play()
-                Thread.sleep(1750L)
+                Thread.sleep(1650L)
             } catch (_: Exception) {
             } finally {
                 try { track?.stop() } catch (_: Exception) { }
