@@ -12,10 +12,11 @@ on:
     paths:
       - "android/**"
       - "bellygram/public/**"
+      - "website/**"
       - ".github/workflows/android-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -32,9 +33,23 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: gradle assembleDebug
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: bellygram-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Publish latest APK release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Bellygram — Latest Android APK
+          body: |
+            Latest automatically built Bellygram Android APK.
+
+            Download app-debug.apk below. This is a debug-signed build; Android may display an installation warning. Review the source code and release notes before installing.
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          overwrite_files: true
+          make_latest: true
+          fail_on_unmatched_files: true
