@@ -33,12 +33,19 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: gradle assembleDebug
+      - name: Rename APK for distribution
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk bellygram.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: bellygram-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: bellygram-android-apk
+          path: bellygram.apk
           if-no-files-found: error
+      - name: Remove old APK filename from latest release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete-asset latest app-debug.apk --yes || true
       - name: Publish latest APK release
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
@@ -48,8 +55,8 @@ jobs:
           body: |
             Latest automatically built Bellygram Android APK.
 
-            Download app-debug.apk below. This is a debug-signed build; Android may display an installation warning. Review the source code and release notes before installing.
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+            Download bellygram.apk below. This is a debug-signed build; Android may display an installation warning. Review the source code and release notes before installing.
+          files: bellygram.apk
           overwrite_files: true
           make_latest: true
           fail_on_unmatched_files: true
