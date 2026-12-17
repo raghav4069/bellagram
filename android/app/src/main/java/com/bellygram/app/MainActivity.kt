@@ -149,26 +149,34 @@ class MainActivity : Activity() {
         }, delay)
     }
 
-    /** Original synthesized startup chime; no game or soundtrack recording is used. */
+    /** Original cinematic synth intro: low impact, rising sweep and bright logo reveal. */
     private fun playOriginalIntroSound() {
         Thread {
+            var track: AudioTrack? = null
             try {
                 val sampleRate = 44100
-                val count = (sampleRate * 1.15).toInt()
+                val duration = 1.85
+                val count = (sampleRate * duration).toInt()
                 val pcm = ShortArray(count)
                 for (i in 0 until count) {
                     val t = i.toDouble() / sampleRate
-                    val progress = t / 1.15
-                    val envelope = (progress / 0.08).coerceAtMost(1.0) *
-                        ((1.0 - progress) / 0.24).coerceIn(0.0, 1.0)
-                    val f1 = 392.0 + 260.0 * progress
-                    val f2 = 587.0 + 190.0 * progress
-                    val wave = sin(2.0 * PI * f1 * t) * 0.48 +
-                        sin(2.0 * PI * f2 * t) * 0.22 +
-                        sin(2.0 * PI * 98.0 * t) * 0.18
-                    pcm[i] = (wave * envelope * 10500.0).toInt().toShort()
+                    val p = t / duration
+                    val hitEnv = if (t < 0.025) t / 0.025 else kotlin.math.exp(-(t - 0.025) * 3.8)
+                    val bassFreq = 48.0 - 13.0 * (t / 0.42).coerceIn(0.0, 1.0)
+                    val bass = sin(2.0 * PI * bassFreq * t) * hitEnv * 0.72
+                    val sweepEnv = (p / 0.22).coerceIn(0.0, 1.0) * ((1.0 - p) / 0.35).coerceIn(0.0, 1.0)
+                    val sweepFreq = 170.0 + 1050.0 * p * p
+                    val sweep = (sin(2.0 * PI * sweepFreq * t) * 0.20 +
+                        sin(2.0 * PI * sweepFreq * 1.503 * t) * 0.10) * sweepEnv
+                    val revealEnv = if (t < 0.52) 0.0 else kotlin.math.exp(-(t - 0.52) * 2.6)
+                    val reveal = (sin(2.0 * PI * 660.0 * t) * 0.13 +
+                        sin(2.0 * PI * 990.0 * t) * 0.08 +
+                        sin(2.0 * PI * 1320.0 * t) * 0.045) * revealEnv
+                    val tail = (1.0 - p).coerceIn(0.0, 1.0)
+                    val sample = (bass + sweep + reveal) * tail
+                    pcm[i] = (sample.coerceIn(-0.95, 0.95) * 24500.0).toInt().toShort()
                 }
-                val track = AudioTrack.Builder()
+                track = AudioTrack.Builder()
                     .setAudioAttributes(AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
@@ -179,66 +187,126 @@ class MainActivity : Activity() {
                     .setTransferMode(AudioTrack.MODE_STATIC).build()
                 track.write(pcm, 0, pcm.size)
                 track.play()
-                Thread.sleep(1350L)
-                track.release()
-            } catch (_: Exception) { }
+                Thread.sleep(2050L)
+            } catch (_: Exception) {
+            } finally {
+                try { track?.stop() } catch (_: Exception) { }
+                try { track?.release() } catch (_: Exception) { }
+            }
         }.start()
     }
 
     private class BellygramSplashView(context: android.content.Context) : View(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val startedAt = android.os.SystemClock.uptimeMillis()
+
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             val w = width.toFloat()
             val h = height.toFloat()
-            canvas.drawColor(Color.rgb(8, 10, 24))
+            if (w <= 0f || h <= 0f) return
+            val elapsed = (android.os.SystemClock.uptimeMillis() - startedAt).toFloat()
+            val pulse = 0.5f + 0.5f * kotlin.math.sin(elapsed * 0.0016f)
+            canvas.drawColor(Color.rgb(5, 7, 18))
+
             paint.shader = LinearGradient(0f, 0f, w, h,
-                intArrayOf(Color.rgb(27, 34, 83), Color.rgb(9, 12, 29), Color.rgb(31, 8, 48)),
+                intArrayOf(Color.rgb(23, 27, 68), Color.rgb(5, 8, 22), Color.rgb(35, 9, 48)),
                 null, Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 0f, w, h, paint)
             paint.shader = null
 
             val cx = w / 2f
-            val cy = h * 0.43f
-            val radius = (w * 0.19f).coerceAtMost(92f)
-            paint.color = Color.argb(65, 100, 105, 255)
-            paint.setShadowLayer(48f, 0f, 0f, Color.rgb(91, 92, 255))
-            canvas.drawCircle(cx, cy, radius * 1.45f, paint)
+            val cy = h * 0.405f
+            val radius = (w * 0.205f).coerceAtMost(98f)
+
+            // Soft cinematic halo behind the emblem.
+            paint.color = Color.argb((28 + pulse * 24).toInt(), 94, 113, 255)
+            paint.setShadowLayer(58f, 0f, 0f, Color.rgb(82, 89, 255))
+            canvas.drawCircle(cx, cy, radius * 1.48f, paint)
             paint.clearShadowLayer()
 
+            // Fine orbital rings give the emblem depth without clutter.
+            canvas.save()
+            canvas.rotate(-18f + pulse * 5f, cx, cy)
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 2.2f
+            paint.color = Color.argb(145, 115, 157, 255)
+            canvas.drawOval(cx - radius * 1.43f, cy - radius * 0.48f,
+                cx + radius * 1.43f, cy + radius * 0.48f, paint)
+            paint.color = Color.argb(100, 255, 104, 181)
+            paint.strokeWidth = 1.2f
+            canvas.drawOval(cx - radius * 1.28f, cy - radius * 0.39f,
+                cx + radius * 1.28f, cy + radius * 0.39f, paint)
+            canvas.restore()
+            paint.style = Paint.Style.FILL
+
+            // Glossy medallion.
             paint.shader = LinearGradient(cx - radius, cy - radius, cx + radius, cy + radius,
-                Color.rgb(255, 70, 150), Color.rgb(80, 105, 255), Shader.TileMode.CLAMP)
+                intArrayOf(Color.rgb(255, 104, 177), Color.rgb(133, 83, 231), Color.rgb(47, 126, 255)),
+                null, Shader.TileMode.CLAMP)
             canvas.drawCircle(cx, cy, radius, paint)
             paint.shader = null
             paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 3f
-            paint.color = Color.argb(210, 255, 255, 255)
-            canvas.drawCircle(cx, cy, radius - 5f, paint)
+            paint.strokeWidth = 4f
+            paint.shader = LinearGradient(cx - radius, cy - radius, cx + radius, cy + radius,
+                Color.rgb(255, 255, 255), Color.rgb(117, 184, 255), Shader.TileMode.CLAMP)
+            canvas.drawCircle(cx, cy, radius - 3f, paint)
+            paint.shader = null
             paint.style = Paint.Style.FILL
 
+            // A subtle X-axis turn makes the badge feel like a rotating 3D object.
+            val turnScale = 0.90f + 0.10f * kotlin.math.abs(kotlin.math.cos(elapsed * 0.0011f))
+            canvas.save()
+            canvas.scale(turnScale, 1f, cx, cy)
             paint.typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             paint.textAlign = Paint.Align.CENTER
-            paint.textSize = radius * 1.22f
-            for (i in 7 downTo 1) {
-                paint.color = Color.rgb(30, 30 + i * 3, 95 + i * 5)
-                canvas.drawText("B", cx + i * 1.7f, cy + radius * 0.43f + i * 1.7f, paint)
-            }
-            paint.color = Color.WHITE
-            canvas.drawText("B", cx, cy + radius * 0.43f, paint)
+            paint.textSize = radius * 1.28f
 
-            paint.textSize = (w * 0.085f).coerceAtMost(38f)
-            paint.letterSpacing = 0.10f
-            paint.color = Color.argb(110, 0, 0, 0)
-            canvas.drawText("BELLYGRAM", cx + 2f, cy + radius + 62f, paint)
-            paint.shader = LinearGradient(cx - 170f, 0f, cx + 170f, 0f,
-                Color.rgb(255, 105, 170), Color.rgb(125, 155, 255), Shader.TileMode.CLAMP)
-            canvas.drawText("BELLYGRAM", cx, cy + radius + 60f, paint)
+            // Extruded dark-metal sides.
+            for (depth in 15 downTo 1) {
+                paint.color = Color.rgb(17 + depth, 20 + depth, 54 + depth * 3)
+                canvas.drawText("B", cx + depth * 1.45f, cy + radius * 0.43f + depth * 1.45f, paint)
+            }
+            // Metallic front face with a bright bevel.
+            paint.shader = LinearGradient(cx, cy - radius * 0.55f, cx, cy + radius * 0.55f,
+                intArrayOf(Color.WHITE, Color.rgb(221, 235, 255), Color.rgb(119, 177, 255)),
+                null, Shader.TileMode.CLAMP)
+            canvas.drawText("B", cx, cy + radius * 0.43f, paint)
             paint.shader = null
-            paint.letterSpacing = 0f
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 1.4f
+            paint.color = Color.argb(210, 255, 255, 255)
+            canvas.drawText("B", cx, cy + radius * 0.43f, paint)
+            paint.style = Paint.Style.FILL
+            canvas.restore()
+
+            // Studio wordmark with a metallic gradient and a restrained shadow.
+            paint.typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            paint.textAlign = Paint.Align.CENTER
+            paint.textSize = (w * 0.087f).coerceAtMost(39f)
+            paint.setShadowLayer(10f, 0f, 4f, Color.argb(180, 0, 0, 0))
+            paint.color = Color.WHITE
+            canvas.drawText("BELLYGRAM", cx + 1.5f, cy + radius + 67f, paint)
+            paint.clearShadowLayer()
+            paint.shader = LinearGradient(cx - 190f, 0f, cx + 190f, 0f,
+                intArrayOf(Color.rgb(255, 153, 203), Color.WHITE, Color.rgb(143, 185, 255)),
+                null, Shader.TileMode.CLAMP)
+            canvas.drawText("BELLYGRAM", cx, cy + radius + 64f, paint)
+            paint.shader = null
+
             paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            paint.textSize = 13f
-            paint.color = Color.argb(185, 220, 225, 255)
-            canvas.drawText("CONNECT • SHARE • BELONG", cx, cy + radius + 94f, paint)
+            paint.textSize = 12f
+            paint.color = Color.argb(205, 218, 226, 255)
+            canvas.drawText("CONNECT  •  SHARE  •  BELONG", cx, cy + radius + 99f, paint)
+
+            // Small light sweep under the studio name.
+            paint.shader = LinearGradient(cx - radius * 1.05f, 0f, cx + radius * 1.05f, 0f,
+                intArrayOf(Color.TRANSPARENT, Color.rgb(116, 164, 255), Color.TRANSPARENT),
+                null, Shader.TileMode.CLAMP)
+            canvas.drawRect(cx - radius * 1.05f, cy + radius + 115f,
+                cx + radius * 1.05f, cy + radius + 117f, paint)
+            paint.shader = null
+            postInvalidateOnAnimation()
         }
     }
 
