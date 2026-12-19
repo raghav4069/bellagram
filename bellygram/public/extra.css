@@ -15,3 +15,69 @@ dialog.md.note-full{background:#0c1015}.note-full .mb{justify-content:space-betw
 .ig-av{position:relative}.ig-pal,.ig-emo{position:absolute;width:38px;height:38px;border-radius:50%;background:#1b1f24;color:#fff}.ig-pal{right:0;bottom:0}.ig-emo{left:0;top:0}
 .ig-emojis button{font-size:26px;padding:4px}.ig-music{width:100%;display:flex;flex-direction:column;gap:8px}.ig-foot{display:flex;justify-content:space-between;align-items:center;width:100%}
 .ig-bubble,.note-card{position:relative}.note-badge{position:absolute;top:-10px;left:-6px;font-size:24px;z-index:2;line-height:1}.note-badge:empty{display:none}
+
+
+/* Arctic Glass design system — shared by Bellygram web and Android WebView */
+[data-theme=glass][data-a=dark]{
+ --bg:#071426;--sec:rgba(20,39,63,.78);--line:rgba(164,205,244,.19);
+ --fg:#edf6ff;--mut:#9db2ca;--pri:#75baff;--prih:#4c9ce8;--link:#a4d4ff;
+ --ov:rgba(1,8,20,.76);--ring:linear-gradient(135deg,#c9efff,#6bb7f6,#91aefb)
+}
+[data-theme=glass][data-a=light]{
+ --bg:#eaf3fc;--sec:rgba(255,255,255,.72);--line:rgba(83,126,171,.20);
+ --fg:#172b45;--mut:#60758f;--pri:#438bd0;--prih:#3275b8;--link:#286fae;
+ --ov:rgba(18,43,70,.38);--ring:linear-gradient(135deg,#ffffff,#a8d7ff,#7ca9e8)
+}
+[data-theme=glass][data-a=dark] body{
+ background:radial-gradient(ellipse at 12% 0%,rgba(58,124,190,.22),transparent 42%),
+ radial-gradient(ellipse at 92% 72%,rgba(71,103,174,.16),transparent 42%),#071426;color:var(--fg)
+}
+[data-theme=glass][data-a=light] body{
+ background:radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.95),transparent 42%),
+ radial-gradient(ellipse at 92% 75%,rgba(140,190,235,.25),transparent 45%),#eaf3fc;color:var(--fg)
+}
+[data-theme=glass] .card,[data-theme=glass] .post,[data-theme=glass] .dm,
+[data-theme=glass] .setl,[data-theme=glass] .setr,[data-theme=glass] .sbox,
+[data-theme=glass] .mtop,[data-theme=glass] .sb,[data-theme=glass] .mm,
+[data-theme=glass] dialog.md,[data-theme=glass] .cv,[data-theme=glass] .mb,
+[data-theme=glass] .cm,[data-theme=glass] .request-row,[data-theme=glass] .people-row,
+[data-theme=glass] .reel-comments-head,[data-theme=glass] .reel-comment-compose{
+ background:color-mix(in srgb,var(--sec) 82%,transparent);
+ border:1px solid var(--line);
+ box-shadow:0 12px 34px rgba(3,18,38,.12),inset 0 1px 0 rgba(255,255,255,.12);
+ backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)
+}
+[data-theme=glass][data-a=light] .card,[data-theme=glass][data-a=light] .post,
+[data-theme=glass][data-a=light] .dm,[data-theme=glass][data-a=light] .setl,
+[data-theme=glass][data-a=light] .setr,[data-theme=glass][data-a=light] .sbox,
+[data-theme=glass][data-a=light] .mtop,[data-theme=glass][data-a=light] .sb,
+[data-theme=glass][data-a=light] .mm,[data-theme=glass][data-a=light] dialog.md{
+ box-shadow:0 12px 34px rgba(38,76,115,.10),inset 0 1px 0 rgba(255,255,255,.72)
+}
+[data-theme=glass] .card{border-radius:24px}
+[data-theme=glass] .dm{border-radius:20px;overflow:hidden}
+[data-theme=glass] .btn,[data-theme=glass] .inp,[data-theme=glass] .sbox,
+[data-theme=glass] .theme-choice,[data-theme=glass] .request-shortcut{
+ border-color:var(--line);background:color-mix(in srgb,var(--sec) 88%,transparent);color:var(--fg)
+}
+[data-theme=glass] .btn.pri{background:linear-gradient(135deg,#7fc6ff,#4b91dc);color:#071426;border:0;box-shadow:0 6px 18px rgba(83,163,235,.28)}
+[data-theme=glass] .ni{border-radius:14px;transition:background .22s,transform .22s,box-shadow .22s}
+[data-theme=glass] .ni:hover,[data-theme=glass] .ni.on{background:color-mix(in srgb,var(--pri) 16%,transparent);box-shadow:inset 0 0 0 1px var(--line)}
+[data-theme=glass] .theme-swatch.theme-glass{background:linear-gradient(135deg,#f8fcff,#9bd5ff 48%,#537fc4);border:1px solid #ffffffaa}
+[data-theme=glass] .bub{border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+[data-theme=glass][data-a=light] .bub{background:rgba(255,255,255,.76);color:#172b45}
+[data-theme=glass] .bub.me{background:linear-gradient(135deg,#438bd0,#6bb7f6);color:#fff;border-color:transparent}
+[data-theme=glass] .logo .lg-s{background:linear-gradient(135deg,#d9f4ff,#78bdff 55%,#477fc8);color:#102744;box-shadow:0 5px 18px rgba(87,165,231,.35)}
+[data-theme=glass] .theme-choice.active{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 18%,transparent)}
+[data-theme=glass] .btn,[data-theme=glass] .cv,[data-theme=glass] .ni,
+[data-theme=glass] .theme-choice,[data-theme=glass] .post{transition:background .22s,border-color .22s,transform .22s,box-shadow .22s}
+[data-theme=glass] .btn:hover,[data-theme=glass] .theme-choice:hover{transform:translateY(-1px)}
+[data-theme=glass] .post{border-radius:18px;padding:14px;margin:0 0 16px}
+@keyframes arctic-enter{from{opacity:0;transform:translateY(9px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+[data-theme=glass] #view> *{animation:arctic-enter .32s ease both}
+.rm [data-theme=glass] #view> *{animation:none!important}
+@media(prefers-reduced-motion:reduce){[data-theme=glass] #view> *{animation:none!important;transition:none!important}}
+@media(max-width:767px){
+ [data-theme=glass] .sb{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--line)}
+ [data-theme=glass] .mtop{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+}
