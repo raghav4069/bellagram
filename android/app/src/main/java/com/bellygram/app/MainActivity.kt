@@ -50,7 +50,7 @@ class MainActivity : Activity() {
         splashShownAt = System.currentTimeMillis()
         webView = WebView(this)
         val root = FrameLayout(this)
-        root.setBackgroundColor(Color.rgb(8, 10, 24))
+        root.setBackgroundColor(Color.rgb(7, 15, 29))
         root.addView(webView, FrameLayout.LayoutParams(-1, -1))
         val splash = BellygramSplashView(this)
         splashView = splash
@@ -242,9 +242,9 @@ class MainActivity : Activity() {
             if (w <= 0f || h <= 0f) return
             val elapsed = (android.os.SystemClock.uptimeMillis() - startedAt).toFloat()
             val pulse = 0.5f + 0.5f * kotlin.math.sin(elapsed * 0.0018f)
-            canvas.drawColor(Color.rgb(7, 9, 22))
+            canvas.drawColor(Color.rgb(7, 15, 29))
             paint.shader = LinearGradient(0f, 0f, w, h,
-                intArrayOf(Color.rgb(17, 20, 48), Color.rgb(6, 8, 20), Color.rgb(27, 9, 35)),
+                intArrayOf(Color.rgb(19, 37, 66), Color.rgb(7, 15, 29), Color.rgb(14, 35, 58)),
                 null, Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 0f, w, h, paint)
             paint.shader = null
@@ -258,8 +258,8 @@ class MainActivity : Activity() {
             val corner = side * 0.265f
 
             // Ambient coloured halo and a gently moving light sweep.
-            paint.color = Color.argb((30 + pulse * 24).toInt(), 111, 104, 255)
-            paint.setShadowLayer(48f, 0f, 0f, Color.rgb(115, 79, 255))
+            paint.color = Color.argb((30 + pulse * 24).toInt(), 103, 180, 255)
+            paint.setShadowLayer(48f, 0f, 0f, Color.rgb(66, 145, 225))
             canvas.drawRoundRect(left - 9f, top - 9f, left + side + 9f, top + side + 9f, corner, corner, paint)
             paint.clearShadowLayer()
 
@@ -270,12 +270,12 @@ class MainActivity : Activity() {
             val back = RectF(4f, 4f, 124f, 124f)
             for (depth in 12 downTo 1) {
                 paint.shader = null
-                paint.color = Color.rgb(39 + depth, 19 + depth, 54 + depth * 2)
+                paint.color = Color.rgb(13 + depth, 25 + depth, 43 + depth * 2)
                 canvas.drawRoundRect(back.left + depth * 0.65f, back.top + depth * 0.85f,
                     back.right + depth * 0.65f, back.bottom + depth * 0.85f, 34f, 34f, paint)
             }
             paint.shader = LinearGradient(4f, 4f, 124f, 124f,
-                intArrayOf(Color.rgb(255, 138, 91), Color.rgb(217, 70, 131), Color.rgb(82, 103, 216)),
+                intArrayOf(Color.rgb(190, 235, 255), Color.rgb(104, 177, 239), Color.rgb(54, 105, 176)),
                 null, Shader.TileMode.CLAMP)
             canvas.drawRoundRect(back, 34f, 34f, paint)
             paint.shader = null
@@ -290,7 +290,7 @@ class MainActivity : Activity() {
             // Raised white Bellygram 'b' glyph, retaining the exact original silhouette.
             for (depth in 10 downTo 1) {
                 paint.shader = null
-                paint.color = Color.rgb(66 + depth * 2, 30 + depth, 77 + depth * 2)
+                paint.color = Color.rgb(20 + depth, 39 + depth, 62 + depth * 2)
                 canvas.save()
                 canvas.translate(depth * 0.75f, depth * 0.85f)
                 canvas.drawPath(mark, paint)
@@ -316,7 +316,7 @@ class MainActivity : Activity() {
             paint.textSize = (w * 0.09f).coerceAtMost(40f)
             paint.setShadowLayer(12f, 0f, 4f, Color.argb(190, 0, 0, 0))
             paint.shader = LinearGradient(cx - 190f, 0f, cx + 190f, 0f,
-                intArrayOf(Color.rgb(255, 160, 119), Color.WHITE, Color.rgb(163, 176, 255)),
+                intArrayOf(Color.rgb(151, 210, 255), Color.WHITE, Color.rgb(174, 216, 255)),
                 null, Shader.TileMode.CLAMP)
             canvas.drawText("BELLYGRAM", cx, cy + side * 0.5f + 68f, paint)
             paint.shader = null
