@@ -116,3 +116,15 @@ html.reels-active main#view{margin:0!important;padding:0!important;min-height:0!
 
 .reels-page .reel-exit{position:absolute;z-index:12;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff45;border-radius:50%;background:#07142699;color:#fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);touch-action:manipulation}
 .reels-page .reel-exit:active{transform:scale(.94)}
+
+
+/* First-launch appearance chooser */
+dialog.md.appearance-setup{width:min(420px,calc(100vw - 28px));max-width:420px;border:1px solid var(--line);border-radius:26px;background:var(--sec);color:var(--fg);box-shadow:0 24px 80px #0008}
+.appearance-setup .mb{padding:26px;gap:14px}
+.appearance-setup-mark{display:grid;place-items:center;margin:0 auto 2px;width:76px;height:76px;border-radius:22px;background:#061b10;box-shadow:0 10px 30px #22d36b30}
+.appearance-setup-mark img{width:68px;height:68px;object-fit:contain}
+.appearance-setup .mt{text-align:center;font-size:23px;font-weight:800}
+.appearance-setup .mut{text-align:center;line-height:1.6}
+.appearance-field{display:grid;gap:7px;font-size:13px;font-weight:700}
+.appearance-field .inp{min-height:44px}
+.appearance-setup .btn{min-height:46px;margin-top:4px}
