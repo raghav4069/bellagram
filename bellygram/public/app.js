@@ -51,7 +51,7 @@ function authScreen(mode='login'){const box=$('#auth'),err=h('div',{className:'e
  [u,p].forEach(i=>i.onkeydown=e=>{if(e.key=='Enter')go_()});
  const saved=store.accounts.map(a=>h('button',{className:'btn full',onclick:()=>{tok=localStorage.t=a.t;me=localStorage.me=a.u;location.reload()}},'Continue as '+a.u));
  box.replaceChildren(h('div',{className:'au'},
-  h('div',{className:'card'},h('div',{className:'auth-brand'},h('img',{src:'/logo.png?v=2',alt:'Bellygram logo'}),h('div',{className:'logo-t'},'Bellygram')),
+  h('div',{className:'card'},h('div',{className:'auth-brand'},h('img',{src:'https://bellygram.pages.dev/logo.svg',alt:'Bellygram logo'}),h('div',{className:'logo-t'},'Bellygram')),
    mode=='register'?h('div',{className:'sub'},'Sign up to see photos and reels from your friends.'):null,
    u,p,mode=='register'?[h('div',{className:'sm',style:'font-weight:600;margin-top:6px'},'Birthday'),dp.el,h('div',{className:'fine'},'Add your own date of birth. This won\u2019t be part of your public profile.'),h('div',{className:'sm',style:'font-weight:600;margin-top:6px'},'Country'),cs]:null,
    err,h('button',{className:'btn pri full',onclick:go_},mode=='login'?'Log in':'Sign up'),saved.length?[h('hr'),...saved]:null),
@@ -60,7 +60,7 @@ function authScreen(mode='login'){const box=$('#auth'),err=h('div',{className:'e
 /* ---------- shell: corner sidebar + More menu ---------- */
 const NAV=[['home','Home'],['search','Search'],['reels','Reels'],['chat','Messages'],['notif','Notifications'],['create','Create'],['me','Profile']];
 function buildShell(){
- $('#sb').replaceChildren(h('div',{className:'logo',onclick:()=>{pu='';go('home')}},h('img',{className:'lg-s',src:'/logo.png?v=2',alt:'Bellygram logo'}),h('span',{className:'lg-f'},'Bellygram')),
+ $('#sb').replaceChildren(h('div',{className:'logo',onclick:()=>{pu='';go('home')}},h('img',{className:'lg-s',src:'https://bellygram.pages.dev/logo.svg',alt:'Bellygram logo'}),h('span',{className:'lg-f'},'Bellygram')),
   h('nav',{},NAV.map(([v,t])=>h('button',{className:'ni n-'+v,dataset:{v},title:t,'aria-label':t,onclick:()=>{pu='';go(v)}},ic(v),h('span',{className:'lb'},t)))),
   h('button',{className:'ni nmore',title:'More','aria-label':'More',onclick:toggleMore},ic('menu'),h('span',{className:'lb'},'More')));
  $('#mtop').replaceChildren(h('div',{className:'logo-t',onclick:()=>go('home')},'Bellygram'),h('div',{},h('button',{className:'ib',title:'Create',onclick:()=>go('create')},ic('create')),h('button',{className:'ib',title:'Notifications',onclick:()=>go('notif')},ic('heart')),h('button',{className:'ib',title:'More',onclick:toggleMore},ic('menu'))))}
@@ -71,6 +71,26 @@ function toggleMore(e){e?.stopPropagation();if($('#mm')){closeMore();return}
 function closeMore(){$('#mm')?.remove();$('#sb')?.classList.remove('open')}
 document.addEventListener('click',e=>{if($('#mm')&&!e.target.closest('#mm'))closeMore()});
 function toggleAppearance(){const n=document.documentElement.dataset.a=='dark'?'light':'dark';localStorage.appearance=document.documentElement.dataset.a=n}
+function showAppearanceSetup(){
+ if(localStorage.appearanceSetupDone==='1')return;
+ const mode=h('select',{className:'inp','aria-label':'Colour appearance'},h('option',{value:'dark'},'Dark'),h('option',{value:'light'},'Light'));
+ const theme=h('select',{className:'inp','aria-label':'Colour theme'},...[['glass','Arctic Glass'],['instagram','Classic'],['rose','Rose'],['ocean','Ocean'],['forest','Forest'],['sunset','Sunset'],['lavender','Lavender'],['midnight','Midnight']].map(([v,n])=>h('option',{value:v},n)));
+ mode.value=localStorage.appearance==='light'?'light':'dark';
+ theme.value=['glass','instagram','rose','ocean','forest','sunset','lavender','midnight'].includes(localStorage.bellyTheme)?localStorage.bellyTheme:'glass';
+ const d=modal([
+  h('div',{className:'appearance-setup-mark'},h('img',{src:'https://bellygram.pages.dev/logo.svg',alt:'Bellygram logo'})),
+  h('div',{className:'mt'},'Make Bellygram yours'),
+  h('div',{className:'mut sm'},'Choose how Bellygram looks. You can change these options anytime in Settings.'),
+  h('label',{className:'appearance-field'},'Appearance',mode),
+  h('label',{className:'appearance-field'},'Theme',theme),
+  h('button',{className:'btn pri full',onclick:()=>{
+   localStorage.appearance=document.documentElement.dataset.a=mode.value;
+   localStorage.bellyTheme=document.documentElement.dataset.theme=theme.value;
+   localStorage.appearanceSetupDone='1';d.close();
+  }},'Continue')
+ ],'appearance-setup');
+ d.addEventListener('cancel',e=>e.preventDefault());
+}
 function reportDlg(){const t=h('textarea',{className:'inp',placeholder:'What went wrong? Tell us what you were doing when it happened.',maxLength:2000}),msg=h('div',{className:'err'}),b=h('button',{className:'btn pri full',onclick:async()=>{b.disabled=true;msg.className='err';msg.textContent='';
   try{await api('report',{body:t.value});msg.className='ok';msg.textContent='Thanks \u2014 your report was sent.';t.value='';setTimeout(()=>d.close(),1400)}catch(e){msg.textContent=e.error||'Could not send';b.disabled=false}}},'Send report');
  const d=modal([h('div',{className:'mt'},'Report a problem'),h('div',{className:'mut sm'},'Tell us about a bug or something that isn\u2019t working. Your username is attached so we can follow up.'),t,msg,b,h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')])}
@@ -179,7 +199,7 @@ function player(r){
 const orig=r=>r.platform=='youtube'?'https://www.youtube.com/watch?v='+r.ref:r.platform=='instagram'?`https://www.instagram.com/reel/${r.ref}/`:r.ref;
 addEventListener('keydown',e=>{if(view=='reels'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&(e.key=='ArrowDown'||e.key=='ArrowUp')){e.preventDefault();$('#rv')?.scrollBy({top:(e.key=='ArrowDown'?1:-1)*$('#rv').clientHeight,behavior:reduce()?'auto':'smooth'})}});
 function reels(){let page=0,busy=0,done=0;const feed=h('div',{id:'rv'}),
- refresh=h('div',{className:'reel-refresh',hidden:true},h('img',{src:'/logo.png?v=2',alt:''}),h('span',{},'Refreshing…'));
+ refresh=h('div',{className:'reel-refresh',hidden:true},h('img',{src:'https://bellygram.pages.dev/logo.svg',alt:''}),h('span',{},'Refreshing…'));
  let pullStart=0,pullDistance=0;
  feed.addEventListener('touchstart',e=>{pullStart=feed.scrollTop<=2?e.touches[0].clientY:0;pullDistance=0},{passive:true});
  feed.addEventListener('touchmove',e=>{if(pullStart)pullDistance=Math.max(0,e.touches[0].clientY-pullStart)},{passive:true});
@@ -318,9 +338,9 @@ async function saved(){const grid=h('div',{className:'xg'});
  const l=await api('saved');grid.append(...(l.length?l.map(x=>tile(x)):[h('div',{className:'empty',style:'grid-column:1/-1'},'Nothing saved yet. Tap the bookmark on a post or reel.')]))}
 
 /* ---------- boot ---------- */
-async function boot(){$('#auth').hidden=!!tok;$('#app').hidden=!tok;if(!tok){authScreen();return}
+async function boot(){$('#auth').hidden=!!tok;$('#app').hidden=!tok;if(!tok){authScreen();showAppearanceSetup();return}
  if(me&&!store.accounts.some(a=>a.u==me))store.accounts=[{u:me,t:tok},...store.accounts];
- buildShell();document.documentElement.dataset.theme=localStorage.bellyTheme||'glass';try{ME=await api('me');S=ME.settings||{};me=ME.username;if(ME.avatar)avatarCache[me]=ME.avatar}catch{return}prefs();
+ buildShell();document.documentElement.dataset.theme=localStorage.bellyTheme||'glass';try{ME=await api('me');S=ME.settings||{};me=ME.username;if(ME.avatar)avatarCache[me]=ME.avatar}catch{return}prefs();showAppearanceSetup();
  ws=new WebSocket(location.origin.replace('http','ws')+'/ws');ws.onopen=()=>ws.send(tok);
  ws.onmessage=e=>{if(e.data=='message'&&view=='chat'&&peer)redraw();if(e.data=='reel'&&view=='reels')$('#new')?.removeAttribute('hidden');try{const m=JSON.parse(e.data);if(m.type==='call')handleCallSignal(m)}catch{}};go('home')}
 /* ---------- growth: country, stories, notes, upload, profile menu, admin ---------- */
