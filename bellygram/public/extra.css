@@ -113,3 +113,6 @@ html.reels-active main#view{margin:0!important;padding:0!important;min-height:0!
  .reels-page .reel .rail{right:7px;bottom:calc(16px + env(safe-area-inset-bottom,0px));gap:13px}
 }
 @media(prefers-reduced-motion:reduce){.reels-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.reels-page .reel-exit{position:absolute;z-index:12;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff45;border-radius:50%;background:#07142699;color:#fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);touch-action:manipulation}
+.reels-page .reel-exit:active{transform:scale(.94)}
