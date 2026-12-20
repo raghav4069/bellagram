@@ -4,6 +4,9 @@ import android.Manifest
 import android.app.Activity
 import android.app.PictureInPictureParams
 import android.content.Intent
+import android.content.Context
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
 import android.content.res.Configuration
 import android.util.Rational
 import android.content.pm.PackageManager
@@ -47,6 +50,13 @@ class MainActivity : Activity() {
         Manifest.permission.RECORD_AUDIO
     )
     private var fileCallback: android.webkit.ValueCallback<Array<android.net.Uri>>? = null
+    private val callEndedReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (::webView.isInitialized) webView.post {
+                webView.evaluateJavascript("window.bellygramHangupCall && window.bellygramHangupCall()", null)
+            }
+        }
+    }
     @Volatile private var callActive = false
     @Volatile private var videoCallActive = false
     @Volatile private var callPeer = ""
@@ -135,6 +145,9 @@ class MainActivity : Activity() {
                 }
             }
         }
+        val callEndedFilter = IntentFilter(CallService.ACTION_CALL_ENDED)
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(callEndedReceiver, callEndedFilter, Context.RECEIVER_NOT_EXPORTED)
+        else registerReceiver(callEndedReceiver, callEndedFilter)
         webView.addJavascriptInterface(object {
             @android.webkit.JavascriptInterface fun setSpeaker(on: Boolean) {
                 val am = getSystemService(android.media.AudioManager::class.java)
@@ -416,6 +429,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        try { unregisterReceiver(callEndedReceiver) } catch (_: Exception) {}
         if (callActive && callPeer.isNotEmpty()) {
             val end = Intent(this, CallService::class.java)
                 .setAction(CallService.ACTION_END_CALL)
