@@ -70,8 +70,12 @@ new WebSocketServer({server,path:'/ws',maxPayload:65536}).on('connection',w=>{co
   else{
    const incoming=ringing.get(uid);
    if(incoming?.from===target.id){clearTimeout(incoming.timer);const status=msg.action==='answer'?'answered':msg.action==='reject'?'declined':'ended';await db.query("update call_events set status=$2 where id=$1 and status='ringing'",[incoming.eventId,status]);ringing.delete(uid)}
-   else if(msg.action==='end')await db.query("update call_events set status='ended' where caller=$1 and recipient=$2 and status='answered' and id=(select max(id) from call_events where caller=$1 and recipient=$2 and status='answered')",[uid,target.id]);
-   ringing.delete(target.id);
+   else if(msg.action==='end'){
+    const outgoing=ringing.get(target.id);
+    if(outgoing?.from===uid){clearTimeout(outgoing.timer);await db.query("update call_events set status='cancelled' where id=$1 and status='ringing'",[outgoing.eventId]);ringing.delete(target.id)}
+    else await db.query("update call_events set status='ended' where status='answered' and ((caller=$1 and recipient=$2) or (caller=$2 and recipient=$1)) and id=(select max(id) from call_events where status='answered' and ((caller=$1 and recipient=$2) or (caller=$2 and recipient=$1)))",[uid,target.id]);
+   }
+   if(msg.action!=='end')ringing.delete(target.id);
   }
   if(['answer','reject','end'].includes(msg.action))sockets.get(uid)?.forEach(o=>o!==w&&o.send(JSON.stringify({type:'call',action:'handled',from:sender})));
   sockets.get(target.id)?.forEach(peer=>{if(peer.readyState===1)peer.send(packet)});
