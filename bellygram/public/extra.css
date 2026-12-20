@@ -444,3 +444,23 @@ dialog.md.profile-crop-modal .profile-crop-actions{display:flex;width:100%;justi
 dialog.md.profile-crop-modal .profile-confirm-btn{min-width:112px;background:rgba(148,163,184,.42)!important;border:1px solid rgba(255,255,255,.32)!important;color:#fff!important}
 dialog.md.profile-crop-modal button{font:inherit;cursor:pointer}
 @media(max-width:420px){dialog.md.profile-crop-modal .mb{padding:14px;gap:12px}}
+
+
+/* Shared glass thumbnail cropper for posts, reels and stories */
+dialog.md.media-crop-modal{width:min(440px,calc(100vw - 24px));max-width:440px;max-height:92dvh;overflow:auto;border:1px solid #ffffff45;border-radius:26px;background:rgba(18,25,34,.84);color:#f7f9fc;backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%);box-shadow:0 24px 80px #0009}
+.media-crop-modal .mb{align-items:stretch;gap:12px;padding:18px;background:transparent}
+.media-crop-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.media-crop-close{width:36px;height:36px;border-radius:50%;border:1px solid #ffffff45;background:#ffffff18;color:inherit;font-size:23px}
+.media-crop-canvas{display:block;width:min(100%,300px);height:auto;max-height:52dvh;object-fit:contain;align-self:center;border:1px solid #ffffff40;border-radius:14px;background:#0b0f15;touch-action:none}
+.media-crop-ratios{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.media-crop-choice{padding:9px 13px;border:1px solid #ffffff38;border-radius:999px;background:#ffffff12;color:inherit}
+.media-crop-choice.active{background:#ffffff30;border-color:#ffffffa0}
+.media-crop-zoom-row{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font-size:13px}
+.media-crop-zoom{width:100%;accent-color:#aab6c5}
+.media-crop-actions{display:flex;gap:10px}.media-crop-actions .btn{flex:1;min-height:44px;border-radius:14px}
+.media-thumb-panel{display:grid;gap:8px;padding:14px;border:1px solid var(--line);border-radius:18px;background:#ffffff0c}
+.media-thumb-panel .media-thumb-action{min-height:42px;border-radius:13px}
+.media-thumb-preview{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.media-thumb-img{width:116px;height:116px;object-fit:cover;border-radius:16px;border:1px solid #ffffff45;background:#0b0f15}
+.media-thumb-img.circle{border-radius:50%;width:112px;height:112px}
+@media(max-width:480px){.media-crop-modal .mb{padding:14px}.media-crop-canvas{max-height:45dvh}}
