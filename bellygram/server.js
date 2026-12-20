@@ -39,8 +39,10 @@ app.post('/api/posts',auth,upload.single('media'),wrap(async(q,s)=>{const body=S
  if(!body&&!media)return s.status(400).json({error:'Add text, a photo or a video'});
  await db.query('insert into posts(user_id,body,media,close_only) values($1,$2,$3,$4)',[q.uid,body,media,q.body?.close==='1']);s.status(201).json({media})}));
 const sockets=new Map(),ringing=new Map();
-app.get('/api/messages/:name',auth,wrap(async(q,s)=>s.json((await db.query(`select (m.sender=$1) mine,m.body from messages m join users u on u.username=$2
- where (m.sender=$1 and m.recipient=u.id) or (m.recipient=$1 and m.sender=u.id) order by m.id desc limit 100`,[q.uid,q.params.name])).rows.reverse())));
+app.get('/api/messages/:name',auth,wrap(async(q,s)=>{const other=(await db.query('select id from users where username=$1',[q.params.name])).rows[0];if(!other)return s.status(404).json({error:'User not found'});
+ await db.query('update messages set read_at=now() where recipient=$1 and sender=$2 and read_at is null',[q.uid,other.id]);
+ await db.query("update call_events set seen_at=now() where recipient=$1 and caller=$2 and status='missed' and seen_at is null",[q.uid,other.id]);
+ s.json((await db.query(`select (m.sender=$1) mine,m.body from messages m where (m.sender=$1 and m.recipient=$2) or (m.recipient=$1 and m.sender=$2) order by m.id desc limit 100`,[q.uid,other.id])).rows.reverse())}));
 app.post('/api/messages/:name',auth,wrap(async(q,s)=>{const body=String(q.body.body||'').slice(0,2000),to=(await db.query('select id from users where username=$1',[q.params.name])).rows[0];
  if(!to||!body)return s.status(400).json({error:'Check the username and message'});
  const blocked=await db.query("select 1 from user_lists where kind='blocked' and ((user_id=$1 and target=$2) or (user_id=$2 and target=$1))",[q.uid,to.id]);
@@ -60,11 +62,20 @@ new WebSocketServer({server,path:'/ws',maxPayload:65536}).on('connection',w=>{co
   if(pref.msgFrom==='following'&&!(await db.query('select 1 from user_follows where follower=$1 and followee=$2 and approved',[target.id,uid])).rowCount)return;
   const sender=(await db.query('select username from users where id=$1',[uid])).rows[0]?.username;if(!sender)return;
   const packet=JSON.stringify({type:'call',action:msg.action,from:sender,description:msg.description||null,candidate:msg.candidate||null,media:msg.media==='video'?'video':'audio'});
-  if(msg.action==='offer')ringing.set(target.id,{from:uid,at:Date.now(),packets:[packet]});
-  else if(msg.action==='ice')ringing.get(target.id)?.from===uid&&ringing.get(target.id).packets.push(packet);
-  else{ringing.delete(uid);ringing.delete(target.id)}
+  if(msg.action==='offer'){
+   const event=(await db.query("insert into call_events(caller,recipient,media,status) values($1,$2,$3,'ringing') returning id",[uid,target.id,msg.media==='video'?'video':'audio'])).rows[0];
+   const eventId=event.id,entry={from:uid,at:Date.now(),eventId,packets:[packet]};ringing.set(target.id,entry);
+   entry.timer=setTimeout(async()=>{const current=ringing.get(target.id);if(current?.eventId!==eventId)return;ringing.delete(target.id);await db.query("update call_events set status='missed' where id=$1 and status='ringing'",[eventId]);sockets.get(target.id)?.forEach(peer=>peer.send('chat-status'));sockets.get(uid)?.forEach(peer=>peer.send('chat-status'))},45000);entry.timer.unref?.();
+  }else if(msg.action==='ice'){const entry=ringing.get(target.id);if(entry?.from===uid)entry.packets.push(packet)}
+  else{
+   const incoming=ringing.get(uid);
+   if(incoming?.from===target.id){clearTimeout(incoming.timer);const status=msg.action==='answer'?'answered':msg.action==='reject'?'declined':'ended';await db.query("update call_events set status=$2 where id=$1 and status='ringing'",[incoming.eventId,status]);ringing.delete(uid)}
+   else if(msg.action==='end')await db.query("update call_events set status='ended' where caller=$1 and recipient=$2 and status='answered' and id=(select max(id) from call_events where caller=$1 and recipient=$2 and status='answered')",[uid,target.id]);
+   ringing.delete(target.id);
+  }
   if(['answer','reject','end'].includes(msg.action))sockets.get(uid)?.forEach(o=>o!==w&&o.send(JSON.stringify({type:'call',action:'handled',from:sender})));
   sockets.get(target.id)?.forEach(peer=>{if(peer.readyState===1)peer.send(packet)});
+  sockets.get(uid)?.forEach(peer=>peer.send('chat-status'));sockets.get(target.id)?.forEach(peer=>peer.send('chat-status'));
  }catch{}});
 });
 db.query(fs.readFileSync(__dirname+'/schema.sql','utf8')).then(()=>server.listen(PORT,()=>console.log('listening',PORT))).catch(e=>{console.error(e);process.exit(1)});
