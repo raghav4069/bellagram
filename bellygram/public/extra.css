@@ -322,3 +322,15 @@ dialog.md .mb{border-radius:inherit}
   border-radius:16px;
 }
 .dm .dml .cv:last-child{margin-bottom:0!important}
+
+
+/* Animated status indicators for Bellygram chat rows */
+.dm .dml .cv{position:relative;}
+.dm .dml .chat-indicators{margin-left:auto;display:inline-flex;align-items:center;justify-content:flex-end;gap:7px;min-width:12px;flex-shrink:0;}
+.dm .dml .chat-dot{display:inline-block;width:9px;height:9px;border-radius:50%;position:relative;box-shadow:0 0 10px currentColor;animation:chatDotPulse 2s ease-in-out infinite;}
+.dm .dml .chat-dot:after{content:"";position:absolute;inset:-4px;border:1px solid currentColor;border-radius:50%;opacity:.28;}
+.dm .dml .unread-dot{background:#22c55e;color:#22c55e;}
+.dm .dml .missed-dot{background:#ef4444;color:#ef4444;animation-duration:1.35s;}
+.dm .dml .incoming-dot{background:#3b82f6;color:#3b82f6;animation-duration:1s;}
+@keyframes chatDotPulse{0%,100%{transform:scale(.92);opacity:.8}50%{transform:scale(1.12);opacity:1}}
+@media(prefers-reduced-motion:reduce){.dm .dml .chat-dot{animation:none}}
