@@ -59,7 +59,7 @@ module.exports=(app,db,auth,wrap,sockets)=>{
      for(const v of details.items||[]){
       if(!v.status?.embeddable||seconds(v.contentDetails?.duration)>180)continue;
       const tags=(v.snippet.tags||[]).slice(0,10).map(t=>String(t).toLowerCase()),title=String(v.snippet.title||'');
-      const cat=CATS.find(c=>term.includes(c))||'comedy';
+      const cat=CATS.includes(String(category))?String(category):(CATS.find(c=>term.includes(c))||'comedy');
       await db.query("insert into reels(platform,ref,creator,title,category,tags,thumb) values('youtube',$1,$2,$3,$4,$5,$6) on conflict(platform,ref) do update set title=$3,creator=$2,tags=$5,thumb=$6,fetched=now()",
        [v.id,v.snippet.channelTitle,title,cat,tags,v.snippet.thumbnails?.high?.url||v.snippet.thumbnails?.medium?.url||('https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg')]);
      }
