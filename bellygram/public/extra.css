@@ -464,3 +464,6 @@ dialog.md.media-crop-modal{width:min(440px,calc(100vw - 24px));max-width:440px;m
 .media-thumb-img{width:116px;height:116px;object-fit:cover;border-radius:16px;border:1px solid #ffffff45;background:#0b0f15}
 .media-thumb-img.circle{border-radius:50%;width:112px;height:112px}
 @media(max-width:480px){.media-crop-modal .mb{padding:14px}.media-crop-canvas{max-height:45dvh}}
+
+/* Story covers: use the uploaded thumbnail inside the circular story ring. */
+.story .ring .story-cover{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;border:3px solid var(--bg);box-sizing:border-box}
