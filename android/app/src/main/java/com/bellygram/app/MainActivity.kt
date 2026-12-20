@@ -50,7 +50,8 @@ class MainActivity : Activity() {
         splashShownAt = System.currentTimeMillis()
         webView = WebView(this)
         val root = FrameLayout(this)
-        root.setBackgroundColor(Color.rgb(7, 15, 29))
+        root.setBackgroundColor(Color.rgb(3, 23, 12))
+        webView.setBackgroundColor(Color.rgb(3, 23, 12))
         root.addView(webView, FrameLayout.LayoutParams(-1, -1))
         val splash = BellygramSplashView(this)
         splashView = splash
@@ -69,6 +70,25 @@ class MainActivity : Activity() {
         webView.settings.allowContentAccess = true
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) { hideSplash() }
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+                if (!request.isForMainFrame) return
+                hideSplash()
+                val page = """
+                    <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+                    <meta name="theme-color" content="#061b10"><style>
+                    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;
+                    background:radial-gradient(circle at 50% 35%,#145b32,#061b10 70%);color:#effff3;font-family:Arial,sans-serif;text-align:center}
+                    main{max-width:360px;padding:30px 24px;border:1px solid #8dffad44;border-radius:26px;background:#0b2b19cc;box-shadow:0 20px 60px #0008}
+                    .mark{width:76px;height:76px;margin:0 auto 20px;border-radius:22px;background:linear-gradient(135deg,#b6ffc6,#22d36b,#087f46);
+                    display:grid;place-items:center;color:#062c17;font-size:38px;font-weight:900}h1{font-size:23px;margin:0 0 10px}
+                    p{color:#c4e8cf;line-height:1.6;font-size:14px}button{margin-top:12px;border:0;border-radius:14px;padding:14px 25px;
+                    background:linear-gradient(120deg,#b6ffc6,#22d36b);color:#062c17;font-weight:800;font-size:15px}</style></head>
+                    <body><main><div class="mark">B</div><h1>Can’t connect to Bellygram</h1>
+                    <p>The Bellygram server is temporarily unavailable. Check your internet connection and try again.</p>
+                    <a href="https://$appHost/"><button>Try again</button></a></main></body></html>
+                """.trimIndent()
+                view.loadDataWithBaseURL("https://$appHost/", page, "text/html", "UTF-8", null)
+            }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url
                 return uri.scheme != "https" || uri.host != appHost
