@@ -369,13 +369,13 @@ function storyView(list){let i=0,t;const o=h('div',{style:'position:fixed;inset:
 /* create: post / reel / story, with editable thumbnails */
 function cropBlob(src,w,hh,ratio){return new Promise(res=>{let sw=w,sh=hh,sx=0,sy=0;if(ratio){const cur=w/hh;if(cur>ratio){sw=hh*ratio;sx=(w-sw)/2}else{sh=w/ratio;sy=(hh-sh)/2}}const c=document.createElement('canvas');c.width=Math.min(1080,Math.round(sw));c.height=Math.round(c.width*sh/sw);c.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);c.toBlob(res,'image/jpeg',.9)})}
 function openThumbCrop(source,onSave){
- const image=source instanceof HTMLVideoElement?source:new Image();
+ const image=source instanceof HTMLVideoElement||source instanceof HTMLImageElement?source:new Image();
  const begin=()=>{
   let ratio=.8,shape='rect',zoom=1,ox=0,oy=0,drag=null;
   const canvas=h('canvas',{className:'media-crop-canvas',width:300,height:375}),ctx=canvas.getContext('2d');
   const ratioOptions=[['circle','Circle'],['1','Square'],['0.8','4:5'],['0.5625','9:16']];
-  const frame=()=>{const w=300,hh=Math.round(w/ratio);canvas.width=w;canvas.height=hh;const scale=Math.max(w/image.videoWidth||w/image.naturalWidth,hh/image.videoHeight||hh/image.naturalHeight)*zoom,iw=image.videoWidth||image.naturalWidth,ih=image.videoHeight||image.naturalHeight,dw=iw*scale,dh=ih*scale;ctx.clearRect(0,0,w,hh);ctx.save();if(shape==='circle'){ctx.beginPath();ctx.arc(w/2,hh/2,Math.min(w,hh)/2-2,0,Math.PI*2);ctx.clip()}ctx.drawImage(image,(w-dw)/2+ox,(hh-dh)/2+oy,dw,dh);ctx.restore();ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;ctx.strokeRect(1,1,w-2,hh-2)};
-  const controls=h('div',{className:'media-crop-ratios'},...ratioOptions.map(([v,label])=>h('button',{type:'button',className:'media-crop-choice'+((v==='circle'&&shape==='circle'||v!=='circle'&&shape==='rect'&&Number(v)===ratio)?' active':''),onclick:()=>{shape=v==='circle'?'circle':'rect';if(v!=='circle')ratio=Number(v);controls.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===controls.children[ratioOptions.findIndex(x=>x[0]===v)]));frame()}},label)));
+  const frame=()=>{const w=300,hh=Math.round(w/ratio),iw=image.videoWidth||image.naturalWidth,ih=image.videoHeight||image.naturalHeight,scale=Math.max(w/iw,hh/ih)*zoom;canvas.width=w;canvas.height=hh;const dw=iw*scale,dh=ih*scale;ctx.clearRect(0,0,w,hh);ctx.save();if(shape==='circle'){ctx.beginPath();ctx.arc(w/2,hh/2,Math.min(w,hh)/2-2,0,Math.PI*2);ctx.clip()}ctx.drawImage(image,(w-dw)/2+ox,(hh-dh)/2+oy,dw,dh);ctx.restore();ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;ctx.strokeRect(1,1,w-2,hh-2)};
+  const controls=h('div',{className:'media-crop-ratios'},...ratioOptions.map(([v,label])=>h('button',{type:'button',className:'media-crop-choice'+((v==='circle'&&shape==='circle'||v!=='circle'&&shape==='rect'&&Number(v)===ratio)?' active':''),onclick:()=>{shape=v==='circle'?'circle':'rect';if(v==='circle')ratio=1;else ratio=Number(v);controls.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===controls.children[ratioOptions.findIndex(x=>x[0]===v)]));frame()}},label)));
   const zoomInput=h('input',{type:'range',min:'1',max:'3',step:'.01',value:'1',className:'media-crop-zoom'});
   zoomInput.oninput=()=>{zoom=Number(zoomInput.value);frame()};
   canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,ox,oy};canvas.setPointerCapture(e.pointerId)};
@@ -385,7 +385,7 @@ function openThumbCrop(source,onSave){
   frame();
  };
  if(image instanceof HTMLVideoElement){if(image.readyState<2){image.addEventListener('loadeddata',begin,{once:true});image.addEventListener('error',()=>{}, {once:true})}else begin()}
- else{image.onload=begin;image.onerror=()=>{};image.src=source}
+ else if(image===source){if(image.complete&&image.naturalWidth)begin();else image.onload=begin}else{image.onload=begin;image.onerror=()=>{};image.src=source}
 }
 function createDlg(kind){if(!kind){const opts=[['post','Post'],['reel','Reel'],['story','Story'],['instagram','Instagram Reel link'],['spotify','Spotify music / video'],['cancel','Cancel']];const d=modal([h('div',{className:'mt'},'Create'),h('div',{className:'create-options'},...opts.map(([k,label])=>h('button',{className:'btn full',onclick:()=>{d.close();if(k=='instagram')addReelDlg();else if(k=='spotify')addSpotifyDlg();else if(k!='cancel')createDlg(k)}},label)))]);return}
  let file,thumb,vidEl,thumbShape='rect',thumbRatio=.8;const title={post:'Create new post',reel:'Create new reel',story:'New story (disappears after 24 hours)'}[kind],err=h('div',{className:'err'}),prev=h('div'),cap=h('textarea',{className:'inp',placeholder:kind=='story'?'':'Write a caption…',maxLength:2000,hidden:true}),
