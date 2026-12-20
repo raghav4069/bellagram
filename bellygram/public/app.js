@@ -138,6 +138,7 @@ function observeHomeReel(card,el,r){
   if(item.r.platform==='bellygram'){if(active)item.el.play?.().catch(()=>{});else item.el.pause?.()}
   else if(item.r.platform==='youtube'){
    if(active&&!item.started){item.started=true;item.el.src='https://www.youtube-nocookie.com/embed/'+item.r.ref+'?playsinline=1&rel=0&autoplay=1&mute=1&enablejsapi=1'}
+   else if(active&&item.started){try{item.el.contentWindow?.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}), '*')}catch{}}
    else if(!active&&item.started){try{item.el.contentWindow?.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}), '*')}catch{}}
   }else if(item.r.platform==='instagram'){
    if(active&&!item.started){item.started=true;item.el.src='https://www.instagram.com/reel/'+encodeURIComponent(item.r.ref)+'/embed/'}
