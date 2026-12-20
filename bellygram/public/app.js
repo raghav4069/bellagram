@@ -346,7 +346,8 @@ async function handleCallSignal(m){
  if(!activeCall||activeCall.name!==m.from)return;
  if(m.action==='answer'&&m.description){await activeCall.pc.setRemoteDescription(m.description);for(const c of activeCall.pending)await activeCall.pc.addIceCandidate(c);activeCall.pending=[];activeCall.connected=true;activeCall.status.textContent='Connecting…';const live=activeCall.dialog?.querySelector('.call-live');if(live)live.textContent='● CONNECTED'}
  else if(m.action==='ice'&&m.candidate){if(activeCall.pc?.remoteDescription)await activeCall.pc.addIceCandidate(m.candidate);else activeCall.pending.push(m.candidate)}
- else if(m.action==='timeout'){if(pendingIncomingDialog&&pendingIncomingDialog.open)pendingIncomingDialog.close();if(activeCall&&activeCall.name===m.from){callCleanup(false);alert('No answer. The call timed out.')}}\n else if(m.action==='end'||m.action==='reject'){const msg=m.action==='reject'?'Call declined':'Call ended';callCleanup(false);alert(msg)}
+ else if(m.action==='timeout'){if(pendingIncomingDialog&&pendingIncomingDialog.open)pendingIncomingDialog.close();if(activeCall&&activeCall.name===m.from){callCleanup(false);alert('No answer. The call timed out.')}}
+ else if(m.action==='end'||m.action==='reject'){const msg=m.action==='reject'?'Call declined':'Call ended';callCleanup(false);alert(msg)}
 }
 /* ---------- messages ---------- */
 async function chat(){const list=h('div'),thr=h('div',{className:'dmr'}),res=h('div'),who=h('input',{className:'inp',placeholder:'Search people'});let t;
