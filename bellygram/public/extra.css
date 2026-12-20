@@ -511,3 +511,15 @@ body.native-pip .call-stage{position:absolute;inset:0;border:0;border-radius:0}
 body.native-pip .call-remote{object-fit:cover}
 body.native-pip .call-paused .av{width:60px;height:60px}
 body.native-pip .call-paused b{font-size:12px}
+
+
+/* Consistent frosted surfaces and a clearer theme picker across all palettes */
+.card,.post,.dm,.setl,.setr,.sbox,.mtop,.sb,.mm,.cv,.theme-choice{
+ backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);
+}
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px;margin:12px 0 18px}
+.theme-choice{min-height:74px;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--sec) 82%,transparent);color:var(--fg);text-align:left;box-shadow:0 10px 28px #00000012,inset 0 1px #ffffff24}
+.theme-swatch{flex:0 0 38px;width:38px;height:38px;border-radius:13px;border:1px solid #ffffff70;box-shadow:inset 0 1px #ffffff66,0 5px 14px #0002}
+.theme-choice.active{outline:2px solid var(--pri);outline-offset:2px;transform:translateY(-1px)}
+.theme-choice:active{transform:scale(.98)}
+@media(prefers-reduced-motion:no-preference){.card,.post,.dm,.setl,.setr,.sbox,.mtop,.sb,.mm,.cv,.theme-choice{transition:transform .2s,border-color .2s,box-shadow .2s}}
