@@ -271,7 +271,7 @@ function addReelDlg(){const f=n=>h('input',{className:'inp',placeholder:n}),url=
 let activeCall=null;
 let refreshChatList=()=>{};
 const callSignal=(action,extra={})=>{if(!ws||ws.readyState!==1||!activeCall)return false;ws.send(JSON.stringify({type:'call',action,to:activeCall.name,media:activeCall.media,...extra}));return true};
-function callCleanup(send=true){if(!activeCall)return;const a=activeCall;if(send)callSignal('end');try{a.pc?.close()}catch{};a.stream?.getTracks().forEach(t=>t.stop());a.remote?.getTracks().forEach(t=>t.stop());a.dialog?.close();a.mini?.remove();try{window.BellygramNative?.setSpeaker(false);window.BellygramNative?.setCallState(false,false,'')}catch{}activeCall=null}
+function callCleanup(send=true){if(!activeCall)return;const a=activeCall;if(send)callSignal('end');try{a.pc?.close()}catch{};a.stream?.getTracks().forEach(t=>t.stop());a.remote?.getTracks().forEach(t=>t.stop());a.dialog?.close();a.mini?.remove();try{window.BellygramNative?.endCallAudio();window.BellygramNative?.setCallState(false,false,'')}catch{}activeCall=null}
 window.bellygramHangupCall=()=>callCleanup(true);
 function callPanel(name,media){
  const remote=media==='video'?h('video',{autoplay:true,playsInline:true,className:'call-remote'}):h('audio',{autoplay:true,className:'call-audio'}),
@@ -297,7 +297,7 @@ function callPanel(name,media){
   local.addEventListener('pause',()=>{localPaused.hidden=false});
   stage.addEventListener('click',e=>{if(e.target===remoteWrap)stage.classList.remove('local-main')});
  }else stage.append(h('div',{className:'call-audio-avatar'},av(name),h('b',{},name),h('span',{},'Secure voice call')));
- const control=(label,cls,fn)=>h('button',{className:'call-control '+(cls||''),type:'button',onclick:fn},h('span',{className:'call-control-icon'},label[0]),h('small',{},label.slice(1)));
+ const glyph={Mute:'◉',Camera:'▣',Flip:'↻',Swap:'⇄',Speaker:'◖',Minimise:'⌄',End:'×'};const control=(label,cls,fn)=>h('button',{className:'call-control '+(cls||''),type:'button',onclick:fn},h('span',{className:'call-control-icon'},glyph[label]||'•'),h('small',{},label));
  const mute=control('Mute','',()=>{const t=activeCall?.stream?.getAudioTracks()||[];if(!t.length)return;const on=!t[0].enabled;t.forEach(x=>x.enabled=on);mute.classList.toggle('is-off',!on);mute.lastChild.textContent=on?'Mute':'Unmute'});
  controls.append(mute);
  if(media==='video'){
