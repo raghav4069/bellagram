@@ -402,7 +402,7 @@ function noteView(n,done,own=false){
  d=modal([preview,spotify,err,
   own?h('button',{className:'btn danger full',onclick:remove},'Delete note'):null,
   h('button',{className:'btn full',onclick:()=>d.close()},'Close')
- ]);
+ ],'note-full');
  if(audio)d.append(audio);
  d.addEventListener('close',()=>{if(audio){audio.pause();audio.removeAttribute('src')}},{once:true});
  if(audio)audio.play().catch(()=>{});
