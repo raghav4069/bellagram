@@ -523,3 +523,5 @@ body.native-pip .call-paused b{font-size:12px}
 .theme-choice.active{outline:2px solid var(--pri);outline-offset:2px;transform:translateY(-1px)}
 .theme-choice:active{transform:scale(.98)}
 @media(prefers-reduced-motion:no-preference){.card,.post,.dm,.setl,.setr,.sbox,.mtop,.sb,.mm,.cv,.theme-choice{transition:transform .2s,border-color .2s,box-shadow .2s}}
+
+.call-paused[hidden],.call-local-paused[hidden]{display:none!important}
