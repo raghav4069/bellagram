@@ -167,3 +167,7 @@ dialog.md.appearance-setup{width:min(420px,calc(100vw - 28px));max-width:420px;b
 .story-song-link a{display:inline-block;padding:10px 16px;border-radius:999px;background:#1db954;color:#07140b;font-weight:700;text-decoration:none}
 .post-song{display:block;width:calc(100% - 28px);margin:8px 14px 12px}
 @media(max-width:767px){.reel-searchbar{margin:6px 8px 10px;gap:6px;padding:7px}.reel-search-category{max-width:112px;font-size:11px}.reel-searchbar .btn{padding:8px 10px}}
+
+/* Notes use the same translucent glass surface in the editor and viewer. */
+dialog.md.note-full{background:color-mix(in srgb,var(--sec) 58%,transparent)!important;color:var(--fg);backdrop-filter:blur(30px) saturate(165%);-webkit-backdrop-filter:blur(30px) saturate(165%);border:1px solid color-mix(in srgb,var(--fg) 16%,transparent)}
+.note-full .mb{background:color-mix(in srgb,var(--sec) 42%,transparent)!important;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
