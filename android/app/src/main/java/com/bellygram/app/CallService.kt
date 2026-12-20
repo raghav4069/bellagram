@@ -16,6 +16,8 @@ class CallService : Service() {
         const val ACTION_CALL_STATE = "com.bellygram.app.CALL_STATE"
         const val ACTION_END_CALL = "com.bellygram.app.END_CALL"
         const val ACTION_CALL_ENDED = "com.bellygram.app.CALL_ENDED"
+        const val ACTION_DECLINE_INCOMING = "com.bellygram.app.DECLINE_INCOMING"
+        const val ACTION_MUTE_RING = "com.bellygram.app.MUTE_RING"
     }
 
     private val client = OkHttpClient.Builder().pingInterval(30, TimeUnit.SECONDS).build()
@@ -25,6 +27,7 @@ class CallService : Service() {
     private var activePeer = ""
     private var activeMedia = "audio"
     private var activeCall = false
+    private var incomingPeer = ""
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -57,6 +60,13 @@ class CallService : Service() {
                     activePeer = ""
                 }
             }
+            ACTION_DECLINE_INCOMING -> {
+                if (incomingPeer.isNotEmpty()) socket?.send(JSONObject().put("type", "call").put("action", "reject")
+                    .put("to", incomingPeer).put("media", "audio").toString())
+                incomingPeer = ""
+                nm.cancel(2)
+            }
+            ACTION_MUTE_RING -> nm.cancel(2)
             ACTION_END_CALL -> {
                 val peer = intent.getStringExtra("peer") ?: activePeer
                 val media = intent.getStringExtra("media") ?: activeMedia
@@ -84,7 +94,7 @@ class CallService : Service() {
             override fun onMessage(webSocket: WebSocket, text: String) {
                 val m = try { JSONObject(text) } catch (e: Exception) { return }
                 when (m.optString("action")) {
-                    "offer" -> if (!MainActivity.visible && !activeCall) ring(m.optString("from"))
+                    "offer" -> if (!MainActivity.visible && !activeCall) { incomingPeer = m.optString("from"); ring(incomingPeer, m.optString("media", "audio")) }
                     "end", "reject", "handled" -> { nm.cancel(2); if (m.optString("from") == activePeer) { activeCall = false; activePeer = ""; nm.cancel(3); sendBroadcast(Intent(ACTION_CALL_ENDED).setPackage(packageName)) } }
                 }
             }
@@ -120,14 +130,23 @@ class CallService : Service() {
         nm.notify(3, notification)
     }
 
-    private fun ring(from: String) {
-        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    private fun ring(from: String, media: String) {
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val decline = PendingIntent.getService(this, 11, Intent(this, CallService::class.java)
+            .setAction(ACTION_DECLINE_INCOMING), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val mute = PendingIntent.getService(this, 12, Intent(this, CallService::class.java)
+            .setAction(ACTION_MUTE_RING), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = NotificationCompat.Builder(this, "calls").setSmallIcon(android.R.drawable.sym_action_call)
-            .setContentTitle("Incoming call").setContentText("$from is calling you")
+            .setContentTitle(if (media == "video") "Incoming video call" else "Incoming voice call")
+            .setContentText("$from is calling you")
             .setCategory(NotificationCompat.CATEGORY_CALL).setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open)
-            .setFullScreenIntent(open, true).setTimeoutAfter(45000).setAutoCancel(true).build()
+            .setFullScreenIntent(open, true).setTimeoutAfter(300000).setAutoCancel(true)
+            .addAction(android.R.drawable.sym_action_call, "Answer", open)
+            .addAction(android.R.drawable.ic_lock_silent_mode, "Mute", mute)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Decline", decline).build()
         n.flags = n.flags or Notification.FLAG_INSISTENT
         nm.notify(2, n)
     }
