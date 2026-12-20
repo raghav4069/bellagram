@@ -162,6 +162,10 @@ class MainActivity : Activity() {
                 if (android.os.Build.VERSION.SDK_INT >= 31) am.clearCommunicationDevice() else am.isSpeakerphoneOn = false
                 am.mode = android.media.AudioManager.MODE_NORMAL
             }
+            @android.webkit.JavascriptInterface fun muteIncomingCall() {
+                val i = Intent(this@MainActivity, CallService::class.java).setAction(CallService.ACTION_MUTE_RING)
+                startService(i)
+            }
             @android.webkit.JavascriptInterface fun setCallState(active: Boolean, video: Boolean, peer: String) {
                 callActive = active
                 videoCallActive = active && video
