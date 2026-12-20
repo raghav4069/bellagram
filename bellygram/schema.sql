@@ -1,6 +1,10 @@
 create table if not exists users(id serial primary key,username text unique not null,hash text not null);
 create table if not exists posts(id serial primary key,user_id int not null references users,body text not null,media text);
 create table if not exists messages(id serial primary key,sender int not null references users,recipient int not null references users,body text not null);
+alter table messages add column if not exists read_at timestamptz;
+create index if not exists messages_unread_idx on messages(recipient,sender,read_at) where read_at is null;
+create table if not exists call_events(id bigserial primary key,caller int not null references users on delete cascade,recipient int not null references users on delete cascade,media text not null default 'audio',status text not null default 'ringing',created timestamptz not null default now(),seen_at timestamptz);
+create index if not exists call_events_pair_idx on call_events(recipient,caller,id desc);
 create table if not exists reels(id serial primary key,platform text not null,ref text not null,creator text not null,title text not null default '',category text not null,tags text[] not null default '{}',opens int not null default 0,added timestamptz not null default now(),fetched timestamptz not null default now(),unique(platform,ref));
 create table if not exists follows(user_id int references users,platform text,creator text,primary key(user_id,platform,creator));
 create table if not exists interests(user_id int references users,category text,primary key(user_id,category));
