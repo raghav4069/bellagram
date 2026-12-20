@@ -17,24 +17,24 @@ dialog.md.note-full{background:#0c1015}.note-full .mb{justify-content:space-betw
 .ig-bubble,.note-card{position:relative}.note-badge{position:absolute;top:-10px;left:-6px;font-size:24px;z-index:2;line-height:1}.note-badge:empty{display:none}
 
 
-/* Arctic Glass design system — shared by Bellygram web and Android WebView */
+/* Emerald Glass design system — shared by Bellygram web and Android WebView */
 [data-theme=glass][data-a=dark]{
- --bg:#071426;--sec:rgba(20,39,63,.78);--line:rgba(164,205,244,.19);
- --fg:#edf6ff;--mut:#9db2ca;--pri:#75baff;--prih:#4c9ce8;--link:#a4d4ff;
- --ov:rgba(1,8,20,.76);--ring:linear-gradient(135deg,#c9efff,#6bb7f6,#91aefb)
+ --bg:#071a10;--sec:rgba(19,48,32,.80);--line:rgba(151,220,174,.20);
+ --fg:#effff4;--mut:#a6c6b0;--pri:#43d98a;--prih:#25bd70;--link:#9af0b9;
+ --ov:rgba(1,14,7,.78);--ring:linear-gradient(135deg,#d8ffe5,#55d98d,#239b61)
 }
 [data-theme=glass][data-a=light]{
- --bg:#eaf3fc;--sec:rgba(255,255,255,.72);--line:rgba(83,126,171,.20);
- --fg:#172b45;--mut:#60758f;--pri:#438bd0;--prih:#3275b8;--link:#286fae;
- --ov:rgba(18,43,70,.38);--ring:linear-gradient(135deg,#ffffff,#a8d7ff,#7ca9e8)
+ --bg:#eaf8ef;--sec:rgba(255,255,255,.76);--line:rgba(65,145,91,.20);
+ --fg:#173323;--mut:#607b68;--pri:#269b5b;--prih:#187d48;--link:#197a45;
+ --ov:rgba(18,58,33,.36);--ring:linear-gradient(135deg,#ffffff,#b9edca,#65b984)
 }
 [data-theme=glass][data-a=dark] body{
- background:radial-gradient(ellipse at 12% 0%,rgba(58,124,190,.22),transparent 42%),
- radial-gradient(ellipse at 92% 72%,rgba(71,103,174,.16),transparent 42%),#071426;color:var(--fg)
+ background:radial-gradient(ellipse at 12% 0%,rgba(50,190,105,.22),transparent 42%),
+ radial-gradient(ellipse at 92% 72%,rgba(39,145,81,.17),transparent 42%),#071a10;color:var(--fg)
 }
 [data-theme=glass][data-a=light] body{
- background:radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.95),transparent 42%),
- radial-gradient(ellipse at 92% 75%,rgba(140,190,235,.25),transparent 45%),#eaf3fc;color:var(--fg)
+ background:radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.96),transparent 42%),
+ radial-gradient(ellipse at 92% 75%,rgba(120,205,150,.24),transparent 45%),#eaf8ef;color:var(--fg)
 }
 [data-theme=glass] .card,[data-theme=glass] .post,[data-theme=glass] .dm,
 [data-theme=glass] .setl,[data-theme=glass] .setr,[data-theme=glass] .sbox,
@@ -60,14 +60,14 @@ dialog.md.note-full{background:#0c1015}.note-full .mb{justify-content:space-betw
 [data-theme=glass] .theme-choice,[data-theme=glass] .request-shortcut{
  border-color:var(--line);background:color-mix(in srgb,var(--sec) 88%,transparent);color:var(--fg)
 }
-[data-theme=glass] .btn.pri{background:linear-gradient(135deg,#7fc6ff,#4b91dc);color:#071426;border:0;box-shadow:0 6px 18px rgba(83,163,235,.28)}
+[data-theme=glass] .btn.pri{background:linear-gradient(135deg,#75e6a6,#28ad69);color:#071a10;border:0;box-shadow:0 6px 18px rgba(52,190,112,.28)}
 [data-theme=glass] .ni{border-radius:14px;transition:background .22s,transform .22s,box-shadow .22s}
 [data-theme=glass] .ni:hover,[data-theme=glass] .ni.on{background:color-mix(in srgb,var(--pri) 16%,transparent);box-shadow:inset 0 0 0 1px var(--line)}
 [data-theme=glass] .theme-swatch.theme-glass{background:linear-gradient(135deg,#f8fcff,#9bd5ff 48%,#537fc4);border:1px solid #ffffffaa}
 [data-theme=glass] .bub{border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 [data-theme=glass][data-a=light] .bub{background:rgba(255,255,255,.76);color:#172b45}
-[data-theme=glass] .bub.me{background:linear-gradient(135deg,#438bd0,#6bb7f6);color:#fff;border-color:transparent}
-[data-theme=glass] .logo .lg-s{background:linear-gradient(135deg,#d9f4ff,#78bdff 55%,#477fc8);color:#102744;box-shadow:0 5px 18px rgba(87,165,231,.35)}
+[data-theme=glass] .bub.me{background:linear-gradient(135deg,#269b5b,#55d98d);color:#fff;border-color:transparent}
+[data-theme=glass] .logo .lg-s{background:linear-gradient(135deg,#dcffe8,#78e6a4 55%,#269b5b);color:#10331f;box-shadow:0 5px 18px rgba(62,190,112,.35)}
 [data-theme=glass] .theme-choice.active{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 18%,transparent)}
 [data-theme=glass] .btn,[data-theme=glass] .cv,[data-theme=glass] .ni,
 [data-theme=glass] .theme-choice,[data-theme=glass] .post{transition:background .22s,border-color .22s,transform .22s,box-shadow .22s}
@@ -114,7 +114,7 @@ html.reels-active main#view{margin:0!important;padding:0!important;min-height:0!
 }
 @media(prefers-reduced-motion:reduce){.reels-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
-.reels-page .reel-exit{position:absolute;z-index:12;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff45;border-radius:50%;background:#07142699;color:#fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);touch-action:manipulation}
+.reels-page .reel-exit{position:absolute;z-index:12;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff45;border-radius:50%;background:#071a1099;color:#fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);touch-action:manipulation}
 .reels-page .reel-exit:active{transform:scale(.94)}
 
 
