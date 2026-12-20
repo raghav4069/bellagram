@@ -343,7 +343,22 @@ class MainActivity : Activity() {
     companion object { @Volatile var visible = false }
 
     override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
+        if (!::webView.isInitialized) {
+            super.onBackPressed()
+            return
+        }
+        if (fileCallback != null) {
+            fileCallback?.onReceiveValue(null)
+            fileCallback = null
+            return
+        }
+        webView.evaluateJavascript(
+            "(function(){try{return window.bellygramHandleBack?window.bellygramHandleBack():false}catch(e){return false}})()"
+        ) { handled ->
+            if (handled != "true") {
+                if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
+            }
+        }
     }
 
     override fun onDestroy() {
