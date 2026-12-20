@@ -426,21 +426,21 @@ dialog.md.wide video{display:block;max-width:100%;border-radius:16px}
 @media(max-width:420px){.profile-photo-row{align-items:flex-start}.profile-photo-actions{gap:7px}.profile-secondary,.profile-quiet{padding:9px 12px;font-size:13px}}
 
 
-/* Profile photo cropper and refined glass controls */
-.profile-action-btn,.profile-quiet,.profile-secondary,.profile-primary,.profile-confirm-btn,.profile-cancel-btn{transition:transform .18s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.profile-action-btn:hover,.profile-secondary:hover,.profile-quiet:hover,.profile-primary:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.22)}
-.profile-action-btn{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.30)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 5px 16px rgba(0,0,0,.10)}
-.profile-crop-dialog{width:min(420px,calc(100vw - 24px));max-width:420px;padding:0;border:1px solid rgba(255,255,255,.25);border-radius:26px;background:rgba(25,29,38,.78);color:#f7f8fb;box-shadow:0 24px 80px rgba(0,0,0,.42);backdrop-filter:blur(34px) saturate(160%);-webkit-backdrop-filter:blur(34px) saturate(160%)}
-.profile-crop-dialog::backdrop{background:rgba(5,8,14,.56);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.profile-crop-shell{padding:18px;display:flex;flex-direction:column;align-items:center;gap:14px}
-.profile-crop-head{width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.profile-crop-head b{font-size:17px}.profile-crop-head .mut{margin-top:4px}
-.profile-crop-close{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.10);color:inherit;font-size:22px}
-.profile-crop-canvas{width:min(280px,72vw);height:auto;aspect-ratio:1;border-radius:18px;background:rgba(255,255,255,.07);touch-action:none;cursor:grab;box-shadow:0 12px 30px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.20)}
-.profile-crop-canvas:active{cursor:grabbing}
-.profile-crop-shapes{display:flex;gap:8px;width:100%;justify-content:center}
-.profile-shape-btn,.profile-cancel-btn{padding:9px 15px;border-radius:13px;border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.09);color:inherit}
-.profile-shape-btn.active{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.48);box-shadow:inset 0 1px 0 rgba(255,255,255,.20)}
-.profile-zoom-label{width:100%;display:flex;align-items:center;gap:14px;font-size:13px}.profile-zoom{flex:1;accent-color:#cbd5e1}
-.profile-crop-actions{display:flex;width:100%;justify-content:flex-end;gap:9px}.profile-confirm-btn{min-width:112px;background:rgba(148,163,184,.42)!important;border:1px solid rgba(255,255,255,.32)!important;color:#fff!important}
-.profile-crop-dialog button{font:inherit;cursor:pointer}
-@media(max-width:420px){.profile-crop-shell{padding:14px}.profile-crop-dialog{border-radius:22px}}
+
+/* Use the app's established modal shell for profile photo cropping */
+dialog.md.profile-crop-modal{width:min(440px,calc(100vw - 20px));max-width:440px;max-height:92dvh;background:rgba(28,32,42,.82)!important;border:1px solid rgba(255,255,255,.24)!important;border-radius:26px!important;color:#f7f8fb;backdrop-filter:blur(34px) saturate(160%);-webkit-backdrop-filter:blur(34px) saturate(160%)}
+dialog.md.profile-crop-modal .mb{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px;background:transparent!important;max-height:90dvh;overflow:auto}
+dialog.md.profile-crop-modal .profile-crop-head{width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+dialog.md.profile-crop-modal .profile-crop-head b{font-size:17px}
+dialog.md.profile-crop-modal .profile-crop-head .mut{margin-top:4px}
+dialog.md.profile-crop-modal .profile-crop-close{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.10);color:inherit;font-size:22px}
+dialog.md.profile-crop-modal .profile-crop-canvas{width:min(280px,72vw);height:auto;aspect-ratio:1;border-radius:18px;background:rgba(255,255,255,.07);touch-action:none;cursor:grab;box-shadow:0 12px 30px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.20)}
+dialog.md.profile-crop-modal .profile-crop-shapes{display:flex;gap:8px;width:100%;justify-content:center}
+dialog.md.profile-crop-modal .profile-shape-btn,dialog.md.profile-crop-modal .profile-cancel-btn{padding:9px 15px;border-radius:13px;border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.09);color:inherit}
+dialog.md.profile-crop-modal .profile-shape-btn.active{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.48)}
+dialog.md.profile-crop-modal .profile-zoom-label{width:100%;display:flex;align-items:center;gap:14px;font-size:13px}
+dialog.md.profile-crop-modal .profile-zoom{flex:1;accent-color:#cbd5e1}
+dialog.md.profile-crop-modal .profile-crop-actions{display:flex;width:100%;justify-content:flex-end;gap:9px}
+dialog.md.profile-crop-modal .profile-confirm-btn{min-width:112px;background:rgba(148,163,184,.42)!important;border:1px solid rgba(255,255,255,.32)!important;color:#fff!important}
+dialog.md.profile-crop-modal button{font:inherit;cursor:pointer}
+@media(max-width:420px){dialog.md.profile-crop-modal .mb{padding:14px;gap:12px}}
