@@ -54,7 +54,7 @@ app.post('/api/messages/:name',auth,wrap(async(q,s)=>{const body=String(q.body.b
 require('./discover')(app,db,auth,wrap,sockets);require('./social')(app,db,auth,wrap);require('./account')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./growth')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});
 app.use((e,q,s,n)=>{console.error(e.message);s.status(e.status||500).json({error:'Request failed'})});
 new WebSocketServer({server,path:'/ws',maxPayload:65536}).on('connection',w=>{const t=setTimeout(()=>w.close(),5000);let uid=null;
- w.once('message',m=>{try{uid=verify(String(m));clearTimeout(t);if(!sockets.has(uid))sockets.set(uid,new Set());sockets.get(uid).add(w);w.on('close',()=>{const set=sockets.get(uid);set?.delete(w);if(set&&!set.size)sockets.delete(uid)});w.send('ready');const c=ringing.get(uid);if(c&&Date.now()-c.at<45000)c.packets.forEach(p=>w.send(p))}catch{w.close()}});
+ w.once('message',m=>{try{uid=verify(String(m));clearTimeout(t);if(!sockets.has(uid))sockets.set(uid,new Set());sockets.get(uid).add(w);w.on('close',()=>{const set=sockets.get(uid);set?.delete(w);if(set&&!set.size)sockets.delete(uid)});w.send('ready');const c=ringing.get(uid);if(c&&Date.now()-c.at<300000)c.packets.forEach(p=>w.send(p))}catch{w.close()}});
  w.on('message',async raw=>{if(!uid)return;try{const msg=JSON.parse(String(raw));if(msg.type!=='call'||!['offer','answer','ice','end','reject'].includes(msg.action)||typeof msg.to!=='string')return;
   const target=(await db.query('select id from users where username=$1',[msg.to])).rows[0];if(!target)return;
   const blocked=await db.query("select 1 from user_lists where kind='blocked' and ((user_id=$1 and target=$2) or (user_id=$2 and target=$1))",[uid,target.id]);if(blocked.rowCount)return;
@@ -65,7 +65,7 @@ new WebSocketServer({server,path:'/ws',maxPayload:65536}).on('connection',w=>{co
   if(msg.action==='offer'){
    const event=(await db.query("insert into call_events(caller,recipient,media,status) values($1,$2,$3,'ringing') returning id",[uid,target.id,msg.media==='video'?'video':'audio'])).rows[0];
    const eventId=event.id,entry={from:uid,at:Date.now(),eventId,packets:[packet]};ringing.set(target.id,entry);
-   entry.timer=setTimeout(async()=>{const current=ringing.get(target.id);if(current?.eventId!==eventId)return;ringing.delete(target.id);await db.query("update call_events set status='missed' where id=$1 and status='ringing'",[eventId]);sockets.get(target.id)?.forEach(peer=>peer.send('chat-status'));sockets.get(uid)?.forEach(peer=>peer.send('chat-status'))},45000);entry.timer.unref?.();
+   entry.timer=setTimeout(async()=>{const current=ringing.get(target.id);if(current?.eventId!==eventId)return;ringing.delete(target.id);await db.query("update call_events set status='missed' where id=$1 and status='ringing'",[eventId]);sockets.get(target.id)?.forEach(peer=>peer.send('chat-status'));sockets.get(uid)?.forEach(peer=>peer.send('chat-status'))},300000);entry.timer.unref?.();
   }else if(msg.action==='ice'){const entry=ringing.get(target.id);if(entry?.from===uid)entry.packets.push(packet)}
   else{
    const incoming=ringing.get(uid);
