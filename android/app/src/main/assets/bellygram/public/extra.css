@@ -15,3 +15,155 @@ dialog.md.note-full{background:#0c1015}.note-full .mb{justify-content:space-betw
 .ig-av{position:relative}.ig-pal,.ig-emo{position:absolute;width:38px;height:38px;border-radius:50%;background:#1b1f24;color:#fff}.ig-pal{right:0;bottom:0}.ig-emo{left:0;top:0}
 .ig-emojis button{font-size:26px;padding:4px}.ig-music{width:100%;display:flex;flex-direction:column;gap:8px}.ig-foot{display:flex;justify-content:space-between;align-items:center;width:100%}
 .ig-bubble,.note-card{position:relative}.note-badge{position:absolute;top:-10px;left:-6px;font-size:24px;z-index:2;line-height:1}.note-badge:empty{display:none}
+
+
+/* Arctic Glass design system — shared by Bellygram web and Android WebView */
+[data-theme=glass][data-a=dark]{
+ --bg:#071426;--sec:rgba(20,39,63,.78);--line:rgba(164,205,244,.19);
+ --fg:#edf6ff;--mut:#9db2ca;--pri:#75baff;--prih:#4c9ce8;--link:#a4d4ff;
+ --ov:rgba(1,8,20,.76);--ring:linear-gradient(135deg,#c9efff,#6bb7f6,#91aefb)
+}
+[data-theme=glass][data-a=light]{
+ --bg:#eaf3fc;--sec:rgba(255,255,255,.72);--line:rgba(83,126,171,.20);
+ --fg:#172b45;--mut:#60758f;--pri:#438bd0;--prih:#3275b8;--link:#286fae;
+ --ov:rgba(18,43,70,.38);--ring:linear-gradient(135deg,#ffffff,#a8d7ff,#7ca9e8)
+}
+[data-theme=glass][data-a=dark] body{
+ background:radial-gradient(ellipse at 12% 0%,rgba(58,124,190,.22),transparent 42%),
+ radial-gradient(ellipse at 92% 72%,rgba(71,103,174,.16),transparent 42%),#071426;color:var(--fg)
+}
+[data-theme=glass][data-a=light] body{
+ background:radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.95),transparent 42%),
+ radial-gradient(ellipse at 92% 75%,rgba(140,190,235,.25),transparent 45%),#eaf3fc;color:var(--fg)
+}
+[data-theme=glass] .card,[data-theme=glass] .post,[data-theme=glass] .dm,
+[data-theme=glass] .setl,[data-theme=glass] .setr,[data-theme=glass] .sbox,
+[data-theme=glass] .mtop,[data-theme=glass] .sb,[data-theme=glass] .mm,
+[data-theme=glass] dialog.md,[data-theme=glass] .cv,[data-theme=glass] .mb,
+[data-theme=glass] .cm,[data-theme=glass] .request-row,[data-theme=glass] .people-row,
+[data-theme=glass] .reel-comments-head,[data-theme=glass] .reel-comment-compose{
+ background:color-mix(in srgb,var(--sec) 82%,transparent);
+ border:1px solid var(--line);
+ box-shadow:0 12px 34px rgba(3,18,38,.12),inset 0 1px 0 rgba(255,255,255,.12);
+ backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)
+}
+[data-theme=glass][data-a=light] .card,[data-theme=glass][data-a=light] .post,
+[data-theme=glass][data-a=light] .dm,[data-theme=glass][data-a=light] .setl,
+[data-theme=glass][data-a=light] .setr,[data-theme=glass][data-a=light] .sbox,
+[data-theme=glass][data-a=light] .mtop,[data-theme=glass][data-a=light] .sb,
+[data-theme=glass][data-a=light] .mm,[data-theme=glass][data-a=light] dialog.md{
+ box-shadow:0 12px 34px rgba(38,76,115,.10),inset 0 1px 0 rgba(255,255,255,.72)
+}
+[data-theme=glass] .card{border-radius:24px}
+[data-theme=glass] .dm{border-radius:20px;overflow:hidden}
+[data-theme=glass] .btn,[data-theme=glass] .inp,[data-theme=glass] .sbox,
+[data-theme=glass] .theme-choice,[data-theme=glass] .request-shortcut{
+ border-color:var(--line);background:color-mix(in srgb,var(--sec) 88%,transparent);color:var(--fg)
+}
+[data-theme=glass] .btn.pri{background:linear-gradient(135deg,#7fc6ff,#4b91dc);color:#071426;border:0;box-shadow:0 6px 18px rgba(83,163,235,.28)}
+[data-theme=glass] .ni{border-radius:14px;transition:background .22s,transform .22s,box-shadow .22s}
+[data-theme=glass] .ni:hover,[data-theme=glass] .ni.on{background:color-mix(in srgb,var(--pri) 16%,transparent);box-shadow:inset 0 0 0 1px var(--line)}
+[data-theme=glass] .theme-swatch.theme-glass{background:linear-gradient(135deg,#f8fcff,#9bd5ff 48%,#537fc4);border:1px solid #ffffffaa}
+[data-theme=glass] .bub{border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+[data-theme=glass][data-a=light] .bub{background:rgba(255,255,255,.76);color:#172b45}
+[data-theme=glass] .bub.me{background:linear-gradient(135deg,#438bd0,#6bb7f6);color:#fff;border-color:transparent}
+[data-theme=glass] .logo .lg-s{background:linear-gradient(135deg,#d9f4ff,#78bdff 55%,#477fc8);color:#102744;box-shadow:0 5px 18px rgba(87,165,231,.35)}
+[data-theme=glass] .theme-choice.active{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 18%,transparent)}
+[data-theme=glass] .btn,[data-theme=glass] .cv,[data-theme=glass] .ni,
+[data-theme=glass] .theme-choice,[data-theme=glass] .post{transition:background .22s,border-color .22s,transform .22s,box-shadow .22s}
+[data-theme=glass] .btn:hover,[data-theme=glass] .theme-choice:hover{transform:translateY(-1px)}
+[data-theme=glass] .post{border-radius:18px;padding:14px;margin:0 0 16px}
+@keyframes arctic-enter{from{opacity:0;transform:translateY(9px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+[data-theme=glass] #view> *{animation:arctic-enter .32s ease both}
+.rm [data-theme=glass] #view> *{animation:none!important}
+@media(prefers-reduced-motion:reduce){[data-theme=glass] #view> *{animation:none!important;transition:none!important}}
+@media(max-width:767px){
+ [data-theme=glass] .sb{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--line)}
+ [data-theme=glass] .mtop{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+}
+
+
+/* Immersive Reels viewer: edge-to-edge video, no filters or app chrome */
+html.reels-active,html.reels-active body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.reels-active #sb,html.reels-active #mtop{display:none!important}
+html.reels-active main#view{margin:0!important;padding:0!important;min-height:0!important;height:100dvh;overflow:hidden}
+.reels-page{position:fixed;inset:0;z-index:55;width:100%;max-width:none;margin:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);background:#02050a;overflow:hidden}
+.reels-page .rw{width:100%;height:100%;max-width:none;margin:0}
+.reels-page #rv{width:100%;height:100%;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;background:#02050a}
+.reels-page .reel{position:relative;width:100%;height:100%;min-height:0;max-height:none;display:block;overflow:hidden;padding:0;border-radius:0;scroll-snap-align:start;scroll-snap-stop:always;background:#02050a}
+.reels-page .reel .pl{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;border-radius:0;overflow:hidden;background:#000;display:block}
+.reels-page .reel .pl>iframe,.reels-page .reel .pl>video{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;border:0;border-radius:0;background:#000}
+.reels-page .reel .meta{position:absolute;z-index:2;left:14px;right:82px;bottom:calc(18px + env(safe-area-inset-bottom,0px));max-width:560px;padding:36px 12px 12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72));border-radius:0 0 14px 14px;pointer-events:none}
+.reels-page .reel .meta .srow{pointer-events:auto}
+.reels-page .reel .meta .av{width:34px;height:34px;flex:none}
+.reels-page .reel .rail{position:absolute;z-index:3;right:12px;bottom:calc(26px + env(safe-area-inset-bottom,0px));display:grid;gap:17px;justify-items:center;padding:0;color:#fff}
+.reels-page .reel .rail .rb{color:#fff;text-shadow:0 2px 8px #000;font-size:11px;min-width:42px;min-height:42px;touch-action:manipulation}
+.reels-page .reel .rail .rb svg{width:27px;height:27px}
+.reels-page .reel .rail .rb small{font-size:10px}
+.reels-page .reel .rail .rb.on svg{fill:#ff4569;stroke:#ff4569}
+.reels-page .reel-refresh{top:calc(12px + env(safe-area-inset-top,0px));z-index:8}
+.reels-page .empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:28px;color:#fff}
+@media(max-width:767px){
+ .reels-page{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+ .reels-page #rv{height:100%;min-height:0}
+ .reels-page .reel{height:100%;min-height:0;display:block;padding:0}
+ .reels-page .reel .pl{inset:0;width:100%;height:100%;max-height:none}
+ .reels-page .reel .pl>iframe,.reels-page .reel .pl>video{width:100%;height:100%;object-fit:contain}
+ .reels-page .reel .meta{left:8px;right:72px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:32px 8px 8px}
+ .reels-page .reel .rail{right:7px;bottom:calc(16px + env(safe-area-inset-bottom,0px));gap:13px}
+}
+@media(prefers-reduced-motion:reduce){.reels-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.reels-page .reel-exit{position:absolute;z-index:12;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff45;border-radius:50%;background:#07142699;color:#fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);touch-action:manipulation}
+.reels-page .reel-exit:active{transform:scale(.94)}
+
+
+/* First-launch appearance chooser */
+dialog.md.appearance-setup{width:min(420px,calc(100vw - 28px));max-width:420px;border:1px solid var(--line);border-radius:26px;background:var(--sec);color:var(--fg);box-shadow:0 24px 80px #0008}
+.appearance-setup .mb{padding:26px;gap:14px}
+.appearance-setup-mark{display:grid;place-items:center;margin:0 auto 2px;width:76px;height:76px;border-radius:22px;background:#061b10;box-shadow:0 10px 30px #22d36b30}
+.appearance-setup-mark img{width:68px;height:68px;object-fit:contain}
+.appearance-setup .mt{text-align:center;font-size:23px;font-weight:800}
+.appearance-setup .mut{text-align:center;line-height:1.6}
+.appearance-field{display:grid;gap:7px;font-size:13px;font-weight:700}
+.appearance-field .inp{min-height:44px}
+.appearance-setup .btn{min-height:46px;margin-top:4px}
+
+
+/* Translucent glass surfaces are shared by every theme, not only Arctic Glass. */
+.card,.post,.setl,.setr,.dm,.mm,dialog.md,.cm,.note-preview,.note-card>div:first-child,
+.note-editor,.note-colors,.spotify-result,.reel-searchbar,.reel-search-input,.reel-search-category,
+.reel-comments-list,.reel-comment-compose,.request-row,.cv,.people-row{
+ backdrop-filter:blur(22px) saturate(155%);
+ -webkit-backdrop-filter:blur(22px) saturate(155%);
+ border:1px solid color-mix(in srgb,var(--fg) 13%,transparent);
+ box-shadow:0 10px 30px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.card,.post,.setl,.setr,.dm,.mm,dialog.md,.cm,.note-editor,.note-colors,
+.spotify-result,.reel-searchbar,.reel-comments-list,.reel-comment-compose,
+.request-row,.cv,.people-row{
+ background:color-mix(in srgb,var(--sec) 68%,transparent);
+}
+.note-preview{
+ background:color-mix(in srgb,var(--sec) 62%,transparent)!important;
+ border:1px solid #ffffff66;
+ box-shadow:0 16px 42px #0003,inset 0 1px 0 #ffffff55;
+ backdrop-filter:blur(28px) saturate(170%);
+ -webkit-backdrop-filter:blur(28px) saturate(170%);
+}
+.note-card>div:first-child{
+ background:color-mix(in srgb,var(--sec) 48%,transparent)!important;
+ backdrop-filter:blur(18px) saturate(170%);
+ -webkit-backdrop-filter:blur(18px) saturate(170%);
+}
+.note-editor,.reel-search-input,.reel-search-category{
+ background:color-mix(in srgb,var(--sec) 72%,transparent);color:var(--fg);
+}
+.reel-searchbar{display:flex;gap:8px;align-items:center;max-width:820px;margin:8px auto 12px;padding:10px;border-radius:18px}
+.reel-search-input{flex:1;min-width:0}.reel-search-category{max-width:150px}
+.story-audio{position:absolute;z-index:5;bottom:18px;left:5%;width:90%;max-width:420px}
+.story-play{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 8px 28px #0008}
+.story-song-link{position:absolute;z-index:5;bottom:18px;left:0;right:0;text-align:center}
+.story-song-link a{display:inline-block;padding:10px 16px;border-radius:999px;background:#1db954;color:#07140b;font-weight:700;text-decoration:none}
+.post-song{display:block;width:calc(100% - 28px);margin:8px 14px 12px}
+@media(max-width:767px){.reel-searchbar{margin:6px 8px 10px;gap:6px;padding:7px}.reel-search-category{max-width:112px;font-size:11px}.reel-searchbar .btn{padding:8px 10px}}
