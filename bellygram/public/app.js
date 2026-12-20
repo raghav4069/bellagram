@@ -274,46 +274,47 @@ let refreshChatList=()=>{};
 const callSignal=(action,extra={})=>{if(!ws||ws.readyState!==1||!activeCall)return false;ws.send(JSON.stringify({type:'call',action,to:activeCall.name,media:activeCall.media,...extra}));return true};
 function callCleanup(send=true){if(!activeCall)return;const a=activeCall;if(send)callSignal('end');try{a.pc?.close()}catch{};a.stream?.getTracks().forEach(t=>t.stop());a.remote?.getTracks().forEach(t=>t.stop());a.dialog?.close();a.mini?.remove();try{window.BellygramNative?.endCallAudio();window.BellygramNative?.setCallState(false,false,'')}catch{}activeCall=null}
 window.bellygramHangupCall=()=>callCleanup(true);
+function openSelfVideoSettings(frame,video){
+ const shapes=[['rounded','Rounded'],['circle','Circle'],['square','Square'],['star','Star'],['arch','Arch'],['hex','Hexagon']];
+ const shape=h('div',{className:'self-video-shapes'},...shapes.map(([v,label])=>h('button',{className:'self-shape-option'+(frame.dataset.shape===v?' active':''),dataset:{shape:v},onclick:()=>{frame.dataset.shape=v;frame.classList.remove('shape-rounded','shape-circle','shape-square','shape-star','shape-arch','shape-hex');frame.classList.add('shape-'+v);d.querySelectorAll('.self-shape-option').forEach(x=>x.classList.toggle('active',x.dataset.shape===v))}},label)));
+ const zoom=h('input',{type:'range',min:'1',max:'2.5',step:'.05',value:frame.dataset.zoom||'1'}),x=h('input',{type:'range',min:'0',max:'100',value:frame.dataset.x||'50'}),y=h('input',{type:'range',min:'0',max:'100',value:frame.dataset.y||'50'});
+ const colors=['#101827','#263b5c','#54386d','#f2eee8','#172f2b','#d7a66b'];
+ const bg=h('div',{className:'self-video-colors'},...colors.map(c=>h('button',{className:'self-color'+(frame.dataset.bg===c?' active':''),style:'--swatch:'+c,title:c,onclick:()=>{frame.dataset.bg=c;frame.style.setProperty('--self-bg',c);d.querySelectorAll('.self-color').forEach(z=>z.classList.toggle('active',z===event.currentTarget))}})));
+ const d=modal([h('div',{className:'mt'},'Your video appearance'),h('div',{className:'mut sm'},'These settings change your preview only.'),h('label',{className:'self-editor-label'},'Shape',shape),h('label',{className:'self-editor-label'},'Frame colour',bg),h('label',{className:'self-editor-label'},'Zoom',zoom),h('label',{className:'self-editor-label'},'Horizontal crop',x),h('label',{className:'self-editor-label'},'Vertical crop',y),h('button',{className:'btn pri full',onclick:()=>d.close()},'Done')],'self-video-editor');
+ const apply=()=>{video.style.transform='scale('+zoom.value+')';video.style.objectPosition=x.value+'% '+y.value+'%';frame.dataset.zoom=zoom.value;frame.dataset.x=x.value;frame.dataset.y=y.value};
+ [zoom,x,y].forEach(el=>el.addEventListener('input',apply));
+}
 function callPanel(name,media){
  const remote=media==='video'?h('video',{autoplay:true,playsInline:true,className:'call-remote'}):h('audio',{autoplay:true,className:'call-audio'}),
  local=media==='video'?h('video',{autoplay:true,muted:true,playsInline:true,className:'call-local'}):null,
  remotePaused=media==='video'?h('div',{className:'call-paused'},av(name),h('b',{},name),h('span',{},'Camera paused')):null,
  localPaused=media==='video'?h('div',{className:'call-local-paused'},av(me),h('span',{},'Camera off')):null,
- status=h('div',{className:'call-status'},'Connecting…'),
- stage=h('div',{className:'call-stage'+(media==='video'?' video-stage':'' )}),
- head=h('div',{className:'call-head'},h('div',{},h('b',{},name),h('span',{className:'call-sub'},media==='video'?'Video call':'Voice call')),h('span',{className:'call-live'},'● LIVE')),
+ status=h('div',{className:'call-status'},'Connecting…'),stage=h('div',{className:'call-stage'+(media==='video'?' video-stage':'' )}),
+ head=h('div',{className:'call-head'},h('div',{},h('b',{},name),h('span',{className:'call-sub'},media==='video'?'Video call':'Voice call')),h('span',{className:'call-live'},'● CALLING')),
  controls=h('div',{className:'call-controls'}),
- d=modal([head,stage,status,controls],'call-full');
+ toggle=h('button',{className:'call-controls-toggle',title:'Show or hide controls',onclick:()=>{const hidden=controls.classList.toggle('controls-hidden');toggle.textContent=hidden?'⌃':'⌄'}},'⌄'),
+ d=modal([head,stage,status,h('div',{className:'call-action-dock'},toggle,controls)],'call-full');
  if(media==='video'){
-  const remoteWrap=h('div',{className:'call-remote-wrap'},remote,remotePaused);
-  const localWrap=h('button',{className:'call-local-wrap',title:'Tap to make this video larger',onclick:()=>stage.classList.toggle('local-main')},local,localPaused);
-  stage.append(remoteWrap,localWrap);
-  remote.addEventListener('playing',()=>{remotePaused.hidden=true});
+  const remoteWrap=h('div',{className:'call-remote-wrap'},remote,remotePaused),localWrap=h('button',{className:'call-local-wrap shape-rounded',type:'button',title:'Long-press to edit your video preview'},local,localPaused);
+  stage.append(remoteWrap,localWrap);let hold=null,held=false;
+  localWrap.addEventListener('pointerdown',()=>{held=false;hold=setTimeout(()=>{held=true;openSelfVideoSettings(localWrap,local)},520)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>localWrap.addEventListener(ev,()=>clearTimeout(hold)));
+  localWrap.addEventListener('click',e=>{if(held){e.preventDefault();e.stopPropagation();held=false;return}stage.classList.toggle('local-main')});
+  remote.addEventListener('playing',()=>{remotePaused.hidden=true;status.textContent='Connected'});
   remote.addEventListener('pause',()=>{remotePaused.hidden=false});
   remote.addEventListener('waiting',()=>{status.textContent='Optimising video…'});
   remote.addEventListener('stalled',()=>{status.textContent='Reconnecting video…'});
-  remote.addEventListener('playing',()=>{status.textContent='Connected'});
   remote.addEventListener('click',()=>stage.classList.remove('local-main'));
-  local.addEventListener('playing',()=>{localPaused.hidden=true});
-  local.addEventListener('pause',()=>{localPaused.hidden=false});
-  stage.addEventListener('click',e=>{if(e.target===remoteWrap)stage.classList.remove('local-main')});
+  local.addEventListener('playing',()=>{localPaused.hidden=true});local.addEventListener('pause',()=>{localPaused.hidden=false});
  }else stage.append(h('div',{className:'call-audio-avatar'},av(name),h('b',{},name),h('span',{},'Secure voice call')));
- const glyph={Mute:'◉',Camera:'▣',Flip:'↻',Swap:'⇄',Speaker:'◖',Minimise:'⌄',End:'×'};const control=(label,cls,fn)=>h('button',{className:'call-control '+(cls||''),type:'button',onclick:fn},h('span',{className:'call-control-icon'},glyph[label]||'•'),h('small',{},label));
- const mute=control('Mute','',()=>{const t=activeCall?.stream?.getAudioTracks()||[];if(!t.length)return;const on=!t[0].enabled;t.forEach(x=>x.enabled=on);mute.classList.toggle('is-off',!on);mute.lastChild.textContent=on?'Mute':'Unmute'});
- controls.append(mute);
- if(media==='video'){
-  const cam=control('Camera','',()=>{const t=activeCall?.stream?.getVideoTracks()||[];if(!t.length)return;const on=!t[0].enabled;t.forEach(x=>x.enabled=on);localPaused.hidden=on;cam.classList.toggle('is-off',!on);cam.lastChild.textContent=on?'Camera':'Camera off'});
-  const flip=control('Flip','',()=>switchCallCamera());
-  const layout=control('Swap','',()=>stage.classList.toggle('local-main'));
-  controls.append(cam,flip,layout);
- }
+ const glyph={Mute:'◉',Camera:'▣',Flip:'↻',Swap:'⇄',Speaker:'◖',Minimise:'⌄',End:'×'},control=(label,cls,fn)=>h('button',{className:'call-control '+(cls||''),type:'button',onclick:fn},h('span',{className:'call-control-icon'},glyph[label]||'•'),h('small',{},label));
+ const mute=control('Mute','',()=>{const t=activeCall?.stream?.getAudioTracks()||[];if(!t.length)return;const on=!t[0].enabled;t.forEach(x=>x.enabled=on);mute.classList.toggle('is-off',!on);mute.lastChild.textContent=on?'Mute':'Unmute'});controls.append(mute);
+ if(media==='video'){const cam=control('Camera','',()=>{const t=activeCall?.stream?.getVideoTracks()||[];if(!t.length)return;const on=!t[0].enabled;t.forEach(x=>x.enabled=on);localPaused.hidden=on;cam.classList.toggle('is-off',!on);cam.lastChild.textContent=on?'Camera':'Camera off'}),flip=control('Flip','',()=>switchCallCamera()),swap=control('Swap','',()=>stage.classList.toggle('local-main'));controls.append(cam,flip,swap)}
  const speaker=control('Speaker','',()=>{activeCall.speaker=!activeCall.speaker;try{window.BellygramNative?.setSpeaker(!!activeCall.speaker)}catch{}speaker.classList.toggle('is-on',!!activeCall.speaker)});
  const mini=control('Minimise','',()=>{try{if(window.BellygramNative?.minimizeCall){window.BellygramNative.minimizeCall();return}}catch{}d.close();if(!activeCall.mini){activeCall.mini=h('div',{className:'call-mini'},h('span',{},'Call with '+name),h('button',{onclick:()=>{d.showModal();activeCall.mini?.remove();activeCall.mini=null}},'Open'),h('button',{className:'danger',onclick:()=>callCleanup()},'End'));document.body.append(activeCall.mini)}});
- const end=control('End','end-call',()=>callCleanup());
- controls.append(speaker,mini,end);
+ const end=control('End','end-call',()=>callCleanup());controls.append(speaker,mini,end);
  activeCall.dialog=d;activeCall.remoteEl=remote;activeCall.localEl=local;activeCall.status=status;activeCall.remotePaused=remotePaused;activeCall.localPaused=localPaused;
- try{window.BellygramNative?.setCallState(true,media==='video',name)}catch{}
- return status;
+ try{window.BellygramNative?.setCallState(true,media==='video',name)}catch{}return status;
 }
 async function switchCallCamera(){
  const a=activeCall;if(!a||a.media!=='video')return;
@@ -337,13 +338,16 @@ function makePeer(){
 async function callMediaStream(media){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:media==='video'?{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30},facingMode:'user'}:false})}
 async function startCall(name,media='audio'){if(activeCall)return;try{if(!ws||ws.readyState!==1)throw new Error('Chat connection is not ready. Refresh and try again.');activeCall={name,media,stream:await callMediaStream(media),pending:[]};activeCall.status=callPanel(name,media);makePeer();const offer=await activeCall.pc.createOffer();await activeCall.pc.setLocalDescription(offer);if(!callSignal('offer',{description:activeCall.pc.localDescription}))throw new Error('Could not send the call invitation.');activeCall.status.textContent='Calling '+name+'…'}catch(e){callCleanup(false);alert(e.message||'Could not start call. Check camera and microphone permissions.')}}
 async function acceptCall(from,media,description){if(activeCall)return;try{activeCall={name:from,media,stream:await callMediaStream(media),pending:[],incoming:true};activeCall.status=callPanel(from,media);makePeer();await activeCall.pc.setRemoteDescription(description);for(const c of activeCall.pending)await activeCall.pc.addIceCandidate(c);activeCall.pending=[];const answer=await activeCall.pc.createAnswer();await activeCall.pc.setLocalDescription(answer);callSignal('answer',{description:activeCall.pc.localDescription})}catch(e){callCleanup(false);alert(e.message||'Could not accept call. Check camera and microphone permissions.')}}
-async function handleCallSignal(m){if(m.action==='offer'){if(activeCall){ws.send(JSON.stringify({type:'call',action:'reject',to:m.from,media:m.media}));return}const d=modal([h('div',{className:'mt'},'Incoming '+(m.media==='video'?'video':'voice')+' call'),h('div',{className:'mut',style:'text-align:center'},m.from+' is calling you.'),h('button',{className:'btn pri full',onclick:()=>{d.close();acceptCall(m.from,m.media,m.description)}},'Accept'),h('button',{className:'btn full',onclick:()=>{ws?.send(JSON.stringify({type:'call',action:'reject',to:m.from,media:m.media}));d.close()}},'Decline')]);return}
+async function handleCallSignal(m){
+ if(m.action==='offer'){
+  if(activeCall){ws.send(JSON.stringify({type:'call',action:'reject',to:m.from,media:m.media}));return}
+  const d=modal([h('div',{className:'incoming-notch-glow'}),h('div',{className:'incoming-notch-avatar'},av(m.from)),h('div',{className:'incoming-notch-copy'},h('b',{},m.from),h('span',{},'Incoming '+(m.media==='video'?'video':'voice')+' call')),h('div',{className:'incoming-notch-actions'},h('button',{className:'incoming-answer',onclick:()=>{d.close();acceptCall(m.from,m.media,m.description)}},'Answer'),h('button',{className:'incoming-mute',onclick:()=>{d.classList.add('incoming-silenced');d.querySelector('.incoming-notch-copy span').textContent='Ringer muted'}},'Mute'),h('button',{className:'incoming-decline',onclick:()=>{ws?.send(JSON.stringify({type:'call',action:'reject',to:m.from,media:m.media}));d.close()}},'Decline'))],'incoming-call-notch');return;
+ }
  if(!activeCall||activeCall.name!==m.from)return;
- if(m.action==='answer'&&m.description){await activeCall.pc.setRemoteDescription(m.description);for(const c of activeCall.pending)await activeCall.pc.addIceCandidate(c);activeCall.pending=[];activeCall.status.textContent='Connecting…'}
+ if(m.action==='answer'&&m.description){await activeCall.pc.setRemoteDescription(m.description);for(const c of activeCall.pending)await activeCall.pc.addIceCandidate(c);activeCall.pending=[];activeCall.status.textContent='Connecting…';const live=activeCall.dialog?.querySelector('.call-live');if(live)live.textContent='● CONNECTED'}
  else if(m.action==='ice'&&m.candidate){if(activeCall.pc?.remoteDescription)await activeCall.pc.addIceCandidate(m.candidate);else activeCall.pending.push(m.candidate)}
  else if(m.action==='end'||m.action==='reject'){const msg=m.action==='reject'?'Call declined':'Call ended';callCleanup(false);alert(msg)}
 }
-
 /* ---------- messages ---------- */
 async function chat(){const list=h('div'),thr=h('div',{className:'dmr'}),res=h('div'),who=h('input',{className:'inp',placeholder:'Search people'});let t;
  const row=x=>{const n=typeof x==='string'?x:x.username,ind=[];if(x.unread_count>0)ind.push(h('span',{className:'chat-dot unread-dot',title:'Unread messages','aria-label':'Unread messages'}));if(x.call_status==='missed')ind.push(h('span',{className:'chat-dot missed-dot',title:'Missed call','aria-label':'Missed call'}));if(x.call_status==='ringing')ind.push(h('span',{className:'chat-dot incoming-dot',title:'Incoming call','aria-label':'Incoming call'}));return h('div',{className:'srow cv'+(n==peer?' on':''),onclick:()=>openChat(n)},av(n),h('b',{},n),ind.length?h('span',{className:'chat-indicators'},...ind):null)};
