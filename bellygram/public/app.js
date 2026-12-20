@@ -148,7 +148,7 @@ function post(p){
  art.append(h('div',{className:'ph'},av(p.username),nameLink(p.username),h('span',{className:'mut'},'\u2022 '+ago(p.created)),p.close?h('span',{className:'cf'},'\u2605 Close friends'):null,h('span',{className:'grow'}),
    p.username==me?h('button',{className:'ib',title:'Delete post',onclick:()=>confirmDlg('Delete post?','This permanently removes the post along with its likes and comments.','Delete',async()=>{await api('posts/'+p.id,null,'DELETE');art.remove()})},ic('trash',20)):null),
   p.media?h(isVid(p.media)?'video':'img',{src:p.media,poster:p.thumb||'',controls:isVid(p.media),playsInline:true,preload:'metadata',alt:''}):null,
-  p.song?h('audio',{src:p.song,controls:true,preload:'none',className:'post-song'}):null,
+  p.song?h('div',{className:'post-song-wrap'},h('audio',{src:readSong(p.song).url,controls:true,preload:'none',className:'post-song'}),readSong(p.song).title?h('small',{},readSong(p.song).title+(readSong(p.song).artist?' · '+readSong(p.song).artist:'')):null):null,
   h('div',{className:'acts'},heart,h('button',{className:'ab',title:'Comment',onclick:()=>toggleC()},ic('comment')),h('button',{className:'ab',title:'Share',onclick:async()=>{await shareLink(location.origin+'/?u='+encodeURIComponent(p.username),p.username+' on Bellygram')}},ic('share')),h('span',{className:'grow'}),sv),
   h('div',{className:'pbody'},likes,p.body?h('div',{className:'tx'},h('b',{},p.username+' '),p.body):null,viewAll),cbox);
  paint();return art}
