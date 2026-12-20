@@ -45,3 +45,5 @@ create table if not exists dm_accepted(user_id int references users on delete ca
 create table if not exists reel_reposts(user_id int not null references users on delete cascade,reel_id int not null references reels on delete cascade,created timestamptz not null default now(),primary key(user_id,reel_id));
 
 alter table posts add column if not exists song text;
+
+alter table stories add column if not exists thumb text;
