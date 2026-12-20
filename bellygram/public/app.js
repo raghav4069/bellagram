@@ -269,7 +269,7 @@ function addReelDlg(){const f=n=>h('input',{className:'inp',placeholder:n}),url=
 
 
 /* ---------- peer-to-peer audio/video calls ---------- */
-let activeCall=null;
+let activeCall=null,pendingIncomingDialog=null;
 let refreshChatList=()=>{};
 const callSignal=(action,extra={})=>{if(!ws||ws.readyState!==1||!activeCall)return false;ws.send(JSON.stringify({type:'call',action,to:activeCall.name,media:activeCall.media,...extra}));return true};
 function callCleanup(send=true){if(!activeCall)return;const a=activeCall;if(send)callSignal('end');try{a.pc?.close()}catch{};a.stream?.getTracks().forEach(t=>t.stop());a.remote?.getTracks().forEach(t=>t.stop());a.dialog?.close();a.mini?.remove();try{window.BellygramNative?.endCallAudio();window.BellygramNative?.setCallState(false,false,'')}catch{}activeCall=null}
@@ -279,7 +279,7 @@ function openSelfVideoSettings(frame,video){
  const shape=h('div',{className:'self-video-shapes'},...shapes.map(([v,label])=>h('button',{className:'self-shape-option'+(frame.dataset.shape===v?' active':''),dataset:{shape:v},onclick:()=>{frame.dataset.shape=v;frame.classList.remove('shape-rounded','shape-circle','shape-square','shape-star','shape-arch','shape-hex');frame.classList.add('shape-'+v);d.querySelectorAll('.self-shape-option').forEach(x=>x.classList.toggle('active',x.dataset.shape===v))}},label)));
  const zoom=h('input',{type:'range',min:'1',max:'2.5',step:'.05',value:frame.dataset.zoom||'1'}),x=h('input',{type:'range',min:'0',max:'100',value:frame.dataset.x||'50'}),y=h('input',{type:'range',min:'0',max:'100',value:frame.dataset.y||'50'});
  const colors=['#101827','#263b5c','#54386d','#f2eee8','#172f2b','#d7a66b'];
- const bg=h('div',{className:'self-video-colors'},...colors.map(c=>h('button',{className:'self-color'+(frame.dataset.bg===c?' active':''),style:'--swatch:'+c,title:c,onclick:()=>{frame.dataset.bg=c;frame.style.setProperty('--self-bg',c);d.querySelectorAll('.self-color').forEach(z=>z.classList.toggle('active',z===event.currentTarget))}})));
+ const bg=h('div',{className:'self-video-colors'},...colors.map(c=>h('button',{className:'self-color'+(frame.dataset.bg===c?' active':''),style:'--swatch:'+c,title:c,onclick:e=>{frame.dataset.bg=c;frame.style.setProperty('--self-bg',c);d.querySelectorAll('.self-color').forEach(z=>z.classList.toggle('active',z===e.currentTarget))}})));
  const d=modal([h('div',{className:'mt'},'Your video appearance'),h('div',{className:'mut sm'},'These settings change your preview only.'),h('label',{className:'self-editor-label'},'Shape',shape),h('label',{className:'self-editor-label'},'Frame colour',bg),h('label',{className:'self-editor-label'},'Zoom',zoom),h('label',{className:'self-editor-label'},'Horizontal crop',x),h('label',{className:'self-editor-label'},'Vertical crop',y),h('button',{className:'btn pri full',onclick:()=>d.close()},'Done')],'self-video-editor');
  const apply=()=>{video.style.transform='scale('+zoom.value+')';video.style.objectPosition=x.value+'% '+y.value+'%';frame.dataset.zoom=zoom.value;frame.dataset.x=x.value;frame.dataset.y=y.value};
  [zoom,x,y].forEach(el=>el.addEventListener('input',apply));
@@ -341,12 +341,12 @@ async function acceptCall(from,media,description){if(activeCall)return;try{activ
 async function handleCallSignal(m){
  if(m.action==='offer'){
   if(activeCall){ws.send(JSON.stringify({type:'call',action:'reject',to:m.from,media:m.media}));return}
-  const d=modal([h('div',{className:'incoming-notch-glow'}),h('div',{className:'incoming-notch-avatar'},av(m.from)),h('div',{className:'incoming-notch-copy'},h('b',{},m.from),h('span',{},'Incoming '+(m.media==='video'?'video':'voice')+' call')),h('div',{className:'incoming-notch-actions'},h('button',{className:'incoming-answer',onclick:()=>{d.close();acceptCall(m.from,m.media,m.description)}},'Answer'),h('button',{className:'incoming-mute',onclick:()=>{d.classList.add('incoming-silenced');d.querySelector('.incoming-notch-copy span').textContent='Ringer muted'}},'Mute'),h('button',{className:'incoming-decline',onclick:()=>{ws?.send(JSON.stringify({type:'call',action:'reject',to:m.from,media:m.media}));d.close()}},'Decline'))],'incoming-call-notch');return;
+  const d=modal([h('div',{className:'incoming-notch-glow'}),h('div',{className:'incoming-notch-avatar'},av(m.from)),h('div',{className:'incoming-notch-copy'},h('b',{},m.from),h('span',{},'Incoming '+(m.media==='video'?'video':'voice')+' call')),h('div',{className:'incoming-notch-actions'},h('button',{className:'incoming-answer',onclick:()=>{d.close();acceptCall(m.from,m.media,m.description)}},'Answer'),h('button',{className:'incoming-mute',onclick:()=>{d.classList.add('incoming-silenced');d.querySelector('.incoming-notch-copy span').textContent='Ringer muted'}},'Mute'),h('button',{className:'incoming-decline',onclick:()=>{ws?.send(JSON.stringify({type:'call',action:'reject',to:m.from,media:m.media}));d.close()}},'Decline'))],'incoming-call-notch');pendingIncomingDialog=d;d.addEventListener('close',()=>{if(pendingIncomingDialog===d)pendingIncomingDialog=null});return;
  }
  if(!activeCall||activeCall.name!==m.from)return;
- if(m.action==='answer'&&m.description){await activeCall.pc.setRemoteDescription(m.description);for(const c of activeCall.pending)await activeCall.pc.addIceCandidate(c);activeCall.pending=[];activeCall.status.textContent='Connecting…';const live=activeCall.dialog?.querySelector('.call-live');if(live)live.textContent='● CONNECTED'}
+ if(m.action==='answer'&&m.description){await activeCall.pc.setRemoteDescription(m.description);for(const c of activeCall.pending)await activeCall.pc.addIceCandidate(c);activeCall.pending=[];activeCall.connected=true;activeCall.status.textContent='Connecting…';const live=activeCall.dialog?.querySelector('.call-live');if(live)live.textContent='● CONNECTED'}
  else if(m.action==='ice'&&m.candidate){if(activeCall.pc?.remoteDescription)await activeCall.pc.addIceCandidate(m.candidate);else activeCall.pending.push(m.candidate)}
- else if(m.action==='end'||m.action==='reject'){const msg=m.action==='reject'?'Call declined':'Call ended';callCleanup(false);alert(msg)}
+ else if(m.action==='timeout'){if(pendingIncomingDialog&&pendingIncomingDialog.open)pendingIncomingDialog.close();if(activeCall&&activeCall.name===m.from){callCleanup(false);alert('No answer. The call timed out.')}}\n else if(m.action==='end'||m.action==='reject'){const msg=m.action==='reject'?'Call declined':'Call ended';callCleanup(false);alert(msg)}
 }
 /* ---------- messages ---------- */
 async function chat(){const list=h('div'),thr=h('div',{className:'dmr'}),res=h('div'),who=h('input',{className:'inp',placeholder:'Search people'});let t;
