@@ -627,8 +627,9 @@ dialog.md.call-full{background:radial-gradient(ellipse at 14% 10%,#304b78 0,tran
  text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);
  text-underline-offset:2px;
 }
+/* Do not tint selected message text aqua in Ocean theme. */
 [data-theme=ocean] .dm .bub::selection,
 [data-theme=ocean] .dm .bub *::selection{
- background:color-mix(in srgb,var(--pri) 30%,transparent);
- color:inherit;
+ background:transparent!important;
+ color:inherit!important;
 }
