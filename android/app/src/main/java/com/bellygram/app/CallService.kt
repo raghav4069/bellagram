@@ -10,12 +10,20 @@ import okhttp3.*
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
-/** Keeps a socket open so incoming calls ring on the lock screen and home screen. */
+/** Keeps call signalling alive and exposes an ongoing call notification while the app is minimised. */
 class CallService : Service() {
+    companion object {
+        const val ACTION_CALL_STATE = "com.bellygram.app.CALL_STATE"
+        const val ACTION_END_CALL = "com.bellygram.app.END_CALL"
+    }
+
     private val client = OkHttpClient.Builder().pingInterval(30, TimeUnit.SECONDS).build()
     private val handler = Handler(Looper.getMainLooper())
     private var socket: WebSocket? = null
     private val nm by lazy { getSystemService(NotificationManager::class.java) }
+    private var activePeer = ""
+    private var activeMedia = "audio"
+    private var activeCall = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -28,27 +36,54 @@ class CallService : Service() {
                 AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).build())
             calls.enableVibration(true)
             nm.createNotificationChannel(calls)
+            nm.createNotificationChannel(NotificationChannel("active_call", "Active call", NotificationManager.IMPORTANCE_LOW))
         }
         startForeground(1, NotificationCompat.Builder(this, "bg").setSmallIcon(android.R.drawable.sym_action_call)
-            .setContentTitle("Bellygram is ready for calls").build())
+            .setContentTitle("Bellygram is ready for calls").setOngoing(true).build())
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        socket?.cancel()
-        connect()
+        when (intent?.action) {
+            ACTION_CALL_STATE -> {
+                activeCall = intent.getBooleanExtra("active", false)
+                activePeer = intent.getStringExtra("peer") ?: ""
+                activeMedia = intent.getStringExtra("media") ?: "audio"
+                if (activeCall) {
+                    if (socket == null) connect()
+                    showActiveCall()
+                } else {
+                    nm.cancel(3)
+                    activePeer = ""
+                }
+            }
+            ACTION_END_CALL -> {
+                val peer = intent.getStringExtra("peer") ?: activePeer
+                val media = intent.getStringExtra("media") ?: activeMedia
+                if (peer.isNotEmpty()) {
+                    socket?.send(JSONObject().put("type", "call").put("action", "end")
+                        .put("to", peer).put("media", media).toString())
+                }
+                activeCall = false
+                activePeer = ""
+                nm.cancel(3)
+                if (socket == null) connect()
+            }
+            else -> connect()
+        }
         return START_STICKY
     }
 
     private fun connect() {
         val token = getSharedPreferences("bg", MODE_PRIVATE).getString("t", "") ?: ""
         if (token.isEmpty()) { stopSelf(); return }
+        socket?.cancel()
         socket = client.newWebSocket(Request.Builder().url("wss://" + getString(R.string.app_host) + "/ws").build(), object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) { webSocket.send(token) }
             override fun onMessage(webSocket: WebSocket, text: String) {
                 val m = try { JSONObject(text) } catch (e: Exception) { return }
                 when (m.optString("action")) {
                     "offer" -> if (!MainActivity.visible) ring(m.optString("from"))
-                    "end", "reject", "handled" -> nm.cancel(2)
+                    "end", "reject", "handled" -> { nm.cancel(2); if (m.optString("from") == activePeer) { activeCall = false; activePeer = ""; nm.cancel(3) } }
                 }
             }
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { retry(webSocket) }
@@ -58,6 +93,29 @@ class CallService : Service() {
 
     private fun retry(old: WebSocket) {
         handler.postDelayed({ if (old === socket) connect() }, 5000)
+    }
+
+    private fun showActiveCall() {
+        if (!activeCall || activePeer.isEmpty()) return
+        val open = PendingIntent.getActivity(this, 4, Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val end = PendingIntent.getService(this, 5, Intent(this, CallService::class.java)
+            .setAction(ACTION_END_CALL).putExtra("peer", activePeer).putExtra("media", activeMedia),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val notification = NotificationCompat.Builder(this, "active_call")
+            .setSmallIcon(android.R.drawable.sym_action_call)
+            .setContentTitle((if (activeMedia == "video") "Video call with " else "Voice call with ") + activePeer)
+            .setContentText("Tap to return to your call")
+            .setCategory(NotificationCompat.CATEGORY_CALL)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(open)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "End call", end)
+            .build()
+        nm.notify(3, notification)
     }
 
     private fun ring(from: String) {
