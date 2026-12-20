@@ -51,7 +51,7 @@ function authScreen(mode='login'){const box=$('#auth'),err=h('div',{className:'e
  [u,p].forEach(i=>i.onkeydown=e=>{if(e.key=='Enter')go_()});
  const saved=store.accounts.map(a=>h('button',{className:'btn full',onclick:()=>{tok=localStorage.t=a.t;me=localStorage.me=a.u;location.reload()}},'Continue as '+a.u));
  box.replaceChildren(h('div',{className:'au'},
-  h('div',{className:'card'},h('div',{className:'auth-brand'},h('img',{src:'/logo.png?v=2',alt:'Bellygram logo'}),h('div',{className:'logo-t'},'Bellygram')),
+  h('div',{className:'card'},h('div',{className:'auth-brand'},h('img',{src:'https://bellygram.pages.dev/logo.svg',alt:'Bellygram logo'}),h('div',{className:'logo-t'},'Bellygram')),
    mode=='register'?h('div',{className:'sub'},'Sign up to see photos and reels from your friends.'):null,
    u,p,mode=='register'?[h('div',{className:'sm',style:'font-weight:600;margin-top:6px'},'Birthday'),dp.el,h('div',{className:'fine'},'Add your own date of birth. This won\u2019t be part of your public profile.'),h('div',{className:'sm',style:'font-weight:600;margin-top:6px'},'Country'),cs]:null,
    err,h('button',{className:'btn pri full',onclick:go_},mode=='login'?'Log in':'Sign up'),saved.length?[h('hr'),...saved]:null),
@@ -60,7 +60,7 @@ function authScreen(mode='login'){const box=$('#auth'),err=h('div',{className:'e
 /* ---------- shell: corner sidebar + More menu ---------- */
 const NAV=[['home','Home'],['search','Search'],['reels','Reels'],['chat','Messages'],['notif','Notifications'],['create','Create'],['me','Profile']];
 function buildShell(){
- $('#sb').replaceChildren(h('div',{className:'logo',onclick:()=>{pu='';go('home')}},h('img',{className:'lg-s',src:'/logo.png?v=2',alt:'Bellygram logo'}),h('span',{className:'lg-f'},'Bellygram')),
+ $('#sb').replaceChildren(h('div',{className:'logo',onclick:()=>{pu='';go('home')}},h('img',{className:'lg-s',src:'https://bellygram.pages.dev/logo.svg',alt:'Bellygram logo'}),h('span',{className:'lg-f'},'Bellygram')),
   h('nav',{},NAV.map(([v,t])=>h('button',{className:'ni n-'+v,dataset:{v},title:t,'aria-label':t,onclick:()=>{pu='';go(v)}},ic(v),h('span',{className:'lb'},t)))),
   h('button',{className:'ni nmore',title:'More','aria-label':'More',onclick:toggleMore},ic('menu'),h('span',{className:'lb'},'More')));
  $('#mtop').replaceChildren(h('div',{className:'logo-t',onclick:()=>go('home')},'Bellygram'),h('div',{},h('button',{className:'ib',title:'Create',onclick:()=>go('create')},ic('create')),h('button',{className:'ib',title:'Notifications',onclick:()=>go('notif')},ic('heart')),h('button',{className:'ib',title:'More',onclick:toggleMore},ic('menu'))))}
@@ -71,6 +71,26 @@ function toggleMore(e){e?.stopPropagation();if($('#mm')){closeMore();return}
 function closeMore(){$('#mm')?.remove();$('#sb')?.classList.remove('open')}
 document.addEventListener('click',e=>{if($('#mm')&&!e.target.closest('#mm'))closeMore()});
 function toggleAppearance(){const n=document.documentElement.dataset.a=='dark'?'light':'dark';localStorage.appearance=document.documentElement.dataset.a=n}
+function showAppearanceSetup(){
+ if(localStorage.appearanceSetupDone==='1')return;
+ const mode=h('select',{className:'inp','aria-label':'Colour appearance'},h('option',{value:'dark'},'Dark'),h('option',{value:'light'},'Light'));
+ const theme=h('select',{className:'inp','aria-label':'Colour theme'},...[['glass','Arctic Glass'],['instagram','Classic'],['rose','Rose'],['ocean','Ocean'],['forest','Forest'],['sunset','Sunset'],['lavender','Lavender'],['midnight','Midnight']].map(([v,n])=>h('option',{value:v},n)));
+ mode.value=localStorage.appearance==='light'?'light':'dark';
+ theme.value=['glass','instagram','rose','ocean','forest','sunset','lavender','midnight'].includes(localStorage.bellyTheme)?localStorage.bellyTheme:'glass';
+ const d=modal([
+  h('div',{className:'appearance-setup-mark'},h('img',{src:'https://bellygram.pages.dev/logo.svg',alt:'Bellygram logo'})),
+  h('div',{className:'mt'},'Make Bellygram yours'),
+  h('div',{className:'mut sm'},'Choose how Bellygram looks. You can change these options anytime in Settings.'),
+  h('label',{className:'appearance-field'},'Appearance',mode),
+  h('label',{className:'appearance-field'},'Theme',theme),
+  h('button',{className:'btn pri full',onclick:()=>{
+   localStorage.appearance=document.documentElement.dataset.a=mode.value;
+   localStorage.bellyTheme=document.documentElement.dataset.theme=theme.value;
+   localStorage.appearanceSetupDone='1';d.close();
+  }},'Continue')
+ ],'appearance-setup');
+ d.addEventListener('cancel',e=>e.preventDefault());
+}
 function reportDlg(){const t=h('textarea',{className:'inp',placeholder:'What went wrong? Tell us what you were doing when it happened.',maxLength:2000}),msg=h('div',{className:'err'}),b=h('button',{className:'btn pri full',onclick:async()=>{b.disabled=true;msg.className='err';msg.textContent='';
   try{await api('report',{body:t.value});msg.className='ok';msg.textContent='Thanks \u2014 your report was sent.';t.value='';setTimeout(()=>d.close(),1400)}catch(e){msg.textContent=e.error||'Could not send';b.disabled=false}}},'Send report');
  const d=modal([h('div',{className:'mt'},'Report a problem'),h('div',{className:'mut sm'},'Tell us about a bug or something that isn\u2019t working. Your username is attached so we can follow up.'),t,msg,b,h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')])}
@@ -82,7 +102,7 @@ function switchDlg(){const err=h('div',{className:'err'}),u=h('input',{className
 
 /* ---------- navigation ---------- */
 const prefs=()=>document.documentElement.classList.toggle('rm',!!S.reduceMotion);
-function go(v){if(v=='create'){createDlg();return}closeMore();view=v;
+function go(v){if(v=='create'){createDlg();return}closeMore();view=v;document.documentElement.classList.toggle('reels-active',v=='reels');
  document.querySelectorAll('.sb [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==v&&(v!='me'||!pu||pu==me)));
  const m=$('#view');m.className=v=='settings'?'flush':'';m.replaceChildren();scrollTo(0,0);({home,search,reels,chat,notif:notifs,me:profile,settings,activity,saved})[v]()}
 const isVid=m=>!!m&&/mp4|webm$/.test(m);
@@ -127,7 +147,8 @@ function post(p){
  pb.onclick=async()=>{pb.disabled=true;try{await api(`posts/${p.id}/comments`,{body:inp.value});inp.value='';await loadC()}catch(e){inp.placeholder=e.error||'Could not comment'}};
  art.append(h('div',{className:'ph'},av(p.username),nameLink(p.username),h('span',{className:'mut'},'\u2022 '+ago(p.created)),p.close?h('span',{className:'cf'},'\u2605 Close friends'):null,h('span',{className:'grow'}),
    p.username==me?h('button',{className:'ib',title:'Delete post',onclick:()=>confirmDlg('Delete post?','This permanently removes the post along with its likes and comments.','Delete',async()=>{await api('posts/'+p.id,null,'DELETE');art.remove()})},ic('trash',20)):null),
-  p.media?h(isVid(p.media)?'video':'img',{src:p.media,poster:p.thumb||'',controls:isVid(p.media),playsInline:true,alt:''}):null,
+  p.media?h(isVid(p.media)?'video':'img',{src:p.media,poster:p.thumb||'',controls:isVid(p.media),playsInline:true,preload:'metadata',alt:''}):null,
+  p.song?h('audio',{src:p.song,controls:true,preload:'none',className:'post-song'}):null,
   h('div',{className:'acts'},heart,h('button',{className:'ab',title:'Comment',onclick:()=>toggleC()},ic('comment')),h('button',{className:'ab',title:'Share',onclick:async()=>{await shareLink(location.origin+'/?u='+encodeURIComponent(p.username),p.username+' on Bellygram')}},ic('share')),h('span',{className:'grow'}),sv),
   h('div',{className:'pbody'},likes,p.body?h('div',{className:'tx'},h('b',{},p.username+' '),p.body):null,viewAll),cbox);
  paint();return art}
@@ -179,28 +200,30 @@ function player(r){
 const orig=r=>r.platform=='youtube'?'https://www.youtube.com/watch?v='+r.ref:r.platform=='instagram'?`https://www.instagram.com/reel/${r.ref}/`:r.ref;
 addEventListener('keydown',e=>{if(view=='reels'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&(e.key=='ArrowDown'||e.key=='ArrowUp')){e.preventDefault();$('#rv')?.scrollBy({top:(e.key=='ArrowDown'?1:-1)*$('#rv').clientHeight,behavior:reduce()?'auto':'smooth'})}});
 function reels(){let page=0,busy=0,done=0;const feed=h('div',{id:'rv'}),
- type=h('select',{className:'inp reel-filter','aria-label':'Reel type'},h('option',{value:'foryou'},'For you'),h('option',{value:'trending'},'Trending'),h('option',{value:'following'},'Following')),
- platform=h('select',{className:'inp reel-filter','aria-label':'Platform'},h('option',{value:''},'All platforms'),h('option',{value:'instagram'},'Instagram'),h('option',{value:'youtube'},'YouTube'),h('option',{value:'bellygram'},'Bellygram'),h('option',{value:'spotify'},'Spotify')),
- step=d=>feed.scrollBy({top:d*feed.clientHeight,behavior:reduce()?'auto':'smooth'});
- type.value=rq.tab||'foryou';platform.value=rq.platform||'';
- const filters=h('div',{className:'reel-filters'},h('label',{},h('span',{},'Type'),type),h('label',{},h('span',{},'Platform'),platform));
- const refresh=h('div',{className:'reel-refresh',hidden:true},h('img',{src:'/logo.png?v=2',alt:''}),h('span',{},'Refreshing…'));
- let pullStart=0;
- feed.addEventListener('touchstart',e=>{if(feed.scrollTop<=2)pullStart=e.touches[0].clientY},{passive:true});
- feed.addEventListener('touchcancel',()=>{pullStart=0},{passive:true});
- feed.addEventListener('touchmove',e=>{if(!pullStart)return;const distance=e.touches[0].clientY-pullStart;pullStart=0;if(distance>82&&feed.scrollTop<=2&&!busy){refresh.hidden=false;reload();setTimeout(()=>{refresh.hidden=true},900)}},{passive:true});
- let seed=Date.now();const reload=()=>{seed=Date.now();feed.scrollTop=0;rq.tab=type.value;rq.platform=platform.value;page=0;busy=0;done=0;feed.replaceChildren();more()};type.onchange=reload;platform.onchange=reload;
- const seen=new IntersectionObserver(es=>es.forEach(e=>{const box=e.target.querySelector('.pl');if(e.isIntersecting){if(!box.firstChild){box.append(player(e.target.r));window.instgrm?.Embeds.process()}if(!e.target.nextSibling)more()}else box.replaceChildren()}),{root:feed,threshold:.6});
- $('#view').append(h('div',{className:'reels-page'},h('div',{className:'reels-head'},h('h2',{},'Reels'),filters,h('button',{className:'btn',title:'Reload',onclick:()=>reload()},'↻ Reload')),h('div',{className:'rw'},refresh,feed,h('div',{className:'arrows'},h('button',{title:'Previous',onclick:()=>step(-1)},ic('up')),h('button',{title:'Next',onclick:()=>step(1)},ic('down'))))));
- async function more(){if(busy||done)return;busy=1;try{const l=await api('reels?'+new URLSearchParams({tab:rq.tab||'foryou',platform:rq.platform||'',page,seed}));page++;done=l.length<5;
-  if(page==1&&!l.length)feed.append(h('div',{className:'empty'},rq.platform=='youtube'?'No YouTube Shorts are available. Check that a YouTube Data API key is configured on the server.':rq.platform=='spotify'?'No Spotify tracks or videos have been shared yet. Use + to add a Spotify link.':'No reels here yet. Use the + button to add a reel.'));
+ refresh=h('div',{className:'reel-refresh',hidden:true},h('img',{src:'https://bellygram.pages.dev/logo.svg',alt:''}),h('span',{},'Refreshing…'));
+ let pullStart=0,pullDistance=0;
+ feed.addEventListener('touchstart',e=>{pullStart=feed.scrollTop<=2?e.touches[0].clientY:0;pullDistance=0},{passive:true});
+ feed.addEventListener('touchmove',e=>{if(pullStart)pullDistance=Math.max(0,e.touches[0].clientY-pullStart)},{passive:true});
+ feed.addEventListener('touchend',()=>{const shouldRefresh=!!pullStart&&pullDistance>78&&feed.scrollTop<=2;pullStart=0;pullDistance=0;if(shouldRefresh&&!busy){refresh.hidden=false;reload().finally(()=>{refresh.hidden=true})}},{passive:true});
+ feed.addEventListener('touchcancel',()=>{pullStart=0;pullDistance=0},{passive:true});
+ let seed=Date.now();
+ const reload=async()=>{if(busy)return;seed=Date.now();feed.scrollTop=0;page=0;busy=0;done=0;feed.replaceChildren();await more()};
+ const seen=new IntersectionObserver(es=>es.forEach(e=>{const box=e.target.querySelector('.pl');if(e.isIntersecting){if(!box.firstChild){box.append(player(e.target.r));window.instgrm?.Embeds.process()}if(!e.target.nextSibling)more()}else if(e.intersectionRatio===0)box.replaceChildren()}),{root:feed,rootMargin:'85% 0px',threshold:.25});
+ const reelSearch=h('input',{className:'inp reel-search-input',placeholder:'Search YouTube Shorts: #tags, title, comedy…',value:rq.search||''});
+ const category=h('select',{className:'inp reel-search-category'},h('option',{value:''},'All categories'),...Object.keys(CATS).map(c=>h('option',{value:c},CATS[c]+' '+c)));category.value=rq.category||'';
+ const doSearch=()=>{rq.search=reelSearch.value.trim().replace(/^#/,'');rq.category=category.value;feed.replaceChildren();feed.scrollTop=0;page=0;done=0;more()};
+ reelSearch.onkeydown=e=>{if(e.key==='Enter')doSearch()};category.onchange=doSearch;
+ $('#view').append(h('div',{className:'reels-page'},h('button',{className:'reel-exit',title:'Back', 'aria-label':'Back to home',onclick:()=>go('home')},ic('back',22)),h('div',{className:'reel-searchbar'},reelSearch,category,h('button',{className:'btn pri',onclick:doSearch},'Search')),h('div',{className:'rw'},refresh,feed)));
+ async function more(){if(busy||done)return;busy=1;try{const l=await api('reels?'+new URLSearchParams({tab:rq.tab||'foryou',platform:rq.platform||'',category:rq.category||'',search:rq.search||'',page,seed}));page++;done=l.length<5;
+  if(page==1&&!l.length)feed.append(h('div',{className:'empty'},'No reels yet. Share a reel to get started.'));
   l.forEach(r=>{const lk=h('button',{className:'rb',onclick:async()=>{await api(`reels/${r.id}/like`,{});r.liked=!r.liked;r.likes+=r.liked?1:-1;paint()}}),sv=h('button',{className:'rb sv',onclick:async()=>{r.saved=(await api(`saved/reel/${r.id}`,{})).saved;paint()}}),rp=h('button',{className:'rb rp',title:'Repost',onclick:async()=>{const x=await api(`reels/${r.id}/repost`,{});r.reposted=x.reposted;r.reposts=Math.max(0,(r.reposts||0)+(r.reposted?1:-1));paint()}}),
    paint=()=>{lk.className='rb'+(r.liked?' on':'');lk.replaceChildren(ic('heart'),h('small',{},String(cnt(r.likes)??'')));sv.className='rb sv'+(r.saved?' on':'');sv.replaceChildren(ic('bookmark'),h('small',{},r.saved?'Saved':r.platform==='spotify'?'Save music':'Save'));rp.className='rb rp'+(r.reposted?' on':'');rp.replaceChildren(ic('share'),h('small',{},r.reposted?'Reposted':'Repost'))};paint();
    const f=h('button',{className:'rb',onclick:async()=>{await api('follow',r);f.replaceChildren(ic('check'),h('small',{},'Following'))}},ic('plus'),h('small',{},'Follow')),
    op=h('a',{className:'rb',href:orig(r),target:'_blank',rel:'noopener',onclick:()=>api(`reels/${r.id}/open`,{})},ic('open'),h('small',{},'Original'));
-   const s=h('div',{className:'reel'},h('div',{className:'pl'}),h('div',{className:'rail'},lk,sv,rp,h('button',{className:'rb',title:'Comments',onclick:()=>reelComments(r)},ic('comment'),h('small',{},'Comment')),h('button',{className:'rb',title:'Share',onclick:async e=>{const b=e.currentTarget;shareSheet(r)}},ic('share'),h('small',{},'Share')),f,op),h('div',{className:'meta'},h('div',{className:'srow',style:'padding-bottom:6px'},av(r.creator),h('b',{},r.creator),h('span',{className:'badge'},r.platform)),h('div',{},r.title),r.description?h('div',{className:'sm'},reelDescription(r.description)):null,h('div',{style:'color:var(--link)'},(r.tags||[]).map(t=>'#'+t).join(' '))));s.r=r;feed.append(s);seen.observe(s)});
+   const s=h('div',{className:'reel'},h('div',{className:'pl'}),h('div',{className:'rail'},lk,sv,rp,h('button',{className:'rb',title:'Comments',onclick:()=>reelComments(r)},ic('comment'),h('small',{},'Comment')),h('button',{className:'rb',title:'Share',onclick:()=>shareSheet(r)},ic('share'),h('small',{},'Share')),f,op),h('div',{className:'meta'},h('div',{className:'srow'},av(r.creator),h('b',{},r.creator)),r.title?h('div',{},r.title):null,h('div',{style:'color:var(--link)'},(r.tags||[]).map(t=>'#'+t).join(' '))));s.r=r;feed.append(s);seen.observe(s)});
  }catch(e){if(page==0)feed.append(h('div',{className:'empty'},e.error||'Could not load reels'))}finally{busy=0}}
- more()}
+ more()
+}
 function addReelDlg(){const f=n=>h('input',{className:'inp',placeholder:n}),url=f('https://www.instagram.com/reel/…'),cr=f('Creator handle (without @)'),ti=f('Title'),desc=h('textarea',{className:'inp',placeholder:'Description (optional)',maxLength:1000}),tg=f('Tags (optional), e.g. dance, funny'),cat=h('select',{className:'inp'},Object.keys(CATS).map(c=>h('option',{value:c},CATS[c]+' '+c))),err=h('div',{className:'err'});
  const d=modal([h('div',{className:'mt'},'Add Instagram Reel'),url,cr,ti,desc,tg,cat,err,
  h('button',{className:'btn pri full',onclick:async()=>{try{await api('reels',{platform:'instagram',url:url.value,creator:cr.value,title:ti.value,description:desc.value,tags:tg.value,category:cat.value});d.close();rq.platform='instagram';go('reels')}catch(e){err.textContent=e.error||'Could not add'}}},'Add Instagram Reel'),h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')],'wide')}
@@ -257,6 +280,7 @@ function createDlg(){let file;const prev=h('div'),cap=h('textarea',{className:'i
  inp=h('input',{type:'file',accept:'image/*,video/*',hidden:true}),drop=h('label',{className:'drop'},ic('create',56),h('div',{style:'font-size:18px'},'Drag photos and videos here'),h('span',{className:'btn pri'},'Select from computer'),inp),
  cfRow=h('label',{className:'rd',hidden:true},h('span',{},'Close friends only'),close),share=h('button',{className:'btn pri full',hidden:true},'Share');
  const pick=f=>{if(f&&f.size>50e6){err.textContent='That file is too large (max 50 MB).';return}err.textContent='';file=f;prev.replaceChildren(f?h(f.type.startsWith('video')?'video':'img',{src:URL.createObjectURL(f),controls:true}):'');drop.hidden=!!f;cap.hidden=cfRow.hidden=share.hidden=!f};
+ songSearchRow.append(songSearch,h('button',{className:'btn',onclick:async()=>{const q=songSearch.value.trim();if(!q)return;try{const l=await api('music/search?q='+encodeURIComponent(q));songResults.replaceChildren(...(l.length?l.map(x=>h('button',{className:'spotify-result',onclick:()=>{song.value=x.url;songPreview.src=x.url;songPreview.hidden=false;songPreview.play().catch(()=>{});songResults.replaceChildren(h('div',{className:'ok'},'Selected: '+x.title+' · '+x.artist))}},h('img',{src:x.image,alt:''}),h('span',{},h('b',{},x.title),h('small',{},x.artist)))):[h('div',{className:'mut sm'},'No music previews found.')])}catch(e){err.textContent=e.error||'Music search is unavailable'}}},'Search'),songResults,songPreview);
  inp.onchange=()=>pick(inp.files[0]);drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.preventDefault();pick(e.dataTransfer.files[0])};
  share.onclick=async()=>{share.disabled=true;const fd=new FormData();fd.set('body',cap.value);if(close.checked)fd.set('close','1');if(file)fd.set('media',file);
   try{await api('posts',fd);d.close();pu='';go('me')}catch(e){err.textContent=e.error||'Could not share. Add a photo, video or caption.';share.disabled=false}};
@@ -297,7 +321,7 @@ const PANEL={
    h('div',{style:'font-weight:600;margin-bottom:6px'},'Custom words and phrases'),h('div',{style:'display:flex;gap:8px'},inp,h('button',{className:'btn pri',onclick:add},'Add')),list)},
  counts(){return h('div',{},h('h3',{},'Like counts'),h('div',{className:'sbox'},srow('Hide like counts','Hide like totals on posts and reels you see.',toggle(!!S.hideCounts,v=>save('hideCounts',v)))))},
  account(){const pw=h('input',{className:'inp',inputType:'password',type:'password',placeholder:'Enter your account password'}),msg=h('div',{className:'err'});return h('div',{},h('h3',{},'Account'),h('div',{className:'mut sm'},'Permanently delete your Bellygram account and its content. Your password is required.'),pw,msg,h('button',{className:'btn danger full',onclick:()=>confirmDlg('Delete your account permanently?','This cannot be undone. Enter your account password to confirm.','Continue',async()=>{try{await api('me/delete',{password:pw.value});delete localStorage.t;delete localStorage.me;location.reload()}catch(e){msg.textContent=e.error||'Could not delete account'}})},'Delete account'))},
- access(){const themes=['instagram','rose','ocean','forest','sunset','lavender','midnight','glass'];const names={instagram:'Instagram',rose:'Rose',ocean:'Ocean',forest:'Forest',sunset:'Sunset',lavender:'Lavender',midnight:'Midnight',glass:'Glass (iPhone-style)'};const current=localStorage.bellyTheme||'instagram';const apply=t=>{document.documentElement.dataset.theme=t;localStorage.bellyTheme=t};return h('div',{},h('h3',{},'Accessibility'),h('div',{className:'sbox'},srow('Reduce motion','Turn off animations and smooth scrolling.',toggle(!!S.reduceMotion,v=>save('reduceMotion',v)))),h('h3',{},'App theme'),h('div',{className:'theme-grid'},themes.map(t=>h('button',{className:'theme-choice'+(current==t?' active':''),onclick:()=>{apply(t);go('settings')}},h('span',{className:'theme-swatch theme-'+t}),h('span',{},names[t])))),h('button',{className:'btn',style:'margin-top:12px',onclick:()=>{apply('instagram');go('settings')}},'Reset theme'))}};
+ access(){const themes=['instagram','rose','ocean','forest','sunset','lavender','midnight','glass'];const names={instagram:'Instagram',rose:'Rose',ocean:'Ocean',forest:'Forest',sunset:'Sunset',lavender:'Lavender',midnight:'Midnight',glass:'Arctic Glass'};const current=localStorage.bellyTheme||'glass';const apply=t=>{document.documentElement.dataset.theme=t;localStorage.bellyTheme=t};return h('div',{},h('h3',{},'Accessibility'),h('div',{className:'sbox'},srow('Reduce motion','Turn off animations and smooth scrolling.',toggle(!!S.reduceMotion,v=>save('reduceMotion',v)))),h('h3',{},'App theme'),h('div',{className:'theme-grid'},themes.map(t=>h('button',{className:'theme-choice'+(current==t?' active':''),onclick:()=>{apply(t);go('settings')}},h('span',{className:'theme-swatch theme-'+t}),h('span',{},names[t])))),h('button',{className:'btn',style:'margin-top:12px',onclick:()=>{apply('glass');go('settings')}},'Reset theme'))}};
 function settings(){const id=spanel||(isDesk()?'edit':null);spanel=id;
  const left=h('div',{className:'setl'},h('h2',{},'Settings'),GROUPS.map(([g,items])=>[h('div',{className:'sg'},g),items.map(([k,t])=>h('button',{className:'sl'+(k==id?' on':''),onclick:()=>{spanel=k;go('settings')}},ic(({edit:'me',notifs:'heart',privacy:'lock',close:'check',blocked:'lock',messages:'chat',comments:'comment',restricted:'lock',hidden:'report',muted:'moon',counts:'heart',access:'settings'})[k]||'settings',19),h('span',{},t)))])),
  right=h('div',{className:'setr'},h('button',{className:'btn back',onclick:()=>{spanel=null;go('settings')}},ic('back',18),' Settings'));
@@ -320,9 +344,9 @@ async function saved(){const grid=h('div',{className:'xg'});
  const l=await api('saved');grid.append(...(l.length?l.map(x=>tile(x)):[h('div',{className:'empty',style:'grid-column:1/-1'},'Nothing saved yet. Tap the bookmark on a post or reel.')]))}
 
 /* ---------- boot ---------- */
-async function boot(){$('#auth').hidden=!!tok;$('#app').hidden=!tok;if(!tok){authScreen();return}
+async function boot(){$('#auth').hidden=!!tok;$('#app').hidden=!tok;if(!tok){authScreen();showAppearanceSetup();return}
  if(me&&!store.accounts.some(a=>a.u==me))store.accounts=[{u:me,t:tok},...store.accounts];
- buildShell();document.documentElement.dataset.theme=localStorage.bellyTheme||'instagram';try{ME=await api('me');S=ME.settings||{};me=ME.username;if(ME.avatar)avatarCache[me]=ME.avatar}catch{return}prefs();
+ buildShell();document.documentElement.dataset.theme=localStorage.bellyTheme||'glass';try{ME=await api('me');S=ME.settings||{};me=ME.username;if(ME.avatar)avatarCache[me]=ME.avatar}catch{return}prefs();showAppearanceSetup();
  ws=new WebSocket(location.origin.replace('http','ws')+'/ws');ws.onopen=()=>ws.send(tok);
  ws.onmessage=e=>{if(e.data=='message'&&view=='chat'&&peer)redraw();if(e.data=='reel'&&view=='reels')$('#new')?.removeAttribute('hidden');try{const m=JSON.parse(e.data);if(m.type==='call')handleCallSignal(m)}catch{}};go('home')}
 /* ---------- growth: country, stories, notes, upload, profile menu, admin ---------- */
@@ -343,15 +367,15 @@ function storyView(list){let i=0,t;const o=h('div',{style:'position:fixed;inset:
  function show(){clearTimeout(t);const s=list[i];bars.replaceChildren(...list.map((_,k)=>h('div',{style:`flex:1;height:3px;border-radius:2px;background:${k<=i?'#fff':'#666'}`})));
   hd.replaceChildren(av(s.username,'md'),h('b',{},s.username),h('span',{style:'opacity:.7'},ago(s.created)),s.close_only?h('span',{style:'background:#1db954;border-radius:8px;padding:1px 8px;font-size:12px'},'Close friends'):null,h('span',{className:'grow'}),
    s.username==me?h('button',{className:'btn',onclick:async e=>{e.stopPropagation();await api('stories/'+s.id,null,'DELETE');list.splice(i,1);if(list.length){i=Math.min(i,list.length-1);show()}else close()}},'Delete'):null,h('button',{className:'btn',onclick:e=>{e.stopPropagation();close()}},'Close'));
-  const em=s.media.startsWith('embed:')&&s.media.split(':'),vid=!em&&isVid(s.media),el=em?h('iframe',{src:player({platform:em[1],ref:em.slice(2).join(':')}).src,allow:'autoplay; encrypted-media',style:'width:min(100vw,420px);height:80vh;border:0'}):h(vid?'video':'img',{src:s.media,style:'max-width:100vw;max-height:92vh;object-fit:contain'});if(vid){el.autoplay=true;el.playsInline=true;el.onended=next}else if(!em)t=setTimeout(next,5000);
-  const audioUrl=/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:[?#].*)?$/i.test(s.song||''),sp=spotifyEmbedUrl(s.song);box.replaceChildren(el,s.song&&!sp?h('div',{style:'position:absolute;bottom:24px;left:0;right:0;text-align:center;text-shadow:0 0 6px #000'},'\u266A '+s.song):null,audioUrl?h('audio',{src:s.song,controls:true,preload:'none',style:'position:absolute;bottom:58px;left:50%;transform:translateX(-50%);width:min(90vw,360px)'}):null,sp?h('a',{href:s.song,target:'_blank',rel:'noopener',style:'position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#1db954;color:#07140b;padding:10px 16px;border-radius:999px;font-weight:700;text-decoration:none'},'Open song in Spotify'):null)}
+  const em=s.media.startsWith('embed:')&&s.media.split(':'),vid=!em&&isVid(s.media),el=em?h('iframe',{src:player({platform:em[1],ref:em.slice(2).join(':')}).src,allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowFullscreen:true,style:'width:min(100vw,420px);height:80vh;border:0'}):h(vid?'video':'img',{src:s.media,poster:s.thumb||'',controls:!!vid,playsInline:true,preload:'auto',style:'max-width:100vw;max-height:92vh;object-fit:contain'});if(vid){el.autoplay=true;el.muted=false;el.playsInline=true;el.controls=true;el.onended=next;const start=()=>el.play().catch(()=>{box.append(h('button',{className:'btn pri story-play',onclick:()=>el.play().catch(()=>{})},'▶ Play story video with sound'))});el.addEventListener('loadeddata',start,{once:true});setTimeout(start,120)}else if(!em)t=setTimeout(next,5000);
+  const audioUrl=/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:[?#].*)?$/i.test(s.song||''),sp=spotifyEmbedUrl(s.song),audio=audioUrl?h('audio',{src:s.song,controls:true,autoplay:true,preload:'auto',className:'story-audio'}):null;box.replaceChildren(el,s.song&&!sp&&!audioUrl?h('div',{style:'position:absolute;bottom:24px;left:0;right:0;text-align:center;text-shadow:0 0 6px #000'},'♪ '+s.song):null,audio,sp?h('div',{className:'story-song-link'},h('a',{href:s.song,target:'_blank',rel:'noopener'},'Open song in Spotify')):null);if(audio)audio.play().catch(()=>box.append(h('button',{className:'btn pri story-play',onclick:()=>audio.play().catch(()=>{})},'▶ Play story music')));
  o.append(box,bars,hd,h('div',{style:'position:absolute;left:0;top:70px;bottom:0;width:30%;z-index:1',onclick:prev}),h('div',{style:'position:absolute;right:0;top:70px;bottom:0;width:30%;z-index:1',onclick:next}));document.body.append(o);document.addEventListener('keydown',key);show()}
 
 /* create: post / reel / story, with thumbnail, crop, audience */
 function cropBlob(src,w,hh,ratio){return new Promise(res=>{let sw=w,sh=hh,sx=0,sy=0;if(ratio){const cur=w/hh;if(cur>ratio){sw=hh*ratio;sx=(w-sw)/2}else{sh=w/ratio;sy=(hh-sh)/2}}const c=document.createElement('canvas');c.width=Math.min(1080,Math.round(sw));c.height=Math.round(c.width*sh/sw);c.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);c.toBlob(res,'image/jpeg',.9)})}
 function createDlg(kind){if(!kind){const opts=[['post','Post'],['reel','Reel'],['story','Story'],['instagram','Instagram Reel link'],['spotify','Spotify music / video'],['cancel','Cancel']];const d=modal([h('div',{className:'mt'},'Create'),h('div',{className:'create-options'},...opts.map(([k,label])=>h('button',{className:'btn full',onclick:()=>{d.close();if(k=='instagram')addReelDlg();else if(k=='spotify')addSpotifyDlg();else if(k!='cancel')createDlg(k)}},label)))]);return}
  let file,thumb,vidEl;const title={post:'Create new post',reel:'Create new reel',story:'New story (disappears after 24 hours)'}[kind],err=h('div',{className:'err'}),prev=h('div'),cap=h('textarea',{className:'inp',placeholder:kind=='story'?'':'Write a caption\u2026',maxLength:2000,hidden:true}),
- song=h('input',{className:'inp',placeholder:'Spotify link or direct MP3/OGG URL (optional)',maxLength:500,hidden:true}),
+ song=h('input',{className:'inp',placeholder:'Selected song preview URL',maxLength:500,hidden:true}),songSearch=h('input',{className:'inp',placeholder:'Search music for your post or story'}),songResults=h('div',{className:'spotify-results'}),songPreview=h('audio',{controls:true,preload:'none',hidden:true,style:'width:100%'}),songSearchRow=h('div',{hidden:true,className:'spotify-search-row'}),
  aud=h('select',{className:'inp'},h('option',{value:'followers'},kind=='story'?'Who can see it: my followers':'Who can see it: my followers'),h('option',{value:'close'},'Close friends only')),
  cat=h('select',{className:'inp'},Object.keys(CATS).map(c=>h('option',{value:c},CATS[c]+' '+c))),also=h('input',{type:'checkbox',style:'width:20px;height:20px'}),alsoRow=h('label',{className:'rd'},h('span',{},'Also add to my story'),also),alsoReel=h('input',{type:'checkbox',style:'width:20px;height:20px'}),alsoReelRow=h('label',{className:'rd',hidden:true},h('span',{},'Also save this story video to Bellygram Reels'),alsoReel),
  inp=h('input',{type:'file',accept:kind=='reel'?'video/*':'image/*,video/*',hidden:true}),drop=h('label',{className:'drop'},ic('create',56),h('div',{style:'font-size:18px'},'Choose a '+(kind=='reel'?'video':'photo or video')),h('span',{className:'btn pri'},'Select from gallery'),inp),
@@ -363,12 +387,12 @@ function createDlg(kind){if(!kind){const opts=[['post','Post'],['reel','Reel'],[
  share=h('button',{className:'btn pri full',hidden:true},'Share');
  tfile.onchange=()=>{const f=tfile.files[0];if(!f)return;const im=new Image();im.onload=async()=>{const b=await cropBlob(im,im.naturalWidth,im.naturalHeight,+ratio.value);thumb=b;tprev.replaceChildren(h('img',{src:URL.createObjectURL(b),style:'width:120px;border-radius:8px'}),h('div',{className:'mut sm'},'Thumbnail ready'))};im.src=URL.createObjectURL(f)};
  const pick=f=>{if(f&&f.size>50e6){err.textContent='That file is too large (max 50 MB).';return}err.textContent='';file=f;thumb=null;tprev.replaceChildren();const v=f&&f.type.startsWith('video');
-  prev.replaceChildren();if(f){vidEl=v?h('video',{src:URL.createObjectURL(f),controls:true,muted:true,playsInline:true,style:'width:100%;max-height:40vh'}):null;prev.append(vidEl||h('img',{src:URL.createObjectURL(f),style:'width:100%;max-height:40vh;object-fit:contain'}))}
-  drop.hidden=!!f;share.hidden=!f;alsoReelRow.hidden=!(kind=='story'&&v);cap.hidden=!f||kind=='story';song.hidden=!f||kind!='story';tpanel.hidden=!(v&&kind!='story');aud.hidden=!f||kind=='reel';alsoRow.hidden=!f||kind=='story';cat.hidden=!f||kind!='reel'};
+  prev.replaceChildren();if(f){vidEl=v?h('video',{src:URL.createObjectURL(f),controls:true,muted:true,playsInline:true,preload:'metadata',style:'width:100%;max-height:40vh'}):null;if(vidEl)vidEl.addEventListener('loadeddata',async()=>{if(!thumb&&vidEl.videoWidth)try{thumb=await cropBlob(vidEl,vidEl.videoWidth,vidEl.videoHeight,+ratio.value);tprev.replaceChildren(h('img',{src:URL.createObjectURL(thumb),style:'width:120px;border-radius:8px'}),h('div',{className:'mut sm'},'Automatic video thumbnail ready'))}catch{}},{once:true});prev.append(vidEl||h('img',{src:URL.createObjectURL(f),style:'width:100%;max-height:40vh;object-fit:contain'}))}
+  drop.hidden=!!f;share.hidden=!f;alsoReelRow.hidden=!(kind=='story'&&v);cap.hidden=!f||kind=='story';song.hidden=!f||!['story','post'].includes(kind);songSearchRow.hidden=!f||!['story','post'].includes(kind);tpanel.hidden=!(v&&kind!='story');aud.hidden=!f||kind=='reel';alsoRow.hidden=!f||kind=='story';cat.hidden=!f||kind!='reel'};
  inp.onchange=()=>pick(inp.files[0]);drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.preventDefault();pick(e.dataTransfer.files[0])};
  share.onclick=async()=>{share.disabled=true;const fd=new FormData();fd.set('kind',kind);fd.set('media',file);if(thumb)fd.set('thumb',thumb,'thumb.jpg');fd.set('body',cap.value);fd.set('song',song.value);fd.set('category',cat.value);if(alsoReel.checked)fd.set('alsoReel','1');if(aud.value=='close'){fd.set('close','1');fd.set('audience','close')}if(also.checked)fd.set('alsoStory','1');
   try{await api('upload',fd);d.close();pu='';go(kind=='story'?'home':'me')}catch(e){err.textContent=e.error||'Could not share';share.disabled=false}};
- pick(null);const d=modal([h('div',{className:'mt'},title),drop,prev,cap,song,tpanel,aud,cat,alsoRow,alsoReelRow,err,share,h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')],'wide')}
+ pick(null);const d=modal([h('div',{className:'mt'},title),drop,prev,cap,songSearchRow,song,tpanel,aud,cat,alsoRow,alsoReelRow,err,share,h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')],'wide')}
 
 /* notes in messages */
 const NOTE_BG=['#4a5df9','#e1306c','#1db954','#f5a623','#8e44ad','#2d3436'],EMOJI=['😀','😂','😍','🥳','😎','🔥','💯','🎶','❤️','😴','🙌','✨'];
