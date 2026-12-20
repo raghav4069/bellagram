@@ -28,6 +28,7 @@ class CallService : Service() {
     private var activeMedia = "audio"
     private var activeCall = false
     private var incomingPeer = ""
+    private var incomingMedia = "audio"
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -62,8 +63,9 @@ class CallService : Service() {
             }
             ACTION_DECLINE_INCOMING -> {
                 if (incomingPeer.isNotEmpty()) socket?.send(JSONObject().put("type", "call").put("action", "reject")
-                    .put("to", incomingPeer).put("media", "audio").toString())
+                    .put("to", incomingPeer).put("media", incomingMedia).toString())
                 incomingPeer = ""
+                incomingMedia = "audio"
                 nm.cancel(2)
             }
             ACTION_MUTE_RING -> nm.cancel(2)
@@ -94,7 +96,7 @@ class CallService : Service() {
             override fun onMessage(webSocket: WebSocket, text: String) {
                 val m = try { JSONObject(text) } catch (e: Exception) { return }
                 when (m.optString("action")) {
-                    "offer" -> if (!MainActivity.visible && !activeCall) { incomingPeer = m.optString("from"); ring(incomingPeer, m.optString("media", "audio")) }
+                    "offer" -> if (!MainActivity.visible && !activeCall) { incomingPeer = m.optString("from"); incomingMedia = m.optString("media", "audio"); ring(incomingPeer, incomingMedia) }
                     "end", "reject", "handled" -> { nm.cancel(2); if (m.optString("from") == activePeer) { activeCall = false; activePeer = ""; nm.cancel(3); sendBroadcast(Intent(ACTION_CALL_ENDED).setPackage(packageName)) } }
                 }
             }
