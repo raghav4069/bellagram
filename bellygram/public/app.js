@@ -160,10 +160,16 @@ function lightbox(it){const yt=it.kind=='yt',rl=it.kind=='reel';
 function tile(it,extra){const bel=it.kind=='reel'&&it.platform=='bellygram',src=bel?it.ref:it.media,vid=isVid(src),
  t=h('div',{className:'tile',onclick:()=>lightbox(it)},it.kind=='yt'?h('img',{src:`https://i.ytimg.com/vi/${it.ref}/hqdefault.jpg`,alt:''}):src?h(vid?'video':'img',{src,poster:it.thumb||'',muted:true,preload:'metadata',alt:''}):h('span',{},it.kind=='reel'?'@'+it.creator+' \u00b7 reel':it.body));
  if(vid||it.kind=='yt'||it.kind=='reel')t.append(h('span',{className:'tt'},ic('reels',20)));if(extra)t.append(extra);return t}
-async function search(){const out=h('div'),grid=h('div',{className:'xg'}),i=h('input',{className:'inp',placeholder:'Search people or #hashtags'});let t;
- i.oninput=()=>{clearTimeout(t);t=setTimeout(async()=>{const q=i.value.trim().replace('#','');grid.hidden=!!q;if(!q){out.replaceChildren();return}const us=await api('search?q='+encodeURIComponent(q));
-  out.replaceChildren(h('button',{className:'btn pri',style:'margin:12px 0',onclick:()=>{rq={tab:'foryou',platform:'',category:'',search:q};go('reels')}},`Watch reels about \u201c${q}\u201d`),...us.map(u=>h('div',{className:'srow',style:'padding:8px 0'},av(u.username,'md'),h('div',{className:'grow'},nameLink(u.username)),h('button',{className:'btn',onclick:()=>{peer=u.username;go('chat')}},'Message'))),us.length?null:h('div',{className:'empty'},'No people found.'))},250)};
- $('#view').append(h('div',{style:'max-width:935px;margin:0 auto;padding:0 12px'},h('div',{className:'bar'},h('h2',{},'Explore')),i,out,h('div',{style:'height:16px'}),grid));
+async function search(){const out=h('div'),grid=h('div',{className:'xg'}),i=h('input',{className:'inp discover-search',placeholder:'Search people, posts, reels or #hashtags'});let t;
+ i.oninput=()=>{clearTimeout(t);t=setTimeout(async()=>{const q=i.value.trim().replace(/^#/,'');grid.hidden=!!q;if(!q){out.replaceChildren();return}
+  out.replaceChildren(h('div',{className:'mut sm'},'Searching…'));
+  try{const [us,rl]=await Promise.all([api('search?q='+encodeURIComponent(q)),api('reels?'+new URLSearchParams({tab:'foryou',search:q,page:0}))]);
+   const people=us.map(u=>h('div',{className:'srow discover-result'},av(u.username,'md'),h('div',{className:'grow'},nameLink(u.username)),h('button',{className:'btn',onclick:()=>{peer=u.username;go('chat')}},'Message')));
+   const reels=rl.map(r=>h('button',{className:'srow discover-result discover-reel-result',onclick:()=>{rq={tab:'foryou',platform:'',category:'',search:q};go('reels')}},h('span',{className:'discover-reel-icon'},'▶'),h('span',{className:'grow'},h('b',{},r.title||'Reel'),h('small',{className:'mut'},' by '+(r.creator||'Bellygram'))),h('span',{className:'mut sm'},'Open')));
+   out.replaceChildren(h('button',{className:'btn pri',style:'margin:12px 0',onclick:()=>{rq={tab:'foryou',platform:'',category:'',search:q};go('reels')}},'See all reels for “'+q+'”'),people.length?h('div',{className:'discover-section-title'},'People'):null,...people,reels.length?h('div',{className:'discover-section-title'},'Reels'):null,...reels,!people.length&&!reels.length?h('div',{className:'empty'},'No matching people or reels found.'):null);
+  }catch(e){out.replaceChildren(h('div',{className:'err'},e.error||'Search is unavailable.'))}
+ },250)};
+ $('#view').append(h('div',{className:'discover-page'},h('div',{className:'bar'},h('h2',{},'Discover')),i,out,h('div',{style:'height:16px'}),grid));
  const items=await api('explore');grid.append(...(items.length?items.map(x=>tile(x)):[h('div',{className:'empty',style:'grid-column:1/-1'},'Nothing to explore yet. Share a post or add reels.')]))}
 async function notifs(){const l=await api('notifications'),rq_=await api('requests'),T={follow:'started following you.',like:'liked your post.',comment:'commented on your post.',request:'requested to follow you.'};
  const reqs=rq_.map(u=>{const r=h('div',{className:'srow',style:'padding:10px 0'},av(u.username,'md'),h('div',{className:'grow'},nameLink(u.username),' wants to follow you'),
@@ -209,11 +215,7 @@ function reels(){let page=0,busy=0,done=0;const feed=h('div',{id:'rv'}),
  let seed=Date.now();
  const reload=async()=>{if(busy)return;seed=Date.now();feed.scrollTop=0;page=0;busy=0;done=0;feed.replaceChildren();await more()};
  const seen=new IntersectionObserver(es=>es.forEach(e=>{const box=e.target.querySelector('.pl');if(e.isIntersecting){if(!box.firstChild){box.append(player(e.target.r));window.instgrm?.Embeds.process()}if(!e.target.nextSibling)more()}else if(e.intersectionRatio===0)box.replaceChildren()}),{root:feed,rootMargin:'85% 0px',threshold:.25});
- const reelSearch=h('input',{className:'inp reel-search-input',placeholder:'Search YouTube Shorts: #tags, title, comedy…',value:rq.search||''});
- const category=h('select',{className:'inp reel-search-category'},h('option',{value:''},'All categories'),...Object.keys(CATS).map(c=>h('option',{value:c},CATS[c]+' '+c)));category.value=rq.category||'';
- const doSearch=()=>{rq.search=reelSearch.value.trim().replace(/^#/,'');rq.category=category.value;feed.replaceChildren();feed.scrollTop=0;page=0;done=0;more()};
- reelSearch.onkeydown=e=>{if(e.key==='Enter')doSearch()};category.onchange=doSearch;
- $('#view').append(h('div',{className:'reels-page'},h('button',{className:'reel-exit',title:'Back', 'aria-label':'Back to home',onclick:()=>go('home')},ic('back',22)),h('div',{className:'reel-searchbar'},reelSearch,category,h('button',{className:'btn pri',onclick:doSearch},'Search')),h('div',{className:'rw'},refresh,feed)));
+ $('#view').append(h('div',{className:'reels-page'},h('button',{className:'reel-exit',title:'Back', 'aria-label':'Back to home',onclick:()=>go('home')},ic('back',22)),h('div',{className:'rw'},refresh,feed)));
  async function more(){if(busy||done)return;busy=1;try{const l=await api('reels?'+new URLSearchParams({tab:rq.tab||'foryou',platform:rq.platform||'',category:rq.category||'',search:rq.search||'',page,seed}));page++;done=l.length<5;
   if(page==1&&!l.length)feed.append(h('div',{className:'empty'},'No reels yet. Share a reel to get started.'));
   l.forEach(r=>{const lk=h('button',{className:'rb',onclick:async()=>{await api(`reels/${r.id}/like`,{});r.liked=!r.liked;r.likes+=r.liked?1:-1;paint()}}),sv=h('button',{className:'rb sv',onclick:async()=>{r.saved=(await api(`saved/reel/${r.id}`,{})).saved;paint()}}),rp=h('button',{className:'rb rp',title:'Repost',onclick:async()=>{const x=await api(`reels/${r.id}/repost`,{});r.reposted=x.reposted;r.reposts=Math.max(0,(r.reposts||0)+(r.reposted?1:-1));paint()}}),
@@ -391,7 +393,7 @@ function noteView(n,done,own=false){
  const audio=audioUrl?h('audio',{src:n.song,autoplay:true,preload:'auto',hidden:true}):null;
  // Spotify requires its own visible player; browsers may block hidden/cross-origin autoplay.
  const spotify=sp?h('iframe',{src:sp,title:'Play note music',allow:'autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture',allowFullscreen:true,loading:'eager',style:'display:block;width:100%;max-width:420px;height:152px;margin:14px auto 0;border:0;border-radius:12px'}):null;
- const preview=h('div',{className:'note-preview',style:'background:'+(n.bg||NOTE_BG[0])+';min-height:220px;font-size:clamp(24px,5vw,34px);padding:28px;white-space:pre-wrap;overflow-wrap:anywhere;position:relative'},noteText(n.body),noteBadge(n.body));
+ const preview=h('div',{className:'note-preview',style:'--note-bg:'+(n.bg||NOTE_BG[0])+';background:'+(n.bg||NOTE_BG[0])+' !important;min-height:220px;font-size:clamp(24px,5vw,34px);padding:28px;white-space:pre-wrap;overflow-wrap:anywhere;position:relative'},noteText(n.body),noteBadge(n.body));
  const err=h('div',{className:'err'});
  let d;
  const remove=async()=>{try{await api('notes',null,'DELETE');d.close();done();noteDlg(null,done)}catch(e){err.textContent=e.error||'Could not delete note'}};
@@ -408,7 +410,7 @@ function noteDlg(cur,done){
  song=h('input',{className:'inp',placeholder:'Spotify link or direct MP3/OGG URL (optional)',maxLength:500,value:cur?.song||''}),songSearch=h('input',{className:'inp',placeholder:'Search Spotify to add a song'}),songResults=h('div',{className:'spotify-results'}),audioPreview=h('audio',{controls:true,preload:'none',hidden:true,style:'width:100%'}),songPreview=h('div',{className:'spotify-preview'}),
  err=h('div',{className:'err'});let bg=cur?.bg||NOTE_BG[0],emoji='';
  const palette=h('div',{className:'note-palette',hidden:true}),prev=h('div',{className:'note-preview'});
- const draw=()=>{prev.style.background=bg;prev.replaceChildren(h('span',{className:'note-emoji'},emoji),h('span',{},t.value||'Your note'))};
+ const draw=()=>{prev.style.setProperty('background',bg,'important');prev.style.setProperty('--note-bg',bg);prev.replaceChildren(h('span',{className:'note-emoji'},emoji),h('span',{},t.value||'Your note'))};
  t.oninput=draw;
  const colors=h('div',{className:'note-colors'},NOTE_BG.map(c=>h('button',{title:'Set background',style:'background:'+c,onclick:()=>{bg=c;draw()}})));
  palette.append(colors);
@@ -429,9 +431,9 @@ function noteDlg(cur,done){
 const _chat=chat;chat=async function(){await _chat();const dml=document.querySelector('.dml');if(!dml)return;const row=h('div',{className:'notes-strip'});dml.insertBefore(row,dml.children[1]||null);
  const load=async()=>{let l=[];try{l=await api('notes')}catch{}const mine=l.find(n=>n.username==me);
   const mineCard=h('div',{className:'note-card mine-note',onclick:()=>mine?noteView(mine,load,true):noteDlg(null,load)},
-   h('div',{style:'font-size:11px;padding:4px 8px;border-radius:12px;color:#fff;background:'+(mine?mine.bg:'var(--sec)')+';margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},mine?noteText(mine.body):'Add note'),mine?noteBadge(mine.body):null,av(me,'md'),h('div',{className:'mut sm'},mine?'Your note':'Add note'));
+   h('div',{style:'font-size:11px;padding:4px 8px;border-radius:12px;color:#fff;background:'+(mine?mine.bg:'var(--sec)')+' !important;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},mine?noteText(mine.body):'Add note'),mine?noteBadge(mine.body):null,av(me,'md'),h('div',{className:'mut sm'},mine?'Your note':'Add note'));
   const otherCards=l.filter(n=>n.username!=me).map(n=>{if(n.avatar)avatarCache[n.username]=n.avatar;return h('div',{className:'note-card',onclick:()=>noteView(n,load,false)},
-   h('div',{title:n.song?'♪ '+n.song:'',style:'font-size:11px;padding:4px 8px;border-radius:12px;color:#fff;background:'+n.bg+';margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},noteText(n.body)),noteBadge(n.body),av(n.username,'md'),h('div',{className:'mut sm'},n.username))});
+   h('div',{title:n.song?'♪ '+n.song:'',style:'font-size:11px;padding:4px 8px;border-radius:12px;color:#fff;background:'+n.bg+' !important;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},noteText(n.body)),noteBadge(n.body),av(n.username,'md'),h('div',{className:'mut sm'},n.username))});
   row.replaceChildren(mineCard,...otherCards)};
  load()};
 
