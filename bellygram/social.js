@@ -19,7 +19,7 @@ module.exports=(app,db,auth,wrap)=>{
    exists(select 1 from user_follows where follower=$2 and followee=u.id and approved) "isFollowing",exists(select 1 from user_follows where follower=$2 and followee=u.id and not approved) requested from users u where username=$1`,[q.params.name,q.uid])).rows[0];
   if(!u||(u.id!=q.uid&&(u.deactivated||await blockedPair(q.uid,u.id))))return s.status(404).json({error:'User not found'});
   u.locked=u.private&&u.id!=q.uid&&!u.isFollowing;
-  u.posts=u.locked?[]:(await db.query(`select p.id,p.media,p.body,p.thumb from posts p join users u on u.id=p.user_id where p.user_id=$2 and ${VIS} order by p.id desc limit 60`,[q.uid,u.id])).rows;
+  u.posts=u.locked?[]:(await db.query(`select p.id,p.media,p.body,p.thumb,p.song from posts p join users u on u.id=p.user_id where p.user_id=$2 and ${VIS} order by p.id desc limit 60`,[q.uid,u.id])).rows;
   u.postCount=(await db.query('select count(*)::int n from posts where user_id=$1',[u.id])).rows[0].n;delete u.id;s.json(u)}));
  app.post('/api/me/bio',auth,wrap(async(q,s)=>{await db.query('update users set bio=$1 where id=$2',[String(q.body.bio||'').slice(0,150),q.uid]);s.json({})}));
  app.get('/api/notifications',auth,wrap(async(q,s)=>{const st=(await db.query('select settings from users where id=$1',[q.uid])).rows[0].settings,hide=[];
