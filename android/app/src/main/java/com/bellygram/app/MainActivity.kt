@@ -216,64 +216,78 @@ class MainActivity : Activity() {
     private class BellygramSplashView(context: android.content.Context) : View(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val startedAt = android.os.SystemClock.uptimeMillis()
-        private val logo = Path().apply {
-            moveTo(34f, 23f); lineTo(51f, 23f); lineTo(51f, 54f)
-            cubicTo(57f, 46f, 65f, 42f, 76f, 42f)
-            cubicTo(97f, 42f, 110f, 57f, 110f, 79f)
-            cubicTo(110f, 101f, 96f, 117f, 75f, 117f)
-            cubicTo(64f, 117f, 55f, 112f, 50f, 103f)
-            lineTo(50f, 115f); lineTo(34f, 115f); close()
-            moveTo(74f, 101f)
-            cubicTo(86f, 101f, 94f, 92f, 94f, 79f)
-            cubicTo(94f, 66f, 86f, 57f, 74f, 57f)
-            cubicTo(61f, 57f, 53f, 66f, 53f, 79f)
-            cubicTo(53f, 92f, 62f, 101f, 74f, 101f); close()
+        private val mark = Path().apply {
+            moveTo(25f, 24f); lineTo(73f, 24f)
+            cubicTo(96f, 24f, 110f, 37f, 110f, 58f)
+            cubicTo(110f, 70f, 105f, 79f, 96f, 85f)
+            cubicTo(107f, 90f, 113f, 99f, 113f, 111f)
+            lineTo(113f, 114f); lineTo(25f, 114f); close()
+        }
+        private val inner = Path().apply {
+            moveTo(42f, 43f); lineTo(71f, 43f)
+            cubicTo(80f, 43f, 85f, 48f, 85f, 56f)
+            cubicTo(85f, 63f, 80f, 68f, 72f, 69f)
+            lineTo(54f, 71f); lineTo(54f, 102f); lineTo(42f, 102f); close()
+        }
+        private val arrow = Path().apply {
+            moveTo(38f, 70f); lineTo(94f, 48f); lineTo(74f, 100f)
+            lineTo(62f, 82f); lineTo(50f, 91f); close()
+        }
+        private val orbit = Path().apply {
+            moveTo(14f, 93f); cubicTo(32f, 113f, 93f, 111f, 115f, 76f)
         }
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             val w = width.toFloat(); val h = height.toFloat()
             if (w <= 0f || h <= 0f) return
             val elapsed = (android.os.SystemClock.uptimeMillis() - startedAt).toFloat()
-            val glide = 0.5f + 0.5f * kotlin.math.sin(elapsed * 0.00075f)
+            val wave = 0.5f + 0.5f * kotlin.math.sin(elapsed * 0.00075f)
             val pulse = 1f + 0.018f * kotlin.math.sin(elapsed * 0.0022f)
             paint.shader = LinearGradient(0f, 0f, w, h,
-                intArrayOf(Color.rgb(18, 12, 29), Color.rgb(35, 15, 37), Color.rgb(12, 22, 48)),
+                intArrayOf(Color.rgb(3, 23, 12), Color.rgb(5, 43, 22), Color.rgb(2, 17, 10)),
                 null, Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 0f, w, h, paint); paint.shader = null
             val cx = w / 2f; val cy = h * 0.405f
             val side = (w * 0.49f).coerceAtMost(230f)
             val left = cx - side / 2f; val top = cy - side / 2f
             paint.shader = LinearGradient(left, top, left + side, top + side,
-                intArrayOf(Color.argb(75, 255, 138, 91), Color.argb(85, 217, 70, 131),
-                    Color.argb(75, 82, 103, 216)), null, Shader.TileMode.CLAMP)
-            paint.setShadowLayer(42f, 0f, 0f, Color.rgb(190, 69, 143))
-            canvas.drawRoundRect(left - 7f, top - 7f, left + side + 7f, top + side + 7f,
-                side * 0.28f, side * 0.28f, paint)
+                intArrayOf(Color.argb(65, 182, 255, 198), Color.argb(95, 34, 211, 107),
+                    Color.argb(55, 8, 127, 70)), null, Shader.TileMode.CLAMP)
+            paint.setShadowLayer(48f, 0f, 0f, Color.rgb(34, 211, 107))
+            canvas.drawCircle(cx, cy, side * (0.55f + wave * 0.035f), paint)
             paint.clearShadowLayer(); paint.shader = null
             canvas.save(); canvas.translate(cx, cy); canvas.scale(pulse, pulse); canvas.translate(-cx, -cy)
             canvas.save(); canvas.translate(left, top); canvas.scale(side / 128f, side / 128f)
-            paint.shader = LinearGradient(4f, 4f, 124f, 124f,
-                intArrayOf(Color.rgb(255, 138, 91), Color.rgb(217, 70, 131), Color.rgb(82, 103, 216)),
-                null, Shader.TileMode.CLAMP)
+            paint.color = Color.rgb(6, 27, 16)
             canvas.drawRoundRect(4f, 4f, 124f, 124f, 34f, 34f, paint)
-            paint.shader = null; paint.color = Color.WHITE
-            canvas.drawPath(logo, paint); canvas.drawCircle(91f, 27f, 7f, paint)
+            paint.shader = LinearGradient(25f, 24f, 112f, 112f,
+                intArrayOf(Color.rgb(182, 255, 198), Color.rgb(34, 211, 107), Color.rgb(8, 127, 70)),
+                null, Shader.TileMode.CLAMP)
+            canvas.drawPath(mark, paint); paint.shader = null
+            paint.color = Color.rgb(6, 44, 23); canvas.drawPath(inner, paint)
+            paint.shader = LinearGradient(38f, 48f, 94f, 100f,
+                intArrayOf(Color.WHITE, Color.rgb(217, 255, 227)), null, Shader.TileMode.CLAMP)
+            canvas.drawPath(arrow, paint); paint.shader = null
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f
+            paint.strokeCap = Paint.Cap.ROUND; paint.color = Color.rgb(125, 255, 160)
+            canvas.drawPath(orbit, paint); paint.style = Paint.Style.FILL
+            paint.color = Color.rgb(166, 255, 186); canvas.drawCircle(100f, 23f, 5f, paint)
             canvas.restore(); canvas.restore()
-            val sweepX = (w + 260f) * glide - 130f
+            val sweepX = (w + 260f) * wave - 130f
             paint.shader = LinearGradient(sweepX - 90f, 0f, sweepX + 90f, h,
-                intArrayOf(Color.TRANSPARENT, Color.argb(22, 255, 255, 255), Color.TRANSPARENT),
+                intArrayOf(Color.TRANSPARENT, Color.argb(25, 190, 255, 205), Color.TRANSPARENT),
                 null, Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 0f, w, h, paint); paint.shader = null
             paint.typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             paint.textAlign = Paint.Align.CENTER; paint.textSize = (w * 0.09f).coerceAtMost(40f)
             paint.setShadowLayer(12f, 0f, 4f, Color.argb(190, 0, 0, 0))
             paint.shader = LinearGradient(cx - 190f, 0f, cx + 190f, 0f,
-                intArrayOf(Color.rgb(255, 158, 120), Color.WHITE, Color.rgb(174, 190, 255)),
+                intArrayOf(Color.rgb(182, 255, 198), Color.WHITE, Color.rgb(34, 211, 107)),
                 null, Shader.TileMode.CLAMP)
             canvas.drawText("BELLYGRAM", cx, cy + side * 0.5f + 68f, paint)
             paint.shader = null; paint.clearShadowLayer()
             paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            paint.textSize = 12f; paint.color = Color.argb(220, 238, 229, 245)
+            paint.textSize = 12f; paint.color = Color.argb(220, 220, 255, 229)
             canvas.drawText("CONNECT  •  SHARE  •  BELONG", cx, cy + side * 0.5f + 101f, paint)
             postInvalidateOnAnimation()
         }
