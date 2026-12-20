@@ -15,6 +15,7 @@ class CallService : Service() {
     companion object {
         const val ACTION_CALL_STATE = "com.bellygram.app.CALL_STATE"
         const val ACTION_END_CALL = "com.bellygram.app.END_CALL"
+        const val ACTION_CALL_ENDED = "com.bellygram.app.CALL_ENDED"
     }
 
     private val client = OkHttpClient.Builder().pingInterval(30, TimeUnit.SECONDS).build()
@@ -66,6 +67,7 @@ class CallService : Service() {
                 activeCall = false
                 activePeer = ""
                 nm.cancel(3)
+                sendBroadcast(Intent(ACTION_CALL_ENDED).setPackage(packageName))
                 if (socket == null) connect()
             }
             else -> connect()
@@ -82,8 +84,8 @@ class CallService : Service() {
             override fun onMessage(webSocket: WebSocket, text: String) {
                 val m = try { JSONObject(text) } catch (e: Exception) { return }
                 when (m.optString("action")) {
-                    "offer" -> if (!MainActivity.visible) ring(m.optString("from"))
-                    "end", "reject", "handled" -> { nm.cancel(2); if (m.optString("from") == activePeer) { activeCall = false; activePeer = ""; nm.cancel(3) } }
+                    "offer" -> if (!MainActivity.visible && !activeCall) ring(m.optString("from"))
+                    "end", "reject", "handled" -> { nm.cancel(2); if (m.optString("from") == activePeer) { activeCall = false; activePeer = ""; nm.cancel(3); sendBroadcast(Intent(ACTION_CALL_ENDED).setPackage(packageName)) } }
                 }
             }
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { retry(webSocket) }
