@@ -502,3 +502,12 @@ dialog.md.call-full{position:fixed;inset:0;width:100vw;max-width:100vw;height:10
 .home-reel-card .home-reel-media video,.home-reel-card .home-reel-media iframe{width:100%;height:100%;display:block;object-fit:contain;background:#05070b;border:0}
 @media(max-width:520px){.call-full .mb{padding-left:12px;padding-right:12px;gap:10px}.call-stage{border-radius:18px}.call-controls{gap:6px;padding:9px;border-radius:19px}.call-control{min-height:58px;border-radius:15px}.call-paused .av{width:88px;height:88px}}
 @media(prefers-reduced-motion:no-preference){.call-control{transition:transform .18s,background .18s,box-shadow .18s}.call-control:active{transform:scale(.94)}}
+
+/* Compact Android PiP presentation */
+body.native-pip dialog.md.call-full{inset:0;width:100%;height:100%;max-width:none;max-height:none;border-radius:0}
+body.native-pip dialog.md.call-full .mb{padding:0;gap:0;background:#080e1b}
+body.native-pip .call-head,body.native-pip .call-status,body.native-pip .call-controls,body.native-pip .call-local-wrap{display:none!important}
+body.native-pip .call-stage{position:absolute;inset:0;border:0;border-radius:0}
+body.native-pip .call-remote{object-fit:cover}
+body.native-pip .call-paused .av{width:60px;height:60px}
+body.native-pip .call-paused b{font-size:12px}
