@@ -2,6 +2,10 @@ package com.bellygram.app
 
 import android.Manifest
 import android.app.Activity
+import android.app.PictureInPictureParams
+import android.content.Intent
+import android.content.res.Configuration
+import android.util.Rational
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
@@ -43,6 +47,10 @@ class MainActivity : Activity() {
         Manifest.permission.RECORD_AUDIO
     )
     private var fileCallback: android.webkit.ValueCallback<Array<android.net.Uri>>? = null
+    @Volatile private var callActive = false
+    @Volatile private var videoCallActive = false
+    @Volatile private var callPeer = ""
+    @Volatile private var callMedia = "audio"
     private val appHost by lazy { getString(R.string.app_host) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -141,9 +149,32 @@ class MainActivity : Activity() {
                 if (android.os.Build.VERSION.SDK_INT >= 31) am.clearCommunicationDevice() else am.isSpeakerphoneOn = false
                 am.mode = android.media.AudioManager.MODE_NORMAL
             }
+            @android.webkit.JavascriptInterface fun setCallState(active: Boolean, video: Boolean, peer: String) {
+                callActive = active
+                videoCallActive = active && video
+                callPeer = if (active) peer else ""
+                callMedia = if (video) "video" else "audio"
+                val i = Intent(this@MainActivity, CallService::class.java)
+                    .setAction(CallService.ACTION_CALL_STATE)
+                    .putExtra("active", active)
+                    .putExtra("video", video)
+                    .putExtra("peer", callPeer)
+                    .putExtra("media", callMedia)
+                if (active) ContextCompat.startForegroundService(this@MainActivity, i)
+                else startService(i)
+            }
+            @android.webkit.JavascriptInterface fun minimizeCall() {
+                runOnUiThread {
+                    if (videoCallActive && android.os.Build.VERSION.SDK_INT >= 26) {
+                        enterCallPictureInPicture()
+                    } else {
+                        moveTaskToBack(true)
+                    }
+                }
+            }
             @android.webkit.JavascriptInterface fun setToken(t: String) {
                 getSharedPreferences("bg", MODE_PRIVATE).edit().putString("t", t).apply()
-                val i = android.content.Intent(this@MainActivity, CallService::class.java)
+                val i = Intent(this@MainActivity, CallService::class.java)
                 if (t.isEmpty()) stopService(i) else ContextCompat.startForegroundService(this@MainActivity, i)
             }
         }, "BellygramNative")
@@ -157,6 +188,29 @@ class MainActivity : Activity() {
             if (android.os.Build.VERSION.SDK_INT >= 29) getSystemService(android.app.DownloadManager::class.java).enqueue(r)
         }
         webView.loadUrl("https://$appHost/")
+    }
+
+    private fun enterCallPictureInPicture() {
+        if (android.os.Build.VERSION.SDK_INT < 26 || !videoCallActive) return
+        try {
+            val builder = PictureInPictureParams.Builder().setAspectRatio(Rational(9, 16))
+            if (android.os.Build.VERSION.SDK_INT >= 31) builder.setAutoEnterEnabled(true)
+            setPictureInPictureParams(builder.build())
+            enterPictureInPictureMode(builder.build())
+        } catch (_: Exception) { moveTaskToBack(true) }
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (videoCallActive && android.os.Build.VERSION.SDK_INT >= 26) enterCallPictureInPicture()
+    }
+
+    override fun onPictureInPictureModeChanged(inPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(inPictureInPictureMode, newConfig)
+        if (::webView.isInitialized) webView.evaluateJavascript(
+            "document.body.classList.toggle('native-pip', " + inPictureInPictureMode + ")",
+            null
+        )
     }
 
     private fun hideSplash() {
@@ -362,6 +416,13 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (callActive && callPeer.isNotEmpty()) {
+            val end = Intent(this, CallService::class.java)
+                .setAction(CallService.ACTION_END_CALL)
+                .putExtra("peer", callPeer)
+                .putExtra("media", callMedia)
+            startService(end)
+        }
         if (::webView.isInitialized) webView.destroy()
         super.onDestroy()
     }
