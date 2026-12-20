@@ -31,7 +31,7 @@ app.post('/api/register',limit,wrap(async(q,s)=>{const{username,password,dob,cou
 app.post('/api/login',limit,wrap(async(q,s)=>{const u=(await db.query('select * from users where username=$1',[q.body.username])).rows[0];
  if(u&&await bcrypt.compare(String(q.body.password),u.hash)){if(u.deactivated)await db.query('update users set deactivated=false where id=$1',[u.id]);return s.json(token(u.id))}
  s.status(401).json({error:'Wrong username or password'})}));
-app.get('/api/posts',auth,wrap(async(q,s)=>s.json((await db.query(`select p.id,u.username,p.body,p.media,p.created,p.close_only close,p.thumb,
+app.get('/api/posts',auth,wrap(async(q,s)=>s.json((await db.query(`select p.id,u.username,p.body,p.media,p.created,p.close_only close,p.thumb,p.song,
  (select count(*) from likes l where l.post_id=p.id)::int likes,exists(select 1 from likes l where l.post_id=p.id and l.user_id=$1) liked,
  exists(select 1 from saved sv where sv.kind='post' and sv.item_id=p.id and sv.user_id=$1) saved,(select count(*) from comments c where c.post_id=p.id)::int comments
  from posts p join users u on u.id=p.user_id where ${VIS} and not exists(select 1 from user_lists m where m.kind='muted' and m.user_id=$1 and m.target=p.user_id) order by p.id desc limit 50`,[q.uid])).rows)));
