@@ -68,7 +68,7 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
  // ---- stories (24h)
  app.get('/api/stories',auth,wrap(async(q,s)=>s.json((await db.query(`select s.id,s.media,s.thumb,s.close_only,s.song,s.created,u.username,u.avatar from stories s join users u on u.id=s.user_id where s.created>now()-interval '24 hours' and not u.deactivated
   and (s.user_id=$1 or (${blockedSQL('s.user_id')} and (not u.private or exists(select 1 from user_follows f where f.follower=$1 and f.followee=s.user_id and f.approved))
-  and (not s.close_only or exists(select 1 from user_lists c where c.kind='close' and c.user_id=s.user_id and c.target=$1)))) order by (s.user_id=$1) desc,u.username,s.created`,[q.uid])).rows)));
+  and (not s.close_only or exists(select 1 from user_lists c where c.kind='close' and c.user_id=s.user_id and c.target=$1)))) order by (s.user_id=$1) desc,u.username,s.created desc`,[q.uid])).rows)));
  app.delete('/api/stories/:id',auth,wrap(async(q,s)=>{const r=await db.query('delete from stories where id=$1 and (user_id=$2 or $3::boolean) returning media',[parseInt(q.params.id)||0,q.uid,await isAdmin(q.uid)]);r.rows.forEach(x=>rm(x.media));s.json({})}));
  const sweep=async()=>{try{(await db.query("delete from stories where created<now()-interval '24 hours' returning media")).rows.forEach(x=>rm(x.media));await db.query("delete from notes where created<now()-interval '24 hours'")}catch(e){console.error('sweep',e.message)}};
  setTimeout(sweep,3000);setInterval(sweep,600000).unref();
