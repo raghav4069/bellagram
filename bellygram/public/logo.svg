@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Bellygram">
-<defs>
- <linearGradient id="bg" x1="8" y1="4" x2="118" y2="124" gradientUnits="userSpaceOnUse"><stop stop-color="#152b4b"/><stop offset=".55" stop-color="#17213f"/><stop offset="1" stop-color="#30234f"/></linearGradient>
- <linearGradient id="orb" x1="22" y1="20" x2="103" y2="106" gradientUnits="userSpaceOnUse"><stop stop-color="#c8f6ff"/><stop offset=".42" stop-color="#7dd8ff"/><stop offset=".76" stop-color="#9c9aff"/><stop offset="1" stop-color="#d3aaff"/></linearGradient>
- <linearGradient id="tail" x1="75" y1="77" x2="108" y2="112" gradientUnits="userSpaceOnUse"><stop stop-color="#9cecff"/><stop offset="1" stop-color="#a99aff"/></linearGradient>
- <filter id="shadow" x="8" y="8" width="112" height="112" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5"/></filter>
-</defs>
-<rect x="4" y="4" width="120" height="120" rx="36" fill="url(#bg)"/>
-<rect x="10" y="10" width="108" height="108" rx="31" fill="none" stroke="#d8edff" stroke-opacity=".2"/>
-<path d="M32 43c0-9 7-16 16-16h34c13 0 23 10 23 23v19c0 13-10 23-23 23H57l-19 15V92c-4-4-6-10-6-16V43Z" fill="#7fdcff" opacity=".24" filter="url(#shadow)"/>
-<path d="M29 42c0-9 7-16 16-16h38c13 0 23 10 23 23v17c0 13-10 23-23 23H55l-20 16V89c-4-4-6-10-6-16V42Z" fill="url(#orb)"/>
-<path d="M50 45h21c15 0 25 9 25 23S86 91 71 91H50V45Zm16 33h5c7 0 11-4 11-10s-4-10-11-10h-5v20Z" fill="#172442"/>
-<path d="m77 88 16 20 1-19" fill="url(#tail)"/>
-<circle cx="91" cy="31" r="6" fill="#f3fbff"/>
-<path d="m91 17 2.1 7 7 2.1-7 2.1-2.1 7-2.1-7-7-2.1 7-2.1 2.1-7Z" fill="#fff" opacity=".9"/>
+  <defs>
+    <linearGradient id="tile" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#101d31"/>
+      <stop offset="1" stop-color="#080f1d"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="30" y1="23" x2="99" y2="105" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b9f7d2"/>
+      <stop offset=".52" stop-color="#62dfa6"/>
+      <stop offset="1" stop-color="#20b978"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="34" fill="url(#tile)"/>
+  <rect x="5" y="5" width="118" height="118" rx="33" fill="none" stroke="#d9ffec" stroke-opacity=".12"/>
+  <path fill="url(#mark)" fill-rule="evenodd" d="M35 23h17v30c6-7 14-11 25-11 19 0 32 14 32 34s-14 34-34 34c-16 0-28-8-33-21l-17 14V23h10Zm42 69c10 0 16-7 16-16s-6-16-16-16-17 7-17 16 7 16 17 16Z"/>
 </svg>
