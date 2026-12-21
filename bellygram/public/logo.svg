@@ -1,16 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Bellygram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Bellygram green B logo">
   <defs>
-    <linearGradient id="tile" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#101d31"/>
-      <stop offset="1" stop-color="#080f1d"/>
+    <linearGradient id="greenB" x1="28" y1="16" x2="101" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9AF5BD"/>
+      <stop offset=".48" stop-color="#43D889"/>
+      <stop offset="1" stop-color="#16A765"/>
     </linearGradient>
-    <linearGradient id="mark" x1="30" y1="23" x2="99" y2="105" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#b9f7d2"/>
-      <stop offset=".52" stop-color="#62dfa6"/>
-      <stop offset="1" stop-color="#20b978"/>
-    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.12 0 0 0 0 0.85 0 0 0 0 0.48 0 0 0 .24 0" result="glow"/>
+      <feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
   </defs>
-  <rect x="4" y="4" width="120" height="120" rx="34" fill="url(#tile)"/>
-  <rect x="5" y="5" width="118" height="118" rx="33" fill="none" stroke="#d9ffec" stroke-opacity=".12"/>
-  <path fill="url(#mark)" fill-rule="evenodd" d="M35 23h17v30c6-7 14-11 25-11 19 0 32 14 32 34s-14 34-34 34c-16 0-28-8-33-21l-17 14V23h10Zm42 69c10 0 16-7 16-16s-6-16-16-16-17 7-17 16 7 16 17 16Z"/>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="#101b27"/>
+  <rect x="5" y="5" width="118" height="118" rx="29" fill="none" stroke="#ffffff" stroke-opacity=".08"/>
+  <text x="64" y="101" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="105" font-weight="800" letter-spacing="-7" fill="url(#greenB)" filter="url(#softGlow)">B</text>
 </svg>
