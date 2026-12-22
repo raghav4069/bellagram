@@ -286,7 +286,17 @@ const toggle=(on,fn)=>{const b=h('button',{className:'tg'+(on?' on':''),role:'sw
  b.onclick=async()=>{const n=!on;b.classList.toggle('on',n);b.setAttribute('aria-checked',n);try{await fn(n);on=n}catch{b.classList.toggle('on',on);b.setAttribute('aria-checked',on)}};return b};
 const save=async(k,val)=>{S=await api('settings',{[k]:val});ME.settings=S;prefs()};
 const srow=(t,sub,ctl)=>h('div',{className:'sr'},h('div',{},h('div',{className:'st'},t),sub?h('div',{className:'ss'},sub):null),ctl);
-const radios=(name,opts,cur,fn)=>h('div',{className:'sbox'},opts.map(([val,label,sub])=>h('label',{className:'rd'},h('div',{},h('div',{className:'st'},label),sub?h('div',{className:'ss'},sub):null),h('input',{type:'radio',name,checked:val==cur,onchange:()=>fn(val).catch(()=>{})}))));
+const radios=(name,opts,cur,fn)=>h('div',{className:'sbox'},
+  opts.map(([val,label,sub])=>
+   h('label',{className:'rd'},
+    h('div',{},
+     h('div',{className:'st'},label),
+     sub?h('div',{className:'ss'},sub):null
+    ),
+    h('input',{type:'radio',name,checked:val==cur,onchange:()=>fn(val).catch(()=>{})})
+   )
+  )
+ );
 function listPanel(kind,title,desc,empty){const box=h('div'),res=h('div'),q=h('input',{className:'inp',placeholder:'Search people'});let cur=[],t;
  const row=(n,on)=>h('div',{className:'lrow'},av(n,'md'),h('div',{className:'grow'},h('b',{},n)),h('button',{className:on?'btn':'btn pri',onclick:async()=>{await api(`lists/${kind}/${n}`,{});await load()}},on?'Remove':kind=='blocked'?'Block':'Add'));
  async function find(){const us=await api('search?q='+encodeURIComponent(q.value.trim()));res.replaceChildren(...us.map(u=>row(u.username,cur.includes(u.username))))}
