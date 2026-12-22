@@ -171,3 +171,17 @@ dialog.md.appearance-setup{width:min(420px,calc(100vw - 28px));max-width:420px;b
 /* Notes use the same translucent glass surface in the editor and viewer. */
 dialog.md.note-full{background:color-mix(in srgb,var(--sec) 58%,transparent)!important;color:var(--fg);backdrop-filter:blur(30px) saturate(165%);-webkit-backdrop-filter:blur(30px) saturate(165%);border:1px solid color-mix(in srgb,var(--fg) 16%,transparent)}
 .note-full .mb{background:color-mix(in srgb,var(--sec) 42%,transparent)!important;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+
+/* Admin panel — restrained glass console */
+.admin-wrap{max-width:1040px;margin:0 auto;padding:22px 16px 48px}
+.admin-hero{padding:22px;border:1px solid var(--line);border-radius:24px;background:color-mix(in srgb,var(--sec) 70%,transparent);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:0 16px 48px #0002}
+.admin-kicker{font-size:10px;letter-spacing:.18em;font-weight:800;opacity:.62}
+.admin-hero h2{font-size:27px;margin:8px 0}.admin-hero p{margin:0;color:var(--mut);font-size:13px;line-height:1.5}
+.admin-tabs{display:flex;gap:8px;margin:18px 0 14px;padding:5px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--sec) 60%,transparent);backdrop-filter:blur(18px)}
+.admin-tab{flex:1;min-height:42px;border:0;border-radius:12px;background:transparent;color:inherit;font-weight:700}.admin-tab.active{background:var(--pri);color:#fff;box-shadow:0 5px 18px #0002}
+.admin-content{min-width:0}.admin-search{width:100%;margin-bottom:12px}.admin-list{display:grid;gap:10px}
+.admin-row,.admin-report{min-width:0;padding:13px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--sec) 64%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.admin-row{display:flex;align-items:center;gap:12px}.admin-user-main{flex:1;min-width:0}.admin-user-main>b{overflow-wrap:anywhere}.admin-user-meta,.admin-report-by{font-size:11px;opacity:.68;margin-top:4px}.admin-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.admin-tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;background:#8b93a326;border:1px solid #8b93a34a}.admin-tag-owner{background:#688cff24;border-color:#688cff55}.admin-tag-open{background:#f59e0b20;border-color:#f59e0b55}.admin-tag-done{background:#22c55e20;border-color:#22c55e55}
+.admin-view{white-space:nowrap}.admin-report-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.admin-report p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:12px 0}.admin-loading{padding:22px;text-align:center;opacity:.65}
+@media(max-width:520px){.admin-wrap{padding:14px 10px 32px}.admin-hero{padding:18px}.admin-row{flex-wrap:wrap}.admin-view{margin-left:auto}.admin-tabs{position:sticky;top:8px;z-index:3}.admin-report{padding:12px}}
