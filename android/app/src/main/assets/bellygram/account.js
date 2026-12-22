@@ -9,7 +9,7 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
  const find=async n=>(await db.query('select id from users where username=$1',[String(n)])).rows[0];
  const follows=async(a,b)=>(await db.query('select 1 from user_follows where follower=$1 and followee=$2 and approved',[a,b])).rowCount>0;
 
- app.get('/api/me',auth,wrap(async(q,s)=>s.json((await db.query('select username,bio,private,settings,created,avatar from users where id=$1',[q.uid])).rows[0])));
+ app.get('/api/me',auth,wrap(async(q,s)=>s.json((await db.query('select username,bio,private,settings,created,avatar,is_admin from users where id=$1',[q.uid])).rows[0])));
  app.post('/api/settings',auth,wrap(async(q,s)=>{const patch={};
   for(const[k,v]of Object.entries(q.body||{})){if(!SCHEMA[k]||!SCHEMA[k](v))return s.status(400).json({error:'Invalid setting: '+k});patch[k]=k=='hiddenWords'?[...new Set(v.map(w=>w.trim().toLowerCase()).filter(Boolean))]:v}
   const r=await db.query("update users set settings=settings||$2::jsonb where id=$1 returning settings",[q.uid,JSON.stringify(patch)]);s.json(r.rows[0].settings)}));
@@ -72,6 +72,23 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
   s.json([...posts,...reels])}));
  app.get('/api/activity/comments',auth,wrap(async(q,s)=>s.json((await db.query('select c.id,c.body,c.created,u.username owner from comments c join posts p on p.id=c.post_id join users u on u.id=p.user_id where c.user_id=$1 order by c.id desc limit 100',[q.uid])).rows)));
  app.get('/api/activity/posts',auth,wrap(async(q,s)=>s.json((await db.query('select id,media,body,created from posts where user_id=$1 order by id desc limit 200',[q.uid])).rows)));
+
+
+ const requireAdmin=(q,s,n)=>{db.query('select is_admin from users where id=$1',[q.uid]).then(r=>r.rows[0]?.is_admin?n():s.status(403).json({error:'Admin access required'})).catch(n)};
+ app.get('/api/admin/users',auth,requireAdmin,wrap(async(q,s)=>{
+  const term=String(q.query.q||'').trim().slice(0,50);
+  const r=await db.query("select id,username,bio,avatar,created,is_admin,deactivated from users where ($1='' or username ilike '%'||$1||'%') order by created desc limit 100",[term]);
+  s.json(r.rows)
+ }));
+ app.get('/api/admin/reports',auth,requireAdmin,wrap(async(q,s)=>{
+  const r=await db.query("select r.id,r.body,r.created,r.status,r.reviewed_at,u.username reporter from reports r left join users u on u.id=r.user_id order by case when r.status='open' then 0 else 1 end,r.id desc limit 200");
+  s.json(r.rows)
+ }));
+ app.post('/api/admin/reports/:id/review',auth,requireAdmin,wrap(async(q,s)=>{
+  const r=await db.query("update reports set status='reviewed',reviewed_at=now() where id=$1 returning id,status,reviewed_at",[q.params.id]);
+  if(!r.rowCount)return s.status(404).json({error:'Report not found'});
+  s.json(r.rows[0])
+ }));
 
  app.post('/api/report',auth,wrap(async(q,s)=>{const body=String(q.body.body||'').trim().slice(0,2000);if(body.length<5)return s.status(400).json({error:'Describe the problem in a few words'});
   await db.query('insert into reports(user_id,body) values($1,$2)',[q.uid,body]);s.status(201).json({ok:true})}));
