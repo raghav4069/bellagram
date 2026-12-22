@@ -78,7 +78,7 @@ function buildShell(){
 function toggleMore(e){e?.stopPropagation();if($('#mm')){closeMore();return}
  const dark=document.documentElement.dataset.a=='dark',item=(i,t,fn)=>h('button',{className:'mi',onclick:()=>{closeMore();fn()}},ic(i,20),t);
  document.body.append(h('div',{id:'mm',className:'mm',onclick:e=>e.stopPropagation()},item('settings','Settings',()=>{spanel=null;go('settings')}),item('activity','Your activity',()=>go('activity')),item('bookmark','Saved',()=>go('saved')),
-  item(dark?'sun':'moon','Switch appearance',toggleAppearance),item('report','Report a problem',reportDlg),h('hr'),item('switch','Switch accounts',switchDlg),item('logout','Log out',logout)));$('#sb').classList.add('open')}
+  item(dark?'sun':'moon','Switch appearance',toggleAppearance),...(ME.is_admin?[item('settings','Admin panel',()=>{adminTab='users';go('admin')})]:[]),item('report','Report a problem',reportDlg),h('hr'),item('switch','Switch accounts',switchDlg),item('logout','Log out',logout)));$('#sb').classList.add('open')}
 function closeMore(){$('#mm')?.remove();$('#sb')?.classList.remove('open')}
 document.addEventListener('click',e=>{if($('#mm')&&!e.target.closest('#mm'))closeMore()});
 function toggleAppearance(){const n=document.documentElement.dataset.a=='dark'?'light':'dark';localStorage.appearance=document.documentElement.dataset.a=n}
@@ -115,7 +115,7 @@ function switchDlg(){const err=h('div',{className:'err'}),u=h('input',{className
 const prefs=()=>document.documentElement.classList.toggle('rm',!!S.reduceMotion);
 function go(v,fromBack=false){if(v=='create'){createDlg();return}if(!fromBack&&v!==view){window.__bgRouteStack=window.__bgRouteStack||[];window.__bgRouteStack.push(view)}closeMore();view=v;document.documentElement.classList.toggle('reels-active',v=='reels');
  document.querySelectorAll('.sb [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==v&&(v!='me'||!pu||pu==me)));
- const m=$('#view');m.className=v=='settings'?'flush':'';m.replaceChildren();scrollTo(0,0);({home,search,reels,chat,notif:notifs,me:profile,settings,activity,saved})[v]()}
+ const m=$('#view');m.className=v=='settings'?'flush':'';m.replaceChildren();scrollTo(0,0);({home,search,reels,chat,notif:notifs,me:profile,settings,activity,saved,admin})[v]()}
 const isVid=m=>!!m&&/mp4|webm$/.test(m);
 const reelDescription=t=>{const words=String(t||'').trim().split(/\s+/);return words.length>=4?words.slice(0,3).join(' ')+'…':String(t||'')};
 function followBtn(n,on=false,after,req=false){const lab=r=>r.following?'Following':r.requested?'Requested':'Follow',b=h('button',{className:on||req?'btn':'btn pri',onclick:async()=>{try{const r=await api(`people/${n}/follow`,{});b.textContent=lab(r);b.className=r.following||r.requested?'btn':'btn pri';after?.()}catch{}}},on?'Following':req?'Requested':'Follow');return b}
@@ -421,6 +421,53 @@ function settings(){const id=spanel||(isDesk()?'edit':null);spanel=id;
  const left=h('div',{className:'setl'},h('h2',{},'Settings'),GROUPS.map(([g,items])=>[h('div',{className:'sg'},g),items.map(([k,t])=>h('button',{className:'sl'+(k==id?' on':''),onclick:()=>{spanel=k;go('settings')}},ic(({edit:'me',notifs:'heart',privacy:'lock',close:'check',blocked:'lock',messages:'chat',comments:'comment',restricted:'lock',hidden:'report',muted:'moon',counts:'heart',access:'settings'})[k]||'settings',19),h('span',{},t)))])),
  right=h('div',{className:'setr'},h('button',{className:'btn back',onclick:()=>{spanel=null;go('settings')}},ic('back',18),' Settings'));
  if(id)right.append(PANEL[id]());$('#view').append(h('div',{className:'set'+(id&&!isDesk()?' pane':'')},left,right))}
+
+
+/* ---------- admin panel ---------- */
+let adminTab='users',adminSearchTimer;
+async function admin(){
+ if(!ME.is_admin){go('home');return}
+ const root=h('div',{className:'admin-wrap'});
+ const heading=h('div',{className:'admin-hero'},h('div',{className:'admin-kicker'},'BELLYGRAM CONTROL'),h('h2',{},'Admin panel'),h('p',{},'Review accounts and community reports. Admin tools are restricted to authorized accounts.'));
+ const tabs=h('div',{className:'admin-tabs'});
+ const content=h('div',{className:'admin-content'});
+ const search=h('input',{className:'inp admin-search',placeholder:'Search users by username…',autocomplete:'off'});
+ const userList=h('div',{className:'admin-list'});
+ const reportList=h('div',{className:'admin-list'});
+ const tab=(key,label)=>h('button',{className:'admin-tab'+(adminTab===key?' active':''),onclick:()=>{adminTab=key;draw()}},label);
+ async function loadUsers(){
+  userList.replaceChildren(h('div',{className:'admin-loading'},'Loading users…'));
+  try{
+   const users=await api('admin/users?q='+encodeURIComponent(search.value.trim()));
+   userList.replaceChildren(...(users.length?users.map(u=>{
+    const meta=h('div',{className:'admin-user-meta'},'Joined '+new Date(u.created).toLocaleDateString());
+    const tags=h('div',{className:'admin-tags'},u.is_admin?h('span',{className:'admin-tag admin-tag-owner'},'Admin'):null,u.deactivated?h('span',{className:'admin-tag'},'Deactivated'):null);
+    return h('div',{className:'admin-row'},av(u.username,'md'),h('div',{className:'admin-user-main'},h('b',{},u.username),meta,tags),h('button',{className:'btn admin-view',onclick:()=>{pu=u.username;go('me')}},'View profile'));
+   }):[h('div',{className:'empty'},'No matching users found.')]));
+  }catch(e){userList.replaceChildren(h('div',{className:'empty'},e.error||'Could not load users.'))}
+ }
+ async function loadReports(){
+  reportList.replaceChildren(h('div',{className:'admin-loading'},'Loading reports…'));
+  try{
+   const reports=await api('admin/reports');
+   reportList.replaceChildren(...(reports.length?reports.map(r=>{
+    const status=h('span',{className:'admin-tag '+(r.status==='reviewed'?'admin-tag-done':'admin-tag-open')},r.status==='reviewed'?'Reviewed':'Needs review');
+    const row=h('article',{className:'admin-report'},h('div',{className:'admin-report-top'},h('b',{},'Report #'+r.id),status),h('div',{className:'admin-report-by'},'From @'+(r.reporter||'deleted user')+' · '+new Date(r.created).toLocaleString()),h('p',{},r.body));
+    if(r.status!=='reviewed')row.append(h('button',{className:'btn pri',onclick:async()=>{try{await api('admin/reports/'+r.id+'/review',{});loadReports()}catch(e){alert(e.error||'Could not update report')}}},'Mark reviewed'));
+    return row;
+   }):[h('div',{className:'empty'},'No reports have been submitted.')]));
+  }catch(e){reportList.replaceChildren(h('div',{className:'empty'},e.error||'Could not load reports.'))}
+ }
+ function draw(){
+  tabs.replaceChildren(tab('users','All users'),tab('reports','All user reports'));
+  content.replaceChildren();
+  if(adminTab==='users'){
+   search.hidden=false;content.append(search,userList);loadUsers();
+  }else{search.hidden=true;content.append(reportList);loadReports()}
+ }
+ search.oninput=()=>{clearTimeout(adminSearchTimer);adminSearchTimer=setTimeout(loadUsers,250)};
+ root.append(heading,tabs,content);$('#view').append(root);draw();
+}
 
 /* ---------- your activity / saved ---------- */
 let asec='inter',atab='likes';
