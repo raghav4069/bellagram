@@ -335,7 +335,7 @@ async function admin(){
  if(!ME.is_admin){go('home');return}
  const root=h('div',{className:'admin-wrap'});
  const heading=h('div',{className:'admin-hero'},h('div',{className:'admin-kicker'},'BELLYGRAM CONTROL'),h('h2',{},'Admin panel'),h('p',{},'Review accounts and community reports. Admin tools are restricted to authorized accounts.'));
- const tabs=h('div',{className:'admin-tabs'}),content=h('div',{className:'admin-content');
+ const tabs=h('div',{className:'admin-tabs'}),content=h('div',{className:'admin-content'});
  const search=h('input',{className:'inp admin-search',placeholder:'Search users by username…',autocomplete:'off'});
  const userList=h('div',{className:'admin-list'}),reportList=h('div',{className:'admin-list'});
  const tab=(key,label)=>h('button',{className:'admin-tab'+(adminTab===key?' active':''),onclick:()=>{adminTab=key;draw()}},label);
