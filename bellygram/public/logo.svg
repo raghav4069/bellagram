@@ -1,17 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Bellygram green B logo">
-  <defs>
-    <linearGradient id="greenB" x1="28" y1="16" x2="101" y2="112" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#9AF5BD"/>
-      <stop offset=".48" stop-color="#43D889"/>
-      <stop offset="1" stop-color="#16A765"/>
-    </linearGradient>
-    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
-      <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.12 0 0 0 0 0.85 0 0 0 0 0.48 0 0 0 .24 0" result="glow"/>
-      <feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-  </defs>
-  <rect x="4" y="4" width="120" height="120" rx="30" fill="#101b27"/>
-  <rect x="5" y="5" width="118" height="118" rx="29" fill="none" stroke="#ffffff" stroke-opacity=".08"/>
-  <text x="64" y="101" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="105" font-weight="800" letter-spacing="-7" fill="url(#greenB)" filter="url(#softGlow)">B</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5ffeb"/><stop offset=".5" stop-color="#55df82"/><stop offset="1" stop-color="#078b50"/></linearGradient><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d6ffe3"/></linearGradient></defs>
+<rect x="4" y="4" width="120" height="120" rx="34" fill="#092218"/>
+<path d="M25 24h48c23 0 37 13 37 34 0 12-5 21-14 27 11 5 17 14 17 26v3H25z" fill="url(#g)"/>
+<path d="M42 43h29c9 0 14 5 14 13 0 7-5 12-13 13l-18 2v31H42z" fill="#17432c"/>
+<path d="M38 70 94 48 74 100 62 82 50 91z" fill="url(#p)" stroke="#e5ffeb" stroke-width="2" stroke-linejoin="round"/>
+<path d="m62 82 32-34" fill="none" stroke="#8df0aa" stroke-width="3" stroke-linecap="round"/>
+<path d="M14 93c18 20 79 18 101-17" fill="none" stroke="#a9f4c2" stroke-width="4" stroke-linecap="round"/>
+<circle cx="100" cy="23" r="5" fill="#d6ffe4"/></svg>
