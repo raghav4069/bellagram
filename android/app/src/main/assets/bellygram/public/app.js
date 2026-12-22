@@ -275,16 +275,7 @@ async function profile(){const name=pu||me,v=$('#view');let p;
   tabs,p.locked?h('div',{className:'empty'},ic('lock',44),h('h3',{style:'margin-top:8px'},'This account is private'),'Follow this account to see their photos and videos.'):h('div',{style:'padding-top:4px'},grid)));
  if(!p.locked)drawGrid()}
 
-/* ---------- create post ---------- */
-function createDlg(){let file;const prev=h('div'),cap=h('textarea',{className:'inp',placeholder:'Write a caption\u2026',maxLength:2000,hidden:true}),err=h('div',{className:'err'}),close=h('input',{type:'checkbox',style:'width:20px;height:20px'}),
- inp=h('input',{type:'file',accept:'image/*,video/*',hidden:true}),drop=h('label',{className:'drop'},ic('create',56),h('div',{style:'font-size:18px'},'Drag photos and videos here'),h('span',{className:'btn pri'},'Select from computer'),inp),
- cfRow=h('label',{className:'rd',hidden:true},h('span',{},'Close friends only'),close),share=h('button',{className:'btn pri full',hidden:true},'Share');
- const pick=f=>{if(f&&f.size>50e6){err.textContent='That file is too large (max 50 MB).';return}err.textContent='';file=f;prev.replaceChildren(f?h(f.type.startsWith('video')?'video':'img',{src:URL.createObjectURL(f),controls:true}):'');drop.hidden=!!f;cap.hidden=cfRow.hidden=share.hidden=!f};
- songSearchRow.append(songSearch,h('button',{className:'btn',onclick:async()=>{const q=songSearch.value.trim();if(!q)return;try{const l=await api('music/search?q='+encodeURIComponent(q));songResults.replaceChildren(...(l.length?l.map(x=>h('button',{className:'spotify-result',onclick:()=>{song.value=x.url;songPreview.src=x.url;songPreview.hidden=false;songPreview.play().catch(()=>{});songResults.replaceChildren(h('div',{className:'ok'},'Selected: '+x.title+' · '+x.artist))}},h('img',{src:x.image,alt:''}),h('span',{},h('b',{},x.title),h('small',{},x.artist)))):[h('div',{className:'mut sm'},'No music previews found.')])}catch(e){err.textContent=e.error||'Music search is unavailable'}}},'Search'),songResults,songPreview);
- inp.onchange=()=>pick(inp.files[0]);drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.preventDefault();pick(e.dataTransfer.files[0])};
- share.onclick=async()=>{share.disabled=true;const fd=new FormData();fd.set('body',cap.value);if(close.checked)fd.set('close','1');if(file)fd.set('media',file);
-  try{await api('posts',fd);d.close();pu='';go('me')}catch(e){err.textContent=e.error||'Could not share. Add a photo, video or caption.';share.disabled=false}};
- const d=modal([h('div',{className:'mt'},'Create new post'),drop,prev,cap,cfRow,err,share,h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')],'wide')}
+/* ---------- legacy create-post dialog removed; createDlg(kind) below handles post, reel and story ---------- */
 
 /* ---------- settings ---------- */
 let spanel=null;
