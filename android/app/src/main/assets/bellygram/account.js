@@ -74,7 +74,16 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
  app.get('/api/activity/posts',auth,wrap(async(q,s)=>s.json((await db.query('select id,media,body,created from posts where user_id=$1 order by id desc limit 200',[q.uid])).rows)));
 
 
- const requireAdmin=(q,s,n)=>{db.query('select is_admin from users where id=$1',[q.uid]).then(r=>r.rows[0]?.is_admin?n():s.status(403).json({error:'Admin access required'})).catch(n)};
+ const requireAdmin=async(q,s,n)=>{
+  try {
+    const r=await db.query('select is_admin from users where id=$1',[q.uid]);
+    if(!r.rows[0]?.is_admin)return s.status(403).json({error:'Admin access required'});
+    n();
+  } catch(e) {
+    console.error('Admin authorization failed:',e);
+    return s.status(500).json({error:'Unable to verify admin access'});
+  }
+};
  app.get('/api/admin/users',auth,requireAdmin,wrap(async(q,s)=>{
   const term=String(q.query.q||'').trim().slice(0,50);
   const r=await db.query("select id,username,bio,avatar,created,is_admin,deactivated from users where ($1='' or username ilike '%'||$1||'%') order by created desc limit 100",[term]);
