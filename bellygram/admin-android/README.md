@@ -23,7 +23,7 @@ export ADMIN_PORT=4000
 node server.js
 ```
 
-The environment must provide `DATABASE_URL` and either `ADMIN_JWT_SECRET` or an existing `JWT_SECRET` of at least 32 characters. Do not put secrets in this repository.
+The environment must provide `DATABASE_URL`, `ADMIN_SETUP_SECRET` (at least 24 characters), and either `ADMIN_JWT_SECRET` or an existing `JWT_SECRET` of at least 32 characters. Keep all secrets in the local `.env` only. The one-time setup key is required in the app during first-account creation; it prevents an unknown visitor to the public tunnel from claiming the admin account first. After the first account is created, setup remains closed even if the key is reused.
 
 The API expects the existing Cloudflare Tunnel for `abellygram.toxic.qzz.io` to forward HTTPS traffic to local port 4000. Check that tunnel configuration before using the app.
 
