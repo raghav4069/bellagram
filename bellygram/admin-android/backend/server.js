@@ -1,10 +1,11 @@
 'use strict';
 const express = require('express');
+const { timingSafeEqual } = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { Pool } = require('pg');
 
-const { DATABASE_URL, ADMIN_JWT_SECRET, JWT_SECRET, ADMIN_PORT = 4000 } = process.env;
+const { DATABASE_URL, ADMIN_JWT_SECRET, ADMIN_SETUP_SECRET, JWT_SECRET, ADMIN_PORT = 4000 } = process.env;
 const SECRET = ADMIN_JWT_SECRET || JWT_SECRET;
 if (!DATABASE_URL) throw new Error('DATABASE_URL is required');
 if (!SECRET || SECRET.length < 32) throw new Error('Set ADMIN_JWT_SECRET (32+ characters) or JWT_SECRET');
@@ -66,9 +67,13 @@ app.get('/health', asyncRoute(async (_req, res) => {
 }));
 app.get('/api/admin/setup-status', asyncRoute(async (_req, res) => {
   const r = await db.query('SELECT 1 FROM bellygram_admin_accounts WHERE id = 1');
-  res.json({ configured: r.rowCount === 1 });
+  res.json({ configured: r.rowCount === 1, setupAvailable: Boolean(ADMIN_SETUP_SECRET && ADMIN_SETUP_SECRET.length >= 24) });
 }));
 app.post('/api/admin/setup', asyncRoute(async (req, res) => {
+  if (!ADMIN_SETUP_SECRET || ADMIN_SETUP_SECRET.length < 24) return res.status(503).json({ error: 'First-admin setup is locked until ADMIN_SETUP_SECRET is configured on the server.' });
+  const suppliedKey = Buffer.from(String(req.body.setupKey || ''));
+  const expectedKey = Buffer.from(ADMIN_SETUP_SECRET);
+  if (suppliedKey.length !== expectedKey.length || !timingSafeEqual(suppliedKey, expectedKey)) return res.status(403).json({ error: 'Invalid one-time setup key.' });
   const username = String(req.body.username || '').trim();
   const password = String(req.body.password || '');
   if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) return res.status(400).json({ error: 'Username must be 3–32 letters, numbers, dots, underscores or hyphens.' });
