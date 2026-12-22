@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d1c"><title>Bellygram Admin</title>
+<style>
+:root{color-scheme:dark;--bg:#080d1c;--panel:rgba(20,30,55,.72);--line:rgba(180,205,255,.14);--muted:#9eacc9;--blue:#79a9ff;--cyan:#70d8ed}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,system-ui,-apple-system,sans-serif;color:#f4f7ff;background:radial-gradient(ellipse at 20% 0%,#1a3157 0,transparent 45%),radial-gradient(ellipse at 100% 80%,#172c4c 0,transparent 38%),var(--bg);padding:28px 18px 40px}
+main{max-width:520px;margin:0 auto}.brand{display:flex;align-items:center;gap:12px;margin:22px 0 34px}.mark{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#8bc5ff,#536df6);color:#08142b;font-weight:900;font-size:21px;box-shadow:0 10px 32px #537df544}.brand strong{font-size:18px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.panel{border:1px solid var(--line);background:linear-gradient(145deg,rgba(34,49,80,.78),rgba(13,21,40,.76));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-radius:26px;padding:25px;box-shadow:0 22px 65px #0006}
+h1{font-size:27px;letter-spacing:-.8px;margin:0 0 9px}p{color:var(--muted);line-height:1.55;font-size:14px;margin:0 0 22px}
+label{display:block;font-size:12px;color:#c7d3ec;margin:16px 0 8px}input{width:100%;height:51px;border-radius:14px;border:1px solid var(--line);background:#071022aa;color:white;padding:0 15px;font-size:15px;outline:none}input:focus{border-color:#79a9ff88;box-shadow:0 0 0 3px #79a9ff18}
+button{width:100%;height:51px;border:0;border-radius:15px;background:linear-gradient(110deg,#78baff,#7788ff);color:#08142a;font-size:15px;font-weight:750;margin-top:21px}button:disabled{opacity:.55}
+.note{font-size:12px;color:var(--muted);margin-top:17px;line-height:1.5}.error{color:#ff9da9;font-size:13px;margin-top:14px}.success{color:#8ee2cb;font-size:13px;margin-top:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}.stat{padding:19px;border:1px solid var(--line);background:#0b152a88;border-radius:19px}.stat span{font-size:12px;color:var(--muted)}.stat b{display:block;font-size:28px;margin-top:8px;letter-spacing:-1px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.pill{font-size:11px;border:1px solid #7db6ff44;color:#a9ceff;border-radius:99px;padding:7px 10px}.logout{width:auto;height:auto;margin:0;padding:10px 14px;background:#ffffff10;color:#dce7ff;border:1px solid var(--line);font-size:12px}
+.hidden{display:none!important}
+</style>
+</head>
+<body><main>
+<div class="brand"><div class="mark">B</div><div><strong>Bellygram Admin</strong><small>Private control centre</small></div></div>
+<section id="auth" class="panel">
+<h1 id="heading">Welcome back</h1><p id="subheading">Sign in to manage your Bellygram platform.</p>
+<form id="form" autocomplete="on">
+<label for="username">Admin username</label><input id="username" autocomplete="username" minlength="3" maxlength="32" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="10" required>
+<div id="confirmWrap" class="hidden"><label for="confirm">Confirm password</label><input id="confirm" type="password" autocomplete="new-password" minlength="10"></div>
+<button id="submit" type="submit">Sign in</button>
+</form><div id="message" role="status"></div>
+<div id="setupNote" class="note hidden">This is the one-time first-admin setup. After the first account is created, registration closes permanently.</div>
+<div class="note">Protected connection · Passwords are securely hashed on the server.</div>
+</section>
+<section id="dashboard" class="panel hidden">
+<div class="top"><div><span class="pill">ADMIN SESSION</span><h1 style="margin-top:15px">Overview</h1><p style="margin:6px 0 0">Platform activity at a glance.</p></div><button id="logout" class="logout">Sign out</button></div>
+<div class="grid">
+<div class="stat"><span>Members</span><b id="users">—</b></div>
+<div class="stat"><span>Posts</span><b id="posts">—</b></div>
+<div class="stat"><span>Reels</span><b id="reels">—</b></div>
+<div class="stat"><span>Stories</span><b id="stories">—</b></div>
+</div><div id="dashMessage" class="note">Live counts from the Bellygram database.</div>
+</section>
+</main>
+<script>
+const API='https://abellygram.toxic.qzz.io';
+const $=id=>document.getElementById(id);
+let token=sessionStorage.getItem('bg_admin_token')||'';
+function showError(t){$('message').className='error';$('message').textContent=t}
+function showAuth(setup){$('auth').classList.remove('hidden');$('dashboard').classList.add('hidden');$('heading').textContent=setup?'Create the first admin':'Welcome back';$('subheading').textContent=setup?'Create the only administrator account for this Bellygram instance.':'Sign in to manage your Bellygram platform.';$('confirmWrap').classList.toggle('hidden',!setup);$('setupNote').classList.toggle('hidden',!setup);$('submit').textContent=setup?'Create admin account':'Sign in';$('password').autocomplete=setup?'new-password':'current-password';$('message').textContent='';$('message').className=''}
+async function request(path,options={}){const r=await fetch(API+path,{...options,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Request failed');return d}
+async function loadDashboard(){try{const d=await request('/api/admin/stats');for(const k of ['users','posts','reels','stories'])$(k).textContent=Number(d[k]).toLocaleString();$('auth').classList.add('hidden');$('dashboard').classList.remove('hidden')}catch(e){token='';sessionStorage.removeItem('bg_admin_token');showAuth(false);showError(e.message)}}
+async function boot(){if(token)return loadDashboard();try{const s=await request('/api/admin/setup-status');showAuth(!s.configured)}catch(e){showAuth(false);showError('Cannot reach the admin server. Check your connection and try again.')}}
+$('form').addEventListener('submit',async e=>{e.preventDefault();const setup=!$('confirmWrap').classList.contains('hidden');const username=$('username').value.trim(),password=$('password').value;if(setup&&password!==$('confirm').value)return showError('Passwords do not match.');$('submit').disabled=true;$('message').textContent='Connecting securely…';try{const d=await request(setup?'/api/admin/setup':'/api/admin/login',{method:'POST',body:JSON.stringify({username,password})});token=d.token;sessionStorage.setItem('bg_admin_token',token);$('message').className='success';$('message').textContent=setup?'Admin account created. Registration is now closed.':'Signed in.';await loadDashboard()}catch(err){showError(err.message)}finally{$('submit').disabled=false}});
+$('logout').addEventListener('click',()=>{token='';sessionStorage.removeItem('bg_admin_token');showAuth(false)});
+boot();
+</script>
+</body></html>
