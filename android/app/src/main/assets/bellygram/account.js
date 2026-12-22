@@ -86,7 +86,7 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
 };
  app.get('/api/admin/users',auth,requireAdmin,wrap(async(q,s)=>{
   const term=String(q.query.q||'').trim().slice(0,50);
-  const r=await db.query("select id,username,bio,avatar,created,is_admin,deactivated from users where ($1='' or username ilike '%'||$1||'%') order by created desc limit 100",[term]);
+  const r=await db.query("select id,username,bio,avatar,created,is_admin,deactivated,verified_manual from users where ($1='' or username ilike '%'||$1||'%') order by created desc limit 100",[term]);
   s.json(r.rows)
  }));
  app.get('/api/admin/reports',auth,requireAdmin,wrap(async(q,s)=>{
