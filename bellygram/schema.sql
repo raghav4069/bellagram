@@ -47,3 +47,9 @@ create table if not exists reel_reposts(user_id int not null references users on
 alter table posts add column if not exists song text;
 
 alter table stories add column if not exists thumb text;
+
+
+-- Admin report queue state
+alter table reports add column if not exists status text not null default 'open';
+alter table reports add column if not exists reviewed_at timestamptz;
+create index if not exists reports_status_created_idx on reports(status,created desc);
