@@ -330,41 +330,66 @@ function settings(){const id=spanel||(isDesk()?'edit':null);spanel=id;
 
 
 /* ---------- admin panel ---------- */
-let adminTab='users',adminSearchTimer;
+let adminTab='users',adminSearchTimer,adminReportFilter='all';
+function adminConfirm(title,description,confirmLabel,run){
+ const d=modal([h('div',{className:'mt'},title),h('p',{className:'mut',style:'text-align:center;line-height:1.5'},description),
+  h('button',{className:'btn danger full',onclick:async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Please wait…';try{await run();d.close()}catch(err){b.disabled=false;b.textContent=confirmLabel;const msg=d.querySelector('.admin-confirm-error');msg.textContent=err.error||'Action failed'}}},confirmLabel),
+  h('div',{className:'err admin-confirm-error','aria-live':'polite'}),
+  h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')],'admin-confirm');
+ return d;
+}
+function adminUserMenu(u,refresh){
+ const d=modal([h('div',{className:'admin-menu-head'},av(u.username,'md'),h('div',{className:'admin-user-main'},h('b',{},u.username),h('div',{className:'admin-user-meta'},u.is_admin?'Administrator':u.deactivated?'Deactivated account':'User account')),h('button',{className:'ib',title:'Close',onclick:()=>d.close()},ic('close',18)) )],'admin-user-menu');
+ const action=(symbol,label,fn,kind='')=>h('button',{className:'admin-action '+kind,onclick:async()=>{await fn()}},ic(symbol,19),h('span',{},label));
+ const items=[];
+ items.push(action('me','View profile',()=>{d.close();pu=u.username;go('me')}));
+ if(!u.is_admin){
+  items.push(action('check','Give blue tick',async()=>{d.close();const c=adminConfirm('Give blue tick?','This will manually verify @'+u.username+'.','Confirm',async()=>{await api('admin/users/'+encodeURIComponent(u.username)+'/verify',{verified:true});refresh()});}));
+  if(u.verified_manual)items[1]=action('check','Remove blue tick',async()=>{d.close();adminConfirm('Remove blue tick?','Remove manual verification from @'+u.username+'.','Remove',async()=>{await api('admin/users/'+encodeURIComponent(u.username)+'/verify',{verified:false});refresh()})});
+  items.push(action(u.deactivated?'user-check':'user-round-x',u.deactivated?'Reactivate account':'Deactivate account',async()=>{d.close();adminConfirm(u.deactivated?'Reactivate account?':'Deactivate account?',u.deactivated?'Allow @'+u.username+' to use Bellygram again.':'Temporarily deactivate @'+u.username+'.','Confirm',async()=>{await api('admin/users/'+encodeURIComponent(u.username)+(u.deactivated?'/reactivate':'/deactivate'),{});refresh()})}));
+  items.push(h('div',{className:'admin-menu-divider'}));
+  items.push(action('trash','Delete account',async()=>{d.close();adminConfirm('Permanently delete account?','This permanently deletes @'+u.username+' and their associated account content. This cannot be undone.','Delete account',async()=>{await api('admin/users/'+encodeURIComponent(u.username),null,'DELETE');refresh()})},'danger'));
+ }else items.push(h('div',{className:'admin-menu-note'},'Admin accounts are protected from these account actions.'));
+ d.querySelector('.mb').append(...items,h('button',{className:'btn full admin-menu-close',onclick:()=>d.close()},'Close'));
+}
 async function admin(){
  if(!ME.is_admin){go('home');return}
  const root=h('div',{className:'admin-wrap'});
- const heading=h('div',{className:'admin-hero'},h('div',{className:'admin-kicker'},'BELLYGRAM CONTROL'),h('h2',{},'Admin panel'),h('p',{},'Review accounts and community reports. Admin tools are restricted to authorized accounts.'));
+ const heading=h('div',{className:'admin-hero'},h('div',{className:'admin-kicker'},'BELLYGRAM CONTROL'),h('h2',{},'Admin panel'),h('p',{},'Manage accounts and review reports submitted by users.'));
  const tabs=h('div',{className:'admin-tabs'}),content=h('div',{className:'admin-content'});
  const search=h('input',{className:'inp admin-search',placeholder:'Search users by username…',autocomplete:'off'});
- const userList=h('div',{className:'admin-list'}),reportList=h('div',{className:'admin-list'});
+ const userList=h('div',{className:'admin-list'}),reportList=h('div',{className:'admin-list'}),reportTools=h('div',{className:'admin-report-tools'});
  const tab=(key,label)=>h('button',{className:'admin-tab'+(adminTab===key?' active':''),onclick:()=>{adminTab=key;draw()}},label);
  async function loadUsers(){
   userList.replaceChildren(h('div',{className:'admin-loading'},'Loading users…'));
   try{const users=await api('admin/users?q='+encodeURIComponent(search.value.trim()));
    userList.replaceChildren(...(users.length?users.map(u=>h('div',{className:'admin-row'},av(u.username,'md'),
     h('div',{className:'admin-user-main'},h('b',{},u.username),h('div',{className:'admin-user-meta'},'Joined '+new Date(u.created).toLocaleDateString()),
-     h('div',{className:'admin-tags'},u.is_admin?h('span',{className:'admin-tag admin-tag-owner'},'Admin'):null,u.deactivated?h('span',{className:'admin-tag'},'Deactivated'):null)),
-    h('button',{className:'btn admin-view',onclick:()=>{pu=u.username;go('me')}},'View profile'))):[h('div',{className:'empty'},'No matching users found.')]));
+     h('div',{className:'admin-tags'},u.is_admin?h('span',{className:'admin-tag admin-tag-owner'},'Admin'):null,u.verified_manual?h('span',{className:'admin-tag admin-tag-verified'},'Verified'):null,u.deactivated?h('span',{className:'admin-tag admin-tag-open'},'Deactivated'):h('span',{className:'admin-tag admin-tag-done'},'Active'))),
+    h('button',{className:'admin-more',title:'Manage '+u.username,'aria-label':'Manage '+u.username,onclick:()=>adminUserMenu(u,loadUsers)},'⋮'))):[h('div',{className:'empty'},'No matching users found.')])); 
   }catch(e){userList.replaceChildren(h('div',{className:'empty'},e.error||'Could not load users.'))}
  }
  async function loadReports(){
   reportList.replaceChildren(h('div',{className:'admin-loading'},'Loading reports…'));
-  try{const reports=await api('admin/reports');
-   reportList.replaceChildren(...(reports.length?reports.map(r=>{const status=h('span',{className:'admin-tag '+(r.status==='reviewed'?'admin-tag-done':'admin-tag-open')},r.status==='reviewed'?'Reviewed':'Needs review');
-    const row=h('article',{className:'admin-report'},h('div',{className:'admin-report-top'},h('b',{},'Report #'+r.id),status),h('div',{className:'admin-report-by'},'From @'+(r.reporter||'deleted user')+' · '+new Date(r.created).toLocaleString()),h('p',{},r.body));
-    if(r.status!=='reviewed')row.append(h('button',{className:'btn pri',onclick:async()=>{try{await api('admin/reports/'+r.id+'/review',{});loadReports()}catch(e){alert(e.error||'Could not update report')}}},'Mark reviewed'));
+  try{const reports=await api('admin/reports'),shown=reports.filter(r=>adminReportFilter==='all'||(adminReportFilter==='open'?r.status!=='reviewed':r.status==='reviewed'));
+   reportList.replaceChildren(...(shown.length?shown.map(r=>{const reviewed=r.status==='reviewed',status=h('span',{className:'admin-tag '+(reviewed?'admin-tag-done':'admin-tag-open')},reviewed?'Reviewed':'Needs review');
+    const row=h('article',{className:'admin-report'},h('div',{className:'admin-report-top'},h('b',{},'Report #'+r.id),status),h('div',{className:'admin-report-by'},'From @'+(r.reporter||'deleted user')+' · '+new Date(r.created).toLocaleString()),h('p',{},r.body),reviewed?h('div',{className:'admin-reviewed-at'},'Reviewed '+(r.reviewed_at?new Date(r.reviewed_at).toLocaleString():'already')):null);
+    if(!reviewed)row.append(h('button',{className:'btn pri admin-review-btn',onclick:async()=>{try{await api('admin/reports/'+r.id+'/review',{});loadReports()}catch(e){alert(e.error||'Could not update report')}}},'Mark reviewed'));
     return row;
-   }):[h('div',{className:'empty'},'No reports have been submitted.')]));
+   }):[h('div',{className:'empty'},adminReportFilter==='all'?'No reports have been submitted.':'No reports in this filter.')]));
   }catch(e){reportList.replaceChildren(h('div',{className:'empty'},e.error||'Could not load reports.'))}
  }
- function draw(){tabs.replaceChildren(tab('users','All users'),tab('reports','All user reports'));content.replaceChildren();
+ function draw(){
+  tabs.replaceChildren(tab('users','All users'),tab('reports','All user reports'));content.replaceChildren();
   if(adminTab==='users'){search.hidden=false;content.append(search,userList);loadUsers()}
-  else{search.hidden=true;content.append(reportList);loadReports()}}
+  else{search.hidden=true;reportTools.replaceChildren(...[['all','All'],['open','Needs review'],['reviewed','Reviewed']].map(([v,label])=>h('button',{className:'admin-filter'+(adminReportFilter===v?' active':''),onclick:()=>{adminReportFilter=v;drawReportsOnly()}},label)),h('button',{className:'admin-refresh',title:'Refresh reports',onclick:loadReports},'↻'));content.append(reportTools,reportList);loadReports()}
+ }
+ function drawReportsOnly(){reportTools.querySelectorAll('.admin-filter').forEach(b=>b.classList.toggle('active',b.textContent==({all:'All',open:'Needs review',reviewed:'Reviewed'})[adminReportFilter]));loadReports()}
  search.oninput=()=>{clearTimeout(adminSearchTimer);adminSearchTimer=setTimeout(loadUsers,250)};
  root.append(heading,tabs,content);$('#view').append(root);draw();
 }
 
+/* ---------- your activity / saved ---------- */
 /* ---------- your activity / saved ---------- */
 let asec='inter',atab='likes';
 async function activity(){const right=h('div',{className:'actr'}),item=(k,t,sub)=>h('button',{className:asec==k?'on':'',onclick:()=>{asec=k;go('activity')}},h('b',{},t),h('span',{},sub));
