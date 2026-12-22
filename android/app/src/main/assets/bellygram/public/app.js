@@ -346,7 +346,7 @@ function adminUserMenu(u,refresh){
  if(!u.is_admin){
   items.push(action('check','Give blue tick',async()=>{d.close();const c=adminConfirm('Give blue tick?','This will manually verify @'+u.username+'.','Confirm',async()=>{await api('admin/users/'+encodeURIComponent(u.username)+'/verify',{verified:true});refresh()});}));
   if(u.verified_manual)items[1]=action('check','Remove blue tick',async()=>{d.close();adminConfirm('Remove blue tick?','Remove manual verification from @'+u.username+'.','Remove',async()=>{await api('admin/users/'+encodeURIComponent(u.username)+'/verify',{verified:false});refresh()})});
-  items.push(action(u.deactivated?'user-check':'user-round-x',u.deactivated?'Reactivate account':'Deactivate account',async()=>{d.close();adminConfirm(u.deactivated?'Reactivate account?':'Deactivate account?',u.deactivated?'Allow @'+u.username+' to use Bellygram again.':'Temporarily deactivate @'+u.username+'.','Confirm',async()=>{await api('admin/users/'+encodeURIComponent(u.username)+(u.deactivated?'/reactivate':'/deactivate'),{});refresh()})}));
+  items.push(action(u.deactivated?'check':'lock',u.deactivated?'Reactivate account':'Deactivate account',async()=>{d.close();adminConfirm(u.deactivated?'Reactivate account?':'Deactivate account?',u.deactivated?'Allow @'+u.username+' to use Bellygram again.':'Temporarily deactivate @'+u.username+'.','Confirm',async()=>{await api('admin/users/'+encodeURIComponent(u.username)+(u.deactivated?'/reactivate':'/deactivate'),{});refresh()})}));
   items.push(h('div',{className:'admin-menu-divider'}));
   items.push(action('trash','Delete account',async()=>{d.close();adminConfirm('Permanently delete account?','This permanently deletes @'+u.username+' and their associated account content. This cannot be undone.','Delete account',async()=>{await api('admin/users/'+encodeURIComponent(u.username),null,'DELETE');refresh()})},'danger'));
  }else items.push(h('div',{className:'admin-menu-note'},'Admin accounts are protected from these account actions.'));
@@ -389,7 +389,6 @@ async function admin(){
  root.append(heading,tabs,content);$('#view').append(root);draw();
 }
 
-/* ---------- your activity / saved ---------- */
 /* ---------- your activity / saved ---------- */
 let asec='inter',atab='likes';
 async function activity(){const right=h('div',{className:'actr'}),item=(k,t,sub)=>h('button',{className:asec==k?'on':'',onclick:()=>{asec=k;go('activity')}},h('b',{},t),h('span',{},sub));
