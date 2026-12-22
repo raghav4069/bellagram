@@ -1,0 +1,16 @@
+const express=require('express'),bcrypt=require('bcryptjs'),jwt=require('jsonwebtoken'),{Pool}=require('pg'),path=require('path');
+const app=express(),db=new Pool({connectionString:process.env.DATABASE_URL});
+const username=process.env.ADMIN_USERNAME,hash=process.env.ADMIN_PASSWORD_HASH,secret=process.env.ADMIN_JWT_SECRET,port=Number(process.env.ADMIN_PORT||4000);
+if(!process.env.DATABASE_URL||!username||!hash||!secret||secret.length<32)throw new Error('Configure DATABASE_URL, ADMIN_USERNAME, ADMIN_PASSWORD_HASH and ADMIN_JWT_SECRET');
+app.disable('x-powered-by');app.use(express.json({limit:'10kb'}));app.use((q,s,n)=>{s.set({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'});n()});
+app.use(express.static(path.join(__dirname,'public')));
+const wrap=f=>(q,s,n)=>Promise.resolve(f(q,s)).catch(n);
+const auth=(q,s,n)=>{try{const token=(q.headers.authorization||'').replace(/^Bearer /,'');const p=jwt.verify(token,secret);if(p.role!=='admin')throw Error();n()}catch{s.status(401).json({error:'Please sign in again'})}};
+const attempts=new Map();
+app.post('/api/login',(q,s)=>{const now=Date.now(),a=attempts.get(q.ip)||{count:0,time:now};if(now-a.time>60000){a.count=0;a.time=now}if(a.count>=6)return s.status(429).json({error:'Too many attempts. Try again in one minute.'});a.count++;attempts.set(q.ip,a);if(q.body?.username!==username||typeof q.body?.password!=='string')return s.status(401).json({error:'Invalid username or password'});bcrypt.compare(q.body.password,hash).then(ok=>ok?s.json({token:jwt.sign({role:'admin'},secret,{expiresIn:'2h'})}):s.status(401).json({error:'Invalid username or password'})).catch(()=>s.status(500).json({error:'Login unavailable'}))});
+app.get('/api/users',auth,wrap(async(q,s)=>{const term=String(q.query.q||'').trim().slice(0,40);const r=await db.query("select id,username,bio,avatar,created,deactivated,private,verified_manual from users where username ilike $1 order by id desc limit 100",['%'+term+'%']);s.json(r.rows)}));
+app.get('/api/users/:id',auth,wrap(async(q,s)=>{const id=Number(q.params.id);if(!Number.isSafeInteger(id))return s.status(400).json({error:'Invalid user id'});const r=await db.query('select id,username,bio,avatar,created,deactivated,private,verified_manual,country from users where id=$1',[id]);if(!r.rowCount)return s.status(404).json({error:'User not found'});const [posts,messages]=await Promise.all([db.query('select count(*)::int n from posts where user_id=$1',[id]),db.query('select count(*)::int n from messages where sender=$1 or recipient=$1',[id])]);s.json({...r.rows[0],postCount:posts.rows[0].n,messageCount:messages.rows[0].n})}));
+app.get('/api/reports',auth,wrap(async(q,s)=>{const r=await db.query('select r.id,r.body,r.created,u.username from reports r join users u on u.id=r.user_id order by r.id desc limit 100');s.json(r.rows)}));
+app.get('/api/session',auth,(q,s)=>s.json({role:'admin',mode:'read-only-support',passwordsVisible:false,impersonation:false}));
+app.use((e,q,s,n)=>{console.error(e);s.status(500).json({error:'Admin request failed'})});
+db.query('select 1').then(()=>app.listen(port,'0.0.0.0',()=>console.log('Bellygram Admin listening on '+port))).catch(e=>{console.error('Admin database check failed',e);process.exit(1)});
