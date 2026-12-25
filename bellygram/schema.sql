@@ -72,3 +72,15 @@ create index if not exists original_media_user_idx on original_media(user_id,cre
 alter table posts add column if not exists sensitive boolean not null default false;
 alter table reels add column if not exists sensitive boolean not null default false;
 alter table stories add column if not exists sensitive boolean not null default false;
+
+
+-- Messaging enhancements: edit history metadata, replies, reactions, pins and polls.
+alter table messages add column if not exists created timestamptz not null default now();
+alter table messages add column if not exists edited_at timestamptz;
+alter table messages add column if not exists reply_to int references messages on delete set null;
+alter table messages add column if not exists message_type text not null default 'text';
+alter table messages add column if not exists media text;
+create table if not exists message_reactions(message_id int not null references messages on delete cascade,user_id int not null references users on delete cascade,emoji text not null,primary key(message_id,user_id,emoji));
+create table if not exists pinned_messages(user_low int not null references users on delete cascade,user_high int not null references users on delete cascade,message_id int not null references messages on delete cascade,created timestamptz not null default now(),primary key(user_low,user_high));
+create table if not exists chat_polls(id bigserial primary key,user_low int not null references users on delete cascade,user_high int not null references users on delete cascade,creator int not null references users on delete cascade,question text not null,options text[] not null,created timestamptz not null default now());
+create table if not exists chat_poll_votes(poll_id bigint not null references chat_polls on delete cascade,user_id int not null references users on delete cascade,choice text not null,created timestamptz not null default now(),primary key(poll_id,user_id));
