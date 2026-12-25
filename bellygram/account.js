@@ -4,7 +4,7 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
  const bool=v=>typeof v=='boolean',oneOf=(...o)=>v=>o.includes(v);
  const SCHEMA={notifLikes:bool,notifFollows:bool,msgFrom:oneOf('everyone','following'),commentsFrom:oneOf('everyone','followers','mutual','off'),
   hideCustom:bool,hideCounts:bool,reduceMotion:bool,
-  tagPolicy:oneOf('everyone','followers_following','following'),mentionPolicy:oneOf('everyone','followers_following','following'),storyResharePolicy:oneOf('everyone','followers_following','following'),shareInMessages:bool,allowDownloads:bool,sensitiveLevel:oneOf('strict','teen','child'),topics:v=>Array.isArray(v)&&v.length<=30&&v.every(x=>typeof x==='string'&&/^[a-z0-9 _-]{1,30}$/i.test(x)),archiveStories:bool,saveOriginalPhotos:bool,language:oneOf('en','hi','fr','raj'),
+  tagPolicy:oneOf('everyone','followers_following','following'),mentionPolicy:oneOf('everyone','followers_following','following'),storyResharePolicy:oneOf('everyone','followers_following','following'),shareInMessages:bool,allowDownloads:bool,sensitiveLevel:oneOf('adult','teen','child'),hideAdultContent:bool,topics:v=>Array.isArray(v)&&v.length<=30&&v.every(x=>typeof x==='string'&&/^[a-z0-9 _-]{1,30}$/i.test(x)),archiveStories:bool,saveOriginalPhotos:bool,language:oneOf('en','hi','fr','raj'),
   hiddenWords:v=>Array.isArray(v)&&v.length<=100&&v.every(w=>typeof w=='string'&&w.length>0&&w.length<=40)};
  const KINDS=['blocked','close','restricted','muted'];
  const find=async n=>(await db.query('select id from users where username=$1',[String(n)])).rows[0];
