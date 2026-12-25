@@ -671,7 +671,7 @@ function noteView(n,done,own=false){
  const preview=h('div',{className:'note-preview',style:'--note-bg:'+(n.bg||NOTE_BG[0])+';background:'+(n.bg||NOTE_BG[0])+' !important;min-height:220px;font-size:clamp(24px,5vw,34px);padding:28px;white-space:pre-wrap;overflow-wrap:anywhere;position:relative'},noteText(n.body),noteBadge(n.body));
  const err=h('div',{className:'err'});
  let d;
- const remove=async()=>{try{await api('notes',null,'DELETE');d.close();done();noteDlg(null,done)}catch(e){err.textContent=e.error||'Could not delete note'}};
+ const remove=async()=>{try{await api('notes',null,'DELETE');d.close();done();window.noteDlg(null,done)}catch(e){err.textContent=e.error||'Could not delete note'}};
  d=modal([preview,spotify,err,
   own?h('button',{className:'btn danger full',onclick:remove},'Delete note'):null,
   h('button',{className:'btn full',onclick:()=>d.close()},'Close')
@@ -680,7 +680,7 @@ function noteView(n,done,own=false){
  d.addEventListener('close',()=>{if(audio){audio.pause();audio.removeAttribute('src')}},{once:true});
  if(audio)audio.play().catch(()=>{});
 }
-function noteDlg(cur,done){
+window.noteDlg = function noteDlg(cur,done){
  const t=h('textarea',{className:'note-editor',placeholder:'Share a thought…',maxLength:60,value:cur?.body||''}),
  song=h('input',{className:'inp',placeholder:'Spotify link or direct MP3/OGG URL (optional)',maxLength:500,value:cur?.song||''}),songSearch=h('input',{className:'inp',placeholder:'Search Spotify to add a song'}),songResults=h('div',{className:'spotify-results'}),audioPreview=h('audio',{controls:true,preload:'none',hidden:true,style:'width:100%'}),songPreview=h('div',{className:'spotify-preview'}),
  err=h('div',{className:'err'});let bg=cur?.bg||NOTE_BG[0],emoji='';
@@ -705,7 +705,7 @@ function noteDlg(cur,done){
 }
 const _chat=chat;chat=async function(){await _chat();const dml=document.querySelector('.dml');if(!dml)return;const row=h('div',{className:'notes-strip'});dml.insertBefore(row,dml.children[1]||null);
  const load=async()=>{let l=[];try{l=await api('notes')}catch{}const mine=l.find(n=>n.username==me);
-  const mineCard=h('div',{className:'note-card mine-note',onclick:()=>mine?noteView(mine,load,true):noteDlg(null,load)},
+  const mineCard=h('div',{className:'note-card mine-note',onclick:()=>mine?noteView(mine,load,true):window.noteDlg(null,load)},
    h('div',{style:'font-size:11px;padding:4px 8px;border-radius:12px;color:#fff;background:'+(mine?mine.bg:'var(--sec)')+' !important;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},mine?noteText(mine.body):'Add note'),mine?noteBadge(mine.body):null,av(me,'md'),h('div',{className:'mut sm'},mine?'Your note':'Add note'));
   const otherCards=l.filter(n=>n.username!=me).map(n=>{if(n.avatar)avatarCache[n.username]=n.avatar;return h('div',{className:'note-card',onclick:()=>noteView(n,load,false)},
    h('div',{title:n.song?'♪ '+n.song:'',style:'font-size:11px;padding:4px 8px;border-radius:12px;color:#fff;background:'+n.bg+' !important;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},noteText(n.body)),noteBadge(n.body),av(n.username,'md'),h('div',{className:'mut sm'},n.username))});
