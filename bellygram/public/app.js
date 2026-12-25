@@ -20,7 +20,7 @@ const avatarCache=Object.create(null);const av=(n,cls='')=>{const e=h('div',{cla
 
 /* ---------- state / api ---------- */
 const store={get accounts(){try{return JSON.parse(localStorage.accounts||'[]')}catch{return[]}},set accounts(v){localStorage.accounts=JSON.stringify(v)}};
-let tok=localStorage.t,me=localStorage.me,view='home',pu='',peer='',ME={},S={},rq={tab:'foryou',platform:'',category:'',search:''},ws,redraw=()=>{};
+let tok=localStorage.t,me=localStorage.me,view='home',adminTab='users',adminSearchTimer=null,pu='',peer='',ME={},S={},rq={tab:'foryou',platform:'',category:'',search:''},ws,redraw=()=>{};
 async function api(p,body,method){const f=body instanceof FormData,r=await fetch('/api/'+p,{method:method||(body?'POST':'GET'),headers:{Authorization:'Bearer '+tok,...(body&&!f&&{'Content-Type':'application/json'})},body:f?body:body&&JSON.stringify(body)}),d=await r.json().catch(()=>({}));
  if(r.status==401&&tok){logout();throw d}if(!r.ok)throw d;return d}
 const post_=async(p,b)=>{const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),d=await r.json().catch(()=>({}));if(!r.ok)throw d;return d};
