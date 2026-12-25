@@ -67,3 +67,8 @@ create table if not exists story_archive(id bigserial primary key,story_id int u
 create index if not exists story_archive_user_idx on story_archive(user_id,archived_at desc);
 create table if not exists original_media(id bigserial primary key,user_id int not null references users on delete cascade,media text not null,kind text not null check(kind in ('post','reel','story')),created timestamptz not null default now());
 create index if not exists original_media_user_idx on original_media(user_id,created desc);
+
+-- User-generated posts and reels can be marked as containing mature (non-explicit) themes.
+alter table posts add column if not exists sensitive boolean not null default false;
+alter table reels add column if not exists sensitive boolean not null default false;
+alter table stories add column if not exists sensitive boolean not null default false;
