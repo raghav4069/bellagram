@@ -1,5 +1,5 @@
 'use strict';
-window.BellygramNative?.setToken(tok||'');
+window.BellygramNative?.setToken(localStorage.getItem('t')||'');
 const linkify=t=>String(t).split(/(https?:\/\/\S+)/).map((x,i)=>i%2?h('a',{href:x,target:x.startsWith(location.origin)?'_self':'_blank',rel:'noopener',style:'text-decoration:underline;color:inherit'},x):x);
 
 /* share sheet: send to friends, add to story, download */
