@@ -13,6 +13,7 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
  app.get('/api/me',auth,wrap(async(q,s)=>s.json((await db.query('select username,bio,private,settings,created,avatar,is_admin from users where id=$1',[q.uid])).rows[0])));
  app.post('/api/settings',auth,wrap(async(q,s)=>{const patch={};
   for(const[k,v]of Object.entries(q.body||{})){if(!SCHEMA[k]||!SCHEMA[k](v))return s.status(400).json({error:'Invalid setting: '+k});patch[k]=k=='hiddenWords'?[...new Set(v.map(w=>w.trim().toLowerCase()).filter(Boolean))]:v}
+  if(patch.sensitiveLevel==='adult'||patch.hideAdultContent===false){const age=(await db.query('select extract(year from age(current_date,dob))::int age from users where id=$1',[q.uid])).rows[0]?.age||0;if(age<18)return s.status(403).json({error:'Mature-theme preferences are only available to adults. Teen and child accounts keep sensitive content hidden.'})}
   const r=await db.query("update users set settings=settings||$2::jsonb where id=$1 returning settings",[q.uid,JSON.stringify(patch)]);s.json(r.rows[0].settings)}));
  app.post('/api/me/private',auth,wrap(async(q,s)=>{if(!bool(q.body.private))return s.status(400).json({error:'Invalid value'});
   await db.query('update users set private=$2 where id=$1',[q.uid,q.body.private]);if(!q.body.private)await db.query('update user_follows set approved=true where followee=$1',[q.uid]);s.json({private:q.body.private})}));
