@@ -15,7 +15,7 @@ module.exports=(app,db,auth,wrap)=>{
  app.post('/api/requests/:name/:action',auth,wrap(async(q,s)=>{const t=await find(q.params.name);if(!t||!['approve','decline'].includes(q.params.action))return s.status(400).json({error:'Bad request'});
   const r=q.params.action=='approve'?await db.query('update user_follows set approved=true where follower=$1 and followee=$2 and not approved',[t.id,q.uid]):await db.query('delete from user_follows where follower=$1 and followee=$2 and not approved',[t.id,q.uid]);
   r.rowCount?s.json({ok:true}):s.status(404).json({error:'No pending request'})}));
- app.get('/api/profile/:name',auth,wrap(async(q,s)=>{const u=(await db.query(`select id,username,bio,private,deactivated,(select count(*) from user_follows where followee=u.id and approved)::int followers,(select count(*) from user_follows where follower=u.id and approved)::int following,
+ app.get('/api/profile/:name',auth,wrap(async(q,s)=>{const u=(await db.query(`select id,username,bio,private,deactivated,(select count(*)::int from user_follows f where f.followee=u.id and f.approved=true) as followers,(select count(*)::int from user_follows f where f.follower=u.id and f.approved=true) as following,
    exists(select 1 from user_follows where follower=$2 and followee=u.id and approved) "isFollowing",exists(select 1 from user_follows where follower=$2 and followee=u.id and not approved) requested from users u where username=$1`,[q.params.name,q.uid])).rows[0];
   if(!u||(u.id!=q.uid&&(u.deactivated||await blockedPair(q.uid,u.id))))return s.status(404).json({error:'User not found'});
   u.locked=u.private&&u.id!=q.uid&&!u.isFollowing;

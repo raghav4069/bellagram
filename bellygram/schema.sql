@@ -53,3 +53,10 @@ alter table stories add column if not exists thumb text;
 alter table reports add column if not exists status text not null default 'open';
 alter table reports add column if not exists reviewed_at timestamptz;
 create index if not exists reports_status_created_idx on reports(status,created desc);
+
+alter table reports add column if not exists target_user_id int references users on delete cascade;
+create index if not exists reports_target_user_idx on reports(target_user_id,created desc);
+create table if not exists verification_requests(id bigserial primary key,user_id int not null references users on delete cascade,applicant_name text not null,description text not null,status text not null default 'pending',review_note text,created timestamptz not null default now(),reviewed_at timestamptz);
+create index if not exists verification_requests_status_idx on verification_requests(status,created desc);
+create table if not exists profile_appeals(id bigserial primary key,user_id int not null references users on delete cascade,reason text not null,status text not null default 'pending',review_note text,created timestamptz not null default now(),reviewed_at timestamptz);
+create index if not exists profile_appeals_status_idx on profile_appeals(status,created desc);
