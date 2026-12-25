@@ -825,3 +825,26 @@ dialog.md.admin-user-menu::backdrop,dialog.md.admin-confirm::backdrop{background
 .admin-metric span{font-size:12px;color:var(--mut)}.admin-metric b{font-size:25px;letter-spacing:-.04em}.glass-range{width:100%;accent-color:var(--pri)}
 
 .chat-message-search{width:clamp(90px,20vw,160px);min-width:80px;padding:8px 10px;font-size:12px;border-radius:12px}
+
+
+/* Long-press message action sheet */
+.bub{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+dialog.md.chat-context-menu{width:min(390px,calc(100% - 28px));max-width:390px;border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);border-radius:26px;background:color-mix(in srgb,var(--sec) 68%,transparent)!important;color:var(--fg);box-shadow:0 26px 90px #0006;backdrop-filter:blur(38px) saturate(180%);-webkit-backdrop-filter:blur(38px) saturate(180%)}
+dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(8px)}
+.chat-context-menu .mb{background:transparent!important;gap:9px;padding:18px}
+.chat-context-head{display:flex;align-items:center;justify-content:space-between;padding:2px 3px 12px;border-bottom:1px solid var(--line);margin-bottom:3px}
+.chat-context-action{width:100%;min-height:46px;display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid color-mix(in srgb,var(--fg) 8%,transparent);border-radius:15px;background:color-mix(in srgb,var(--fg) 5%,transparent);color:var(--fg);font:600 14px inherit;text-align:left}
+.chat-context-action:active{background:color-mix(in srgb,var(--pri) 18%,transparent);transform:scale(.99)}
+.chat-context-action.danger{color:#ef5555;background:#ef44440c;border-color:#ef44442b}
+.chat-message-tools{display:none!important}
+/* App icon picker in Accessibility */
+.app-logo-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;margin-top:12px}
+.app-logo-choice{display:grid;justify-items:center;gap:8px;padding:12px 8px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--sec) 70%,transparent);color:var(--fg);font-size:12px;font-weight:650;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.app-logo-choice.active{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 12%,var(--sec));box-shadow:0 0 0 1px color-mix(in srgb,var(--pri) 35%,transparent),0 10px 28px #0002}
+.app-logo-preview{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;font-size:0;background-size:cover;box-shadow:0 8px 22px #0002}
+.app-logo-preview.logo-classic{background:linear-gradient(145deg,#79a7ff,#7958ee)}
+.app-logo-preview.logo-orbit{background:radial-gradient(circle at 75% 25%,#fff 0 5%,transparent 6%),radial-gradient(circle,#111c35 48%,#8ab4ff 50% 60%,#c4a7ff 62% 68%,#111c35 70%)}
+.app-logo-preview.logo-petal{background:radial-gradient(ellipse at 50% 25%,#ff9bc8 0 20%,transparent 22%),radial-gradient(ellipse at 50% 75%,#ff9bc8 0 20%,transparent 22%),radial-gradient(ellipse at 25% 50%,#ff9bc8 0 20%,transparent 22%),radial-gradient(ellipse at 75% 50%,#ff9bc8 0 20%,transparent 22%),#241b35}
+.app-logo-preview.logo-prism{background:conic-gradient(from 30deg,#74d7ff 0 33%,#ff91c6 0 66%,#9b8cff 0)}
+.app-logo-preview.logo-mono{background:linear-gradient(145deg,#fff,#dce1eb);border:1px solid #9aa3b4}
+.app-logo-check{font-size:11px;color:var(--pri);min-height:13px}
