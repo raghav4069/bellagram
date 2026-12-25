@@ -20,7 +20,7 @@ async function messageRequests(open,reload){const list=h('div'),d=modal([h('div'
   h('button',{className:'btn pri',onclick:async()=>{await api(url,{});d.close();open(x.username)}},'Accept'),h('button',{className:'btn',onclick:async()=>{await api(url,null,'DELETE');load();reload()}},'Delete'))}):[h('div',{className:'empty'},h('h3',{},'No message requests yet'),'Messages from people you don’t follow appear here.')]))};load()}
 
 /* Instagram-style note editor with free music search */
-noteDlg=(cur,done)=>{let bg=cur?.bg||'#262a30',song=cur?.song||'';
+window.noteDlg=(cur,done)=>{let bg=cur?.bg||'#262a30',song=cur?.song||'';
  const t=h('textarea',{className:'ig-text',placeholder:'Today’s vibe…',maxLength:56,value:noteText(cur?.body||'')}),badge=h('span',{className:'note-badge'},(cur?.body||'').includes(SEP)?cur.body.split(SEP)[0]:''),bubble=h('div',{className:'ig-bubble'},badge,t),paint=()=>bubble.style.background=bg;
  const colors=h('div',{className:'note-colors',hidden:true},['#262a30',...NOTE_BG].map(c=>h('button',{style:'background:'+c,onclick:()=>{bg=c;paint()}})));
  const emojis=h('div',{className:'ig-emojis',hidden:true},EMOJI.map(e=>h('button',{onclick:()=>{badge.textContent=badge.textContent===e?'':e}},e)));
