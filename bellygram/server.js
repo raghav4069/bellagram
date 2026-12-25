@@ -29,7 +29,7 @@ app.post('/api/register',limit,wrap(async(q,s)=>{const{username,password,dob,cou
  const r=await db.query('insert into users(username,hash,dob,country) values($1,$2,$3,$4) on conflict do nothing returning id',[username,await bcrypt.hash(password,12),dob,country]);
  r.rows[0]?s.status(201).json(token(r.rows[0].id)):s.status(409).json({error:'Username taken'})}));
 app.post('/api/login',limit,wrap(async(q,s)=>{const u=(await db.query('select * from users where username=$1',[q.body.username])).rows[0];
- if(u&&await bcrypt.compare(String(q.body.password),u.hash)){if(u.deactivated)await db.query('update users set deactivated=false where id=$1',[u.id]);return s.json(token(u.id))}
+ if(u&&await bcrypt.compare(String(q.body.password),u.hash)){if(u.deactivated)await db.query('update users set deactivated=false where id=$1',[u.id]);await db.query('insert into login_events(user_id,ip,user_agent) values($1,$2,$3)',[u.id,String(q.headers['x-forwarded-for']||q.ip||'').split(',')[0].slice(0,80),String(q.headers['user-agent']||'').slice(0,300)]);return s.json(token(u.id))}
  s.status(401).json({error:'Wrong username or password'})}));
 app.get('/api/posts',auth,wrap(async(q,s)=>s.json((await db.query(`select p.id,u.username,p.body,p.media,p.created,p.close_only close,p.thumb,p.song,
  (select count(*) from likes l where l.post_id=p.id)::int likes,exists(select 1 from likes l where l.post_id=p.id and l.user_id=$1) liked,
@@ -49,8 +49,9 @@ app.post('/api/messages/:name',auth,wrap(async(q,s)=>{const body=String(q.body.b
  if(blocked.rowCount)return s.status(403).json({error:'You cannot message this person'});
  const pref=(await db.query('select settings from users where id=$1',[to.id])).rows[0].settings;
  if(pref.msgFrom==='following'&&!(await db.query('select 1 from user_follows where follower=$1 and followee=$2 and approved',[to.id,q.uid])).rowCount)return s.status(403).json({error:'This person is not accepting messages from you'});
- await db.query('insert into messages(sender,recipient,body) values($1,$2,$3)',[q.uid,to.id,body]);
- sockets.get(to.id)?.forEach(w=>w.send('message'));s.status(201).json({ok:true})}));
+ const replyTo=Number(q.body.replyTo)||null;if(replyTo){const valid=await db.query('select 1 from messages where id=$1 and ((sender=$2 and recipient=$3) or (sender=$3 and recipient=$2))',[replyTo,q.uid,to.id]);if(!valid.rowCount)return s.status(400).json({error:'Reply target is unavailable'})}
+ const sent=await db.query('insert into messages(sender,recipient,body,reply_to) values($1,$2,$3,$4) returning id',[q.uid,to.id,body,replyTo]);
+ sockets.get(to.id)?.forEach(w=>w.send('message'));s.status(201).json({ok:true,id:sent.rows[0].id})}));
 require('./messaging')(app,db,auth,wrap);require('./discover')(app,db,auth,wrap,sockets);require('./social')(app,db,auth,wrap);require('./account')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./growth')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});
 app.use((e,q,s,n)=>{console.error(e.message);s.status(e.status||500).json({error:'Request failed'})});
 new WebSocketServer({server,path:'/ws',maxPayload:65536}).on('connection',w=>{const t=setTimeout(()=>w.close(),5000);let uid=null;
