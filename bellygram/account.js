@@ -87,6 +87,7 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
     return s.status(500).json({error:'Unable to verify admin access'});
   }
 };
+ const audit=async(uid,action,target,details={})=>db.query('insert into admin_audit(admin_id,action,target,details) values($1,$2,$3,$4::jsonb)',[uid,action,String(target||''),JSON.stringify(details)]);
  app.post('/api/admin/users/:name/verify',auth,requireAdmin,wrap(async(q,s)=>{
   if(typeof q.body.verified!=='boolean')return s.status(400).json({error:'Invalid verification value'});
   const r=await db.query('update users set verified_manual=$2 where username=$1 and not is_admin returning username,verified_manual',[q.params.name,q.body.verified]);
@@ -115,7 +116,7 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
  app.post('/api/admin/reports/:id/review',auth,requireAdmin,wrap(async(q,s)=>{
   const r=await db.query("update reports set status='reviewed',reviewed_at=now() where id=$1 returning id,status,reviewed_at",[q.params.id]);
   if(!r.rowCount)return s.status(404).json({error:'Report not found'});
-  s.json(r.rows[0])
+  await audit(q.uid,'review_report','report #'+q.params.id);s.json(r.rows[0])
  }));
 
 
@@ -130,10 +131,10 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
 
 
  app.get('/api/admin/verification',auth,requireAdmin,wrap(async(q,s)=>s.json((await db.query("select v.id,v.applicant_name,v.description,v.status,v.created,u.username from verification_requests v join users u on u.id=v.user_id order by case when v.status='pending' then 0 else 1 end,v.id desc limit 200")).rows)));
- app.post('/api/admin/verification/:id/:action',auth,requireAdmin,wrap(async(q,s)=>{if(!['accept','decline'].includes(q.params.action))return s.status(400).json({error:'Invalid decision'});const r=await db.query("update verification_requests set status=$2,reviewed_at=now() where id=$1 and status='pending' returning id,user_id,status",[q.params.id,q.params.action==='accept'?'accepted':'declined']);if(!r.rowCount)return s.status(404).json({error:'Pending application not found'});if(q.params.action==='accept')await db.query('update users set verified_manual=true where id=$1',[r.rows[0].user_id]);s.json({id:r.rows[0].id,status:r.rows[0].status})}));
+ app.post('/api/admin/verification/:id/:action',auth,requireAdmin,wrap(async(q,s)=>{if(!['accept','decline'].includes(q.params.action))return s.status(400).json({error:'Invalid decision'});const r=await db.query("update verification_requests set status=$2,reviewed_at=now() where id=$1 and status='pending' returning id,user_id,status",[q.params.id,q.params.action==='accept'?'accepted':'declined']);if(!r.rowCount)return s.status(404).json({error:'Pending application not found'});if(q.params.action==='accept')await db.query('update users set verified_manual=true where id=$1',[r.rows[0].user_id]);await audit(q.uid,'verification_'+q.params.action,'request #'+q.params.id);s.json({id:r.rows[0].id,status:r.rows[0].status})}));
  app.get('/api/admin/risk',auth,requireAdmin,wrap(async(q,s)=>s.json((await db.query("select u.username,count(distinct r.id)::int report_count,least(100,count(distinct r.id)*10)::int risk_level from users u left join reports r on r.target_user_id=u.id where not u.is_admin group by u.id order by risk_level desc,report_count desc,u.username limit 200")).rows)));
  app.get('/api/admin/appeals',auth,requireAdmin,wrap(async(q,s)=>s.json((await db.query("select a.id,a.reason,a.status,a.created,u.username from profile_appeals a join users u on u.id=a.user_id order by case when a.status='pending' then 0 else 1 end,a.id desc limit 200")).rows)));
- app.post('/api/admin/appeals/:id/:action',auth,requireAdmin,wrap(async(q,s)=>{if(!['accept','decline'].includes(q.params.action))return s.status(400).json({error:'Invalid decision'});const r=await db.query("update profile_appeals set status=$2,reviewed_at=now() where id=$1 and status='pending' returning id,status",[q.params.id,q.params.action==='accept'?'accepted':'declined']);if(!r.rowCount)return s.status(404).json({error:'Pending appeal not found'});s.json(r.rows[0])}));
+ app.post('/api/admin/appeals/:id/:action',auth,requireAdmin,wrap(async(q,s)=>{if(!['accept','decline'].includes(q.params.action))return s.status(400).json({error:'Invalid decision'});const r=await db.query("update profile_appeals set status=$2,reviewed_at=now() where id=$1 and status='pending' returning id,status",[q.params.id,q.params.action==='accept'?'accepted':'declined']);if(!r.rowCount)return s.status(404).json({error:'Pending appeal not found'});await audit(q.uid,'appeal_'+q.params.action,'appeal #'+q.params.id);s.json(r.rows[0])}));
 
  app.post('/api/report',auth,wrap(async(q,s)=>{const body=String(q.body.body||'').trim().slice(0,2000);if(body.length<5)return s.status(400).json({error:'Describe the problem in a few words'});
   await db.query('insert into reports(user_id,body) values($1,$2)',[q.uid,body]);s.status(201).json({ok:true})}));
