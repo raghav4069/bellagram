@@ -1,6 +1,19 @@
 const QR=require('qrcode'),multer=require('multer'),crypto=require('crypto'),bcrypt=require('bcryptjs');
 module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
- const ADMIN=(process.env.ADMIN_USERNAME||'raghavgaur').toLowerCase(),types={'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp','video/mp4':'.mp4','video/webm':'.webm'};
+ const ADMIN=(process.env.ADMIN_USERNAME||'raghavgaur').toLowerCase(),types={'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp','video/mp4':'.mp4','video/webm':'.webm'
+ // ---- admin dashboard and moderation audit
+ app.get('/api/admin/dashboard',auth,adm,wrap(async(q,s)=>{const [users,reports,appeals,verification,newUsers,logins]=await Promise.all([
+  db.query('select count(*)::int total,count(*) filter(where not deactivated)::int active from users'),
+  db.query("select count(*)::int total,count(*) filter(where status='open')::int pending from reports"),
+  db.query("select count(*)::int pending from profile_appeals where status='pending'"),
+  db.query("select count(*)::int pending from verification_requests where status='pending'"),
+  db.query("select count(*)::int total from users where created>now()-interval '7 days'"),
+  db.query("select count(*)::int total from login_events where created>now()-interval '24 hours'")
+ ]);s.json({users:users.rows[0],reports:reports.rows[0],appeals:appeals.rows[0],verification:verification.rows[0],newUsers7d:newUsers.rows[0].total,logins24h:logins.rows[0].total})}));
+ app.get('/api/admin/audit',auth,adm,wrap(async(q,s)=>s.json((await db.query('select a.id,a.action,a.target,a.details,a.created,u.username admin from admin_audit a left join users u on u.id=a.admin_id order by a.id desc limit 100')).rows)));
+ app.get('/api/admin/moderation-signals',auth,adm,wrap(async(q,s)=>s.json((await db.query("select u.username,count(r.id)::int reports_received,count(distinct r.user_id)::int distinct_reporters,max(r.created) latest_report from users u join reports r on r.target_user_id=u.id where r.created>now()-interval '30 days' and not u.is_admin group by u.id having count(r.id)>=3 order by reports_received desc limit 100")).rows)));
+};
+
  const up=multer({storage:multer.diskStorage({destination:UPLOAD_DIR,filename:(r,f,cb)=>cb(null,crypto.randomUUID()+types[f.mimetype])}),limits:{fileSize:50e6},fileFilter:(r,f,cb)=>cb(null,!!types[f.mimetype])});
  const rm=m=>m&&fs.unlink(path.join(UPLOAD_DIR,path.basename(m)),()=>{});
  const isAdmin=async uid=>{const r=(await db.query('select is_admin,username from users where id=$1',[uid])).rows[0];if(!r)return false;if(r.is_admin)return true;
@@ -8,6 +21,8 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
  const adm=async(q,s,n)=>{try{if(await isAdmin(q.uid))return n();s.status(403).json({error:'Admins only'})}catch(e){n(e)}};
  const byName=async n=>(await db.query('select id,username,is_admin from users where username=$1',[String(n)])).rows[0];
  const NAME=/^[a-z0-9_]{3,20}$/;
+ const audit=async(uid,action,target,details={})=>db.query('insert into admin_audit(admin_id,action,target,details) values($1,$2,$3,$4::jsonb)',[uid,action,String(target||''),JSON.stringify(details)]);
+
  const blockedSQL=col=>`not exists(select 1 from user_lists b where b.kind='blocked' and ((b.user_id=$1 and b.target=${col}) or (b.user_id=${col} and b.target=$1)))`;
  async function wipe(id){const c=await db.connect();let media=[];try{await c.query('begin');
   media=[...(await c.query('select avatar media from users where id=$1',[id])).rows,...(await c.query('select media,thumb from posts where user_id=$1',[id])).rows,...(await c.query('select media from stories where user_id=$1',[id])).rows,...(await c.query("select ref media,thumb from reels where owner=$1 and platform='bellygram'",[id])).rows].flatMap(x=>[x.media,x.thumb]);
@@ -88,8 +103,8 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
  app.get('/api/admin/users/:name',auth,adm,wrap(async(q,s)=>{const t=await byName(q.params.name);if(!t)return s.status(404).json({error:'User not found'});
   s.json({posts:(await db.query('select id,media,body from posts where user_id=$1 order by id desc limit 50',[t.id])).rows,reels:(await db.query('select id,ref media,title body from reels where owner=$1 order by id desc limit 50',[t.id])).rows,stories:(await db.query("select id,media,close_only from stories where user_id=$1 and created>now()-interval '24 hours' order by id",[t.id])).rows})}));
  app.post('/api/admin/users/:name/username',auth,adm,wrap(async(q,s)=>{const t=await byName(q.params.name);if(!t)return s.status(404).json({error:'User not found'});await rename(t.id,String(q.body.username||'').trim().toLowerCase(),s,t.is_admin)}));
- app.post('/api/admin/users/:name/deactivate',auth,adm,wrap(async(q,s)=>{const t=await byName(q.params.name);if(!t||t.is_admin)return s.status(400).json({error:'Cannot deactivate this account'});await db.query('update users set deactivated=true where id=$1',[t.id]);s.json({})}));
- app.post('/api/admin/users/:name/reactivate',auth,adm,wrap(async(q,s)=>{const t=await byName(q.params.name);if(!t||t.is_admin)return s.status(400).json({error:'Cannot reactivate this account'});await db.query('update users set deactivated=false where id=$1',[t.id]);s.json({})}));
+ app.post('/api/admin/users/:name/deactivate',auth,adm,wrap(async(q,s)=>{const t=await byName(q.params.name);if(!t||t.is_admin)return s.status(400).json({error:'Cannot deactivate this account'});await db.query('update users set deactivated=true where id=$1',[t.id]);await audit(q.uid,'deactivate_account',t.username);s.json({})}));
+ app.post('/api/admin/users/:name/reactivate',auth,adm,wrap(async(q,s)=>{const t=await byName(q.params.name);if(!t||t.is_admin)return s.status(400).json({error:'Cannot reactivate this account'});await db.query('update users set deactivated=false where id=$1',[t.id]);await audit(q.uid,'reactivate_account',t.username);s.json({})}));
  app.delete('/api/admin/posts/:id',auth,adm,wrap(async(q,s)=>{const id=parseInt(q.params.id)||0,r=await db.query('select media,thumb from posts where id=$1',[id]);await db.query('delete from likes where post_id=$1',[id]);await db.query("delete from saved where kind='post' and item_id=$1",[id]);await db.query('delete from posts where id=$1',[id]);r.rows.forEach(x=>{rm(x.media);rm(x.thumb)});s.json({})}));
  app.delete('/api/admin/users/:name',auth,adm,wrap(async(q,s)=>{const t=await byName(q.params.name);if(!t)return s.status(404).json({error:'User not found'});if(t.is_admin)return s.status(400).json({error:'The admin account cannot be deleted'});await wipe(t.id);s.json({})}));
 };
