@@ -383,8 +383,16 @@ async function profile(){const name=pu||me,v=$('#view');let p;
 
 /* ---------- settings ---------- */
 let spanel=null;
-const GROUPS=[['How you use Bellygram',[['edit','Edit profile'],['notifs','Notifications']]],['Who can see your content',[['privacy','Profile privacy'],['close','Close friends'],['blocked','Blocked']]],
- ['How others can interact with you',[['messages','Messages'],['comments','Comments'],['restricted','Restricted'],['hidden','Hidden words']]],['What you see',[['muted','Muted'],['counts','Like counts']]],['Your app and media',[['access','Accessibility'],['account','Account']]]];
+const GROUPS=[
+ ['How you use Bellygram',[['edit','Edit profile','me'],['activity','Your activity','activity'],['notifs','Notifications','heart']]],
+ ['Who can see your content',[['privacy','Profile privacy','lock'],['close','Close friends','check'],['blocked','Blocked','lock'],['story','Story, live and location','heart']]],
+ ['How others can interact with you',[['messages','Messages and story replies','chat'],['tags','Tags and mentions','me'],['comments','Comments','comment'],['sharing','Sharing','switch'],['restricted','Restricted','lock'],['hidden','Hidden words','report']]],
+ ['What you see',[['muted','Muted','moon'],['content','Content preferences','settings'],['counts','Like and share counts','heart'],['subscriptions','Creator subscriptions','check']]],
+ ['Your app and media',[['archive','Archiving and downloading','bookmark'],['access','Accessibility','settings'],['appearance','Switch appearance','sun'],['language','Language','settings'],['permissions','App website permissions','lock']]],
+ ['Family Centre',[['family','Supervision for Teen Accounts','lock']]],
+ ['For professionals',[['professional','Profile type and tools','activity'],['verified','Meta Verified','check']]],
+ ['More info and support',[['qr','QR code','open'],['help','Help','report'],['status','Profile status','check'],['report','Report a problem','report'],['more','More','menu'],['logout','Log out','logout']]]
+];
 const isDesk=()=>matchMedia('(min-width:900px)').matches;
 const toggle=(on,fn)=>{const b=h('button',{className:'tg'+(on?' on':''),role:'switch',title:'Toggle'},h('i'));b.setAttribute('aria-checked',on);
  b.onclick=async()=>{const n=!on;b.classList.toggle('on',n);b.setAttribute('aria-checked',n);try{await fn(n);on=n}catch{b.classList.toggle('on',on);b.setAttribute('aria-checked',on)}};return b};
@@ -416,22 +424,44 @@ const PANEL={
    h('div',{style:'font-weight:600;margin-bottom:6px'},'Custom words and phrases'),h('div',{style:'display:flex;gap:8px'},inp,h('button',{className:'btn pri',onclick:add},'Add')),list)},
  counts(){return h('div',{},h('h3',{},'Like counts'),h('div',{className:'sbox'},srow('Hide like counts','Hide like totals on posts and reels you see.',toggle(!!S.hideCounts,v=>save('hideCounts',v)))))},
  account(){const pw=h('input',{className:'inp',inputType:'password',type:'password',placeholder:'Enter your account password'}),msg=h('div',{className:'err'});return h('div',{},h('h3',{},'Account'),h('div',{className:'mut sm'},'Permanently delete your Bellygram account and its content. Your password is required.'),pw,msg,h('button',{className:'btn danger full',onclick:()=>confirmDlg('Delete your account permanently?','This cannot be undone. Enter your account password to confirm.','Continue',async()=>{try{await api('me/delete',{password:pw.value});delete localStorage.t;delete localStorage.me;location.reload()}catch(e){msg.textContent=e.error||'Could not delete account'}})},'Delete account'))},
- access(){const themes=['instagram','rose','ocean','forest','sunset','lavender','midnight','glass'];const names={instagram:'Instagram',rose:'Rose',ocean:'Ocean',forest:'Forest',sunset:'Sunset',lavender:'Lavender',midnight:'Midnight',glass:'Arctic Glass'};const current=localStorage.bellyTheme||'ocean';const apply=t=>{document.documentElement.dataset.theme=t;localStorage.bellyTheme=t};return h('div',{},h('h3',{},'Accessibility'),h('div',{className:'sbox'},srow('Reduce motion','Turn off animations and smooth scrolling.',toggle(!!S.reduceMotion,v=>save('reduceMotion',v)))),h('h3',{},'App theme'),h('div',{className:'theme-grid'},themes.map(t=>h('button',{className:'theme-choice'+(current==t?' active':''),onclick:()=>{apply(t);go('settings')}},h('span',{className:'theme-swatch theme-'+t}),h('span',{},names[t])))),h('button',{className:'btn',style:'margin-top:12px',onclick:()=>{apply('ocean');go('settings')}},'Reset theme'))}};
-function settings(){const id=spanel||(isDesk()?'edit':null);spanel=id;
- const left=h('div',{className:'setl'},h('h2',{},'Settings'),GROUPS.map(([g,items])=>[h('div',{className:'sg'},g),items.map(([k,t])=>h('button',{className:'sl'+(k==id?' on':''),onclick:()=>{spanel=k;go('settings')}},ic(({edit:'me',notifs:'heart',privacy:'lock',close:'check',blocked:'lock',messages:'chat',comments:'comment',restricted:'lock',hidden:'report',muted:'moon',counts:'heart',access:'settings'})[k]||'settings',19),h('span',{},t)))])),
- right=h('div',{className:'setr'},h('button',{className:'btn back',onclick:()=>{spanel=null;go('settings')}},ic('back',18),' Settings'));
- if(id)right.append(PANEL[id]());$('#view').append(h('div',{className:'set'+(id&&!isDesk()?' pane':'')},left,right))}
+ access(){return h('div',{},h('h3',{},'Accessibility'),h('div',{className:'sbox'},srow('Reduce motion','Turn off decorative transitions and smooth scrolling.',toggle(!!S.reduceMotion,v=>save('reduceMotion',v))),srow('Use device text scaling','Bellygram follows your device or browser text-size settings.',h('span',{className:'mut sm'},'Device setting'))))};
 
-
-/* ---------- admin panel ---------- */
-let adminTab='users',adminSearchTimer,adminReportFilter='all';
-function adminConfirm(title,description,confirmLabel,run){
- const d=modal([h('div',{className:'mt'},title),h('p',{className:'mut',style:'text-align:center;line-height:1.5'},description),
-  h('button',{className:'btn danger full',onclick:async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Please wait…';try{await run();d.close()}catch(err){b.disabled=false;b.textContent=confirmLabel;const msg=d.querySelector('.admin-confirm-error');msg.textContent=err.error||'Action failed'}}},confirmLabel),
-  h('div',{className:'err admin-confirm-error','aria-live':'polite'}),
-  h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')],'admin-confirm');
- return d;
+function comingSoon(id){
+ const info={
+ story:['Story, live and location','Control story audiences, live visibility and location sharing. These story-specific privacy controls are not active in Bellygram yet.',['Hide story from selected people','Choose who can reply to your stories','Manage live visibility','Review location sharing']],
+ tags:['Tags and mentions','Manage how other people can tag or mention you. Tagging and mention controls are not yet implemented in Bellygram.',['Allow tags from','Allow mentions from','Manually approve tags']],
+ sharing:['Sharing','Choose how your posts and reels can be reshared. These sharing controls are not active yet.',['Allow resharing to stories','Allow sharing in messages','Allow downloads']],
+ content:['Content preferences','Personalize what appears in your feed and discovery. These ranking controls are not active yet.',['Sensitive content controls','Suggested content','Topics you are interested in']],
+ subscriptions:['Creator subscriptions','Creator subscription tools are not available in Bellygram yet.',['Manage subscriptions','Subscription activity']],
+ archive:['Archiving and downloading','Bellygram does not yet provide a private story archive or automatic media export. Your uploaded posts remain in your account.',['Save stories to archive','Save original photos','Download your information']],
+ language:['Language','The current Bellygram interface is available in English. Additional interface languages are planned.',['App language: English']],
+ permissions:['App website permissions','Bellygram uses permissions provided by your browser or Android WebView. Change camera, microphone, photos and notification access in device or browser settings.',['Camera and microphone','Photos and videos','Notifications','Location']],
+ family:['Supervision for Teen Accounts','Bellygram does not currently offer a connected parent or guardian supervision dashboard. Keep your account private if you want to approve followers, and use Block or Report for unwanted interactions.',['Account privacy','Blocked accounts','Report a problem']],
+ professional:['Profile type and tools','Professional creator and business account tools are not available yet. Your standard Bellygram profile remains active.',['Creator account','Business account','Insights']],
+ verified:['Meta Verified','Bellygram does not offer Meta Verified or paid verification. Avoid third parties claiming they can verify a Bellygram account.',['Verification status: Not available']],
+ qr:['QR code','A shareable Bellygram profile QR code is not available yet. You can share your profile username with friends.',['Your username: @'+me]],
+ help:['Help','Find help with account access, posting, reels, messages and privacy. For an app problem, use Report a problem so the team can review it.',['Account and login help','Posting and sharing help','Privacy and safety help']],
+ status:['Profile status','Your profile is active. Bellygram does not yet have an automated recommendation or policy-status dashboard.',['Profile status: Active','Recommendation eligibility: Not available']]
+ };
+ const [title,desc,items]=info[id]||['Settings','This setting is not available yet.',['Coming soon']];
+ return h('div',{className:'settings-coming'},h('div',{className:'settings-panel-icon'},ic(({story:'heart',tags:'me',sharing:'switch',content:'settings',subscriptions:'check',archive:'bookmark',language:'settings',permissions:'lock',family:'lock',professional:'activity',verified:'check',qr:'open',help:'report',status:'check'})[id]||'settings',26)),h('h3',{},title),h('p',{className:'mut'},desc),h('div',{className:'sbox settings-info-list'},items.map(t=>h('div',{className:'sr'},h('div',{className:'st'},t),h('span',{className:'mut sm'},'Not available')))),id==='help'?h('button',{className:'btn pri',onclick:reportDlg},'Report a problem'):null,id==='family'?h('button',{className:'btn',onclick:()=>{spanel='privacy';go('settings')}},'Review profile privacy'):null);
 }
+Object.assign(PANEL,{
+ story:()=>comingSoon('story'),tags:()=>comingSoon('tags'),sharing:()=>comingSoon('sharing'),content:()=>comingSoon('content'),
+ subscriptions:()=>comingSoon('subscriptions'),archive:()=>comingSoon('archive'),language:()=>comingSoon('language'),
+ permissions:()=>comingSoon('permissions'),family:()=>comingSoon('family'),professional:()=>comingSoon('professional'),
+ verified:()=>comingSoon('verified'),qr:()=>comingSoon('qr'),help:()=>comingSoon('help'),status:()=>comingSoon('status'),
+ appearance(){const themes=['instagram','rose','ocean','forest','sunset','lavender','midnight','glass'];const names={instagram:'Instagram',rose:'Rose',ocean:'Ocean',forest:'Forest',sunset:'Sunset',lavender:'Lavender',midnight:'Midnight',glass:'Arctic Glass'};const current=localStorage.bellyTheme||'ocean';const apply=t=>{document.documentElement.dataset.theme=t;localStorage.bellyTheme=t};const mode=h('div',{className:'sbox'},srow('Dark appearance','Use a darker interface.',toggle(document.documentElement.dataset.a==='dark',v=>{localStorage.appearance=document.documentElement.dataset.a=v?'dark':'light'})));return h('div',{},h('h3',{},'Switch appearance'),mode,h('h3',{},'Choose a theme'),h('div',{className:'theme-grid'},themes.map(t=>h('button',{className:'theme-choice'+(current==t?' active':''),onclick:()=>{apply(t);go('settings')}},h('span',{className:'theme-swatch theme-'+t}),h('span',{},names[t])))))}
+});
+
+function settings(){const id=spanel||(isDesk()?'edit':null);spanel=id;
+ const search=h('input',{className:'inp settings-search',placeholder:'Search settings',type:'search','aria-label':'Search settings'});
+ const makeGroups=()=>GROUPS.map(([g,items])=>{const visible=items.filter(([k,t])=>!search.value.trim()||(t+' '+g).toLowerCase().includes(search.value.trim().toLowerCase()));return visible.length?[h('div',{className:'sg'},g),...visible.map(([k,t,icon])=>h('button',{className:'sl'+(k==id?' on':''),onclick:()=>{if(k==='activity'){go('activity');return}if(k==='report'){reportDlg();return}if(k==='logout'){confirmDlg('Log out of Bellygram?','You can sign back in anytime.','Log out',async()=>logout());return}if(k==='more'){go('saved');return}spanel=k;go('settings')}},ic(icon||'settings',19),h('span',{},t),h('span',{className:'setting-chevron'},'›'))]:[]});
+ const left=h('div',{className:'setl'},h('h2',{},'Settings and privacy'),search,...makeGroups());
+ search.oninput=()=>{left.querySelectorAll('.sg,.sl').forEach(n=>n.remove());left.append(...makeGroups())};
+ const right=h('div',{className:'setr'},h('button',{className:'btn back',onclick:()=>{spanel=null;go('settings')}},ic('back',18),' Settings and privacy'));
+ if(id&&PANEL[id])right.append(PANEL[id]());else if(id)right.append(comingSoon(id));
+ $('#view').append(h('div',{className:'set'+(id&&!isDesk()?' pane':''),},left,right))}
 function adminUserMenu(u,refresh){
  const d=modal([h('div',{className:'admin-menu-head'},av(u.username,'md'),h('div',{className:'admin-user-main'},h('b',{},u.username),h('div',{className:'admin-user-meta'},u.is_admin?'Administrator':u.deactivated?'Deactivated account':'User account')),h('button',{className:'ib',title:'Close',onclick:()=>d.close()},ic('close',18)) )],'admin-user-menu');
  const action=(symbol,label,fn,kind='')=>h('button',{className:'admin-action '+kind,onclick:async()=>{await fn()}},ic(symbol,19),h('span',{},label));
