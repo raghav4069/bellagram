@@ -84,3 +84,7 @@ create table if not exists message_reactions(message_id int not null references 
 create table if not exists pinned_messages(user_low int not null references users on delete cascade,user_high int not null references users on delete cascade,message_id int not null references messages on delete cascade,created timestamptz not null default now(),primary key(user_low,user_high));
 create table if not exists chat_polls(id bigserial primary key,user_low int not null references users on delete cascade,user_high int not null references users on delete cascade,creator int not null references users on delete cascade,question text not null,options text[] not null,created timestamptz not null default now());
 create table if not exists chat_poll_votes(poll_id bigint not null references chat_polls on delete cascade,user_id int not null references users on delete cascade,choice text not null,created timestamptz not null default now(),primary key(poll_id,user_id));
+
+-- Security activity: keep a short account login history for the signed-in owner.
+create table if not exists login_events(id bigserial primary key,user_id int not null references users on delete cascade,ip text not null default '',user_agent text not null default '',created timestamptz not null default now());
+create index if not exists login_events_user_created_idx on login_events(user_id,created desc);
