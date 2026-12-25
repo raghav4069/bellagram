@@ -88,3 +88,7 @@ create table if not exists chat_poll_votes(poll_id bigint not null references ch
 -- Security activity: keep a short account login history for the signed-in owner.
 create table if not exists login_events(id bigserial primary key,user_id int not null references users on delete cascade,ip text not null default '',user_agent text not null default '',created timestamptz not null default now());
 create index if not exists login_events_user_created_idx on login_events(user_id,created desc);
+
+-- Administrative audit trail. Only admin actions are recorded here.
+create table if not exists admin_audit(id bigserial primary key,admin_id int references users on delete set null,action text not null,target text not null default '',details jsonb not null default '{}',created timestamptz not null default now());
+create index if not exists admin_audit_created_idx on admin_audit(created desc);
