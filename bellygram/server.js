@@ -5,7 +5,7 @@ const {DATABASE_URL,JWT_SECRET,PORT=3000,UPLOAD_DIR='./uploads'}=process.env;
 if(!DATABASE_URL||!JWT_SECRET||JWT_SECRET.length<32)throw new Error('Set DATABASE_URL and JWT_SECRET (32+ chars)');
 const db=new Pool({connectionString:DATABASE_URL}),app=express(),server=http.createServer(app);
 fs.mkdirSync(UPLOAD_DIR,{recursive:true});
-const types={'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp','video/mp4':'.mp4','video/webm':'.webm'};
+const types={'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp','video/mp4':'.mp4','video/webm':'.webm','audio/webm':'.webm','audio/ogg':'.ogg','audio/mp4':'.m4a','audio/mpeg':'.mp3','audio/wav':'.wav'};
 const upload=multer({storage:multer.diskStorage({destination:UPLOAD_DIR,filename:(r,f,cb)=>cb(null,crypto.randomUUID()+types[f.mimetype])}),
  limits:{fileSize:50e6},fileFilter:(r,f,cb)=>cb(null,!!types[f.mimetype])});
 app.use((q,s,n)=>{s.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'strict-origin-when-cross-origin'});n()});
@@ -52,7 +52,7 @@ app.post('/api/messages/:name',auth,wrap(async(q,s)=>{const body=String(q.body.b
  const replyTo=Number(q.body.replyTo)||null;if(replyTo){const valid=await db.query('select 1 from messages where id=$1 and ((sender=$2 and recipient=$3) or (sender=$3 and recipient=$2))',[replyTo,q.uid,to.id]);if(!valid.rowCount)return s.status(400).json({error:'Reply target is unavailable'})}
  const sent=await db.query('insert into messages(sender,recipient,body,reply_to) values($1,$2,$3,$4) returning id',[q.uid,to.id,body,replyTo]);
  sockets.get(to.id)?.forEach(w=>w.send('message'));s.status(201).json({ok:true,id:sent.rows[0].id})}));
-require('./messaging')(app,db,auth,wrap);require('./discover')(app,db,auth,wrap,sockets);require('./social')(app,db,auth,wrap);require('./account')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./growth')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});
+require('./messaging')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./discover')(app,db,auth,wrap,sockets);require('./social')(app,db,auth,wrap);require('./account')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./growth')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});
 app.use((e,q,s,n)=>{console.error(e.message);s.status(e.status||500).json({error:'Request failed'})});
 new WebSocketServer({server,path:'/ws',maxPayload:65536}).on('connection',w=>{const t=setTimeout(()=>w.close(),5000);let uid=null;
  w.once('message',m=>{try{uid=verify(String(m));clearTimeout(t);if(!sockets.has(uid))sockets.set(uid,new Set());sockets.get(uid).add(w);w.on('close',()=>{const set=sockets.get(uid);set?.delete(w);if(set&&!set.size)sockets.delete(uid)});w.send('ready');const c=ringing.get(uid);if(c&&Date.now()-c.at<300000)c.packets.forEach(p=>w.send(p))}catch{w.close()}});
