@@ -71,7 +71,7 @@ function authScreen(mode='login'){const box=$('#auth'),err=h('div',{className:'e
 /* ---------- shell: corner sidebar + More menu ---------- */
 const NAV=[['home','Home'],['search','Search'],['reels','Reels'],['chat','Messages'],['notif','Notifications'],['create','Create'],['me','Profile']];
 function buildShell(){
- $('#sb').replaceChildren(h('div',{className:'logo',onclick:()=>{pu='';go('home');document.getElementById('bg-startup')?.remove()}},h('img',{className:'lg-s',src:'/logo.svg?v=greenmark-20261222',alt:'Bellygram logo'}),h('span',{className:'lg-f'},'Bellygram')),
+ $('#sb').replaceChildren(h('div',{className:'logo',onclick:()=>{pu='';go('home')}},h('img',{className:'lg-s',src:'/logo.svg?v=greenmark-20261222',alt:'Bellygram logo'}),h('span',{className:'lg-f'},'Bellygram')),
   h('nav',{},NAV.map(([v,t])=>h('button',{className:'ni n-'+v,dataset:{v},title:t,'aria-label':t,onclick:()=>{pu='';go(v)}},ic(v),h('span',{className:'lb'},t)))),
   h('button',{className:'ni nmore',title:'More','aria-label':'More',onclick:toggleMore},ic('menu'),h('span',{className:'lb'},'More')));
  $('#mtop').replaceChildren(h('div',{className:'logo-t',onclick:()=>go('home')},'Bellygram'),h('div',{},h('button',{className:'ib',title:'Create',onclick:()=>go('create')},ic('create')),h('button',{className:'ib',title:'Notifications',onclick:()=>go('notif')},ic('heart')),h('button',{className:'ib',title:'More',onclick:toggleMore},ic('menu'))))}
@@ -560,7 +560,7 @@ async function boot(){$('#auth').hidden=!!tok;$('#app').hidden=!tok;if(!tok){aut
  if(me&&!store.accounts.some(a=>a.u==me))store.accounts=[{u:me,t:tok},...store.accounts];
  buildShell();document.documentElement.dataset.theme=localStorage.bellyTheme||'ocean';try{ME=await api('me');S=ME.settings||{};me=ME.username;if(ME.avatar)avatarCache[me]=ME.avatar}catch(e){$('#app').hidden=false;const msg=h('div',{className:'empty',style:'max-width:520px;margin:12vh auto;padding:28px;text-align:center'},h('h2',{},'Bellygram could not connect'),h('p',{},e.error||'The server or database did not respond. Your account data has not been deleted.'),h('button',{className:'btn pri',onclick:()=>location.reload()},'Retry'));$('#view').replaceChildren(msg);console.error('Bellygram startup /api/me failed',e);document.getElementById('bg-startup')?.remove();return}prefs();showAppearanceSetup();
  ws=new WebSocket(location.origin.replace('http','ws')+'/ws');ws.onopen=()=>ws.send(tok);
- ws.onmessage=e=>{if((e.data==='message'||e.data==='chat-status')&&view==='chat'){if(peer)redraw();refreshChatList()}if(e.data=='reel'&&view=='reels')$('#new')?.removeAttribute('hidden');try{const m=JSON.parse(e.data);if(m.type==='call')handleCallSignal(m)}catch{}};go('home')}
+ ws.onmessage=e=>{if((e.data==='message'||e.data==='chat-status')&&view==='chat'){if(peer)redraw();refreshChatList()}if(e.data=='reel'&&view=='reels')$('#new')?.removeAttribute('hidden');try{const m=JSON.parse(e.data);if(m.type==='call')handleCallSignal(m)}catch{}};go('home');document.getElementById('bg-startup')?.remove()}
 /* ---------- growth: country, stories, notes, upload, profile menu, admin ---------- */
 P.share='<path d="M22 3L9 10.5l4 2.5 2.5 4z"/><path d="M22 3L13 13"/>';
 const COUNTRIES=(()=>{const dn=new Intl.DisplayNames(['en'],{type:'region'}),out=[];for(let a=65;a<91;a++)for(let b=65;b<91;b++){const c=String.fromCharCode(a,b);let n;try{n=dn.of(c)}catch{continue}if(n&&n!==c&&!/Unknown|European Union|United Nations|Pseudo|Outlying|Antarctica$/.test(n))out.push([c,n])}return out.sort((x,y)=>x[1].localeCompare(y[1]))})();
