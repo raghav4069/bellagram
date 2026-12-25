@@ -403,7 +403,20 @@ async function chat(){const list=h('div'),thr=h('div',{className:'dmr'}),res=h('
    if(x.reply)b.append(h('div',{className:'chat-reply-quote'},x.reply.mine?'You: ':'Reply: ',String(x.reply.body||'').slice(0,120)));
    if(x.message_type==='voice'&&x.media)b.append(h('audio',{controls:true,preload:'none',src:x.media,style:'display:block;max-width:220px'}));else b.append(linkify(x.body));if(x.edited_at)b.append(h('small',{className:'chat-edited'},' · edited'));
    if(x.reactions?.length)b.append(h('div',{className:'chat-reactions'},...x.reactions.map(r=>h('button',{className:'chat-reaction'+(r.mine?' active':''),onclick:async()=>{await api('chat/'+encodeURIComponent(peer)+'/messages/'+x.id+'/react',{emoji:r.emoji});draw()}},r.emoji+' '+r.count))));
-   const openMessageMenu=()=>{const d=modal([h('div',{className:'chat-context-head'},h('b',{},'Message options'),h('button',{className:'ib',title:'Close',onclick:()=>d.close()},ic('close',18))),h('button',{className:'chat-context-action',onclick:async()=>{d.close();replyTarget=x;m.placeholder='Reply to: '+String(x.body||'').slice(0,45);m.focus();await draw()}},'↩  Reply'),...['👍','❤️','😂'].map(emoji=>h('button',{className:'chat-context-action',onclick:async()=>{d.close();await api('chat/'+encodeURIComponent(peer)+'/messages/'+x.id+'/react',{emoji});draw()}},emoji+'  React')),h('button',{className:'chat-context-action',onclick:async()=>{d.close();await api('chat/'+encodeURIComponent(peer)+'/pin',{messageId:x.id});draw()}},'⌖  Pin message'),...(x.mine?[h('button',{className:'chat-context-action',onclick:async()=>{d.close();const value=prompt('Edit your message',x.body||'');if(value&&value.trim()){await api('chat/'+encodeURIComponent(peer)+'/messages/'+x.id+'/edit',{body:value});draw()}},'✎  Edit message'),h('button',{className:'chat-context-action danger',onclick:()=>{d.close();confirmDlg('Delete message?','This message will be removed from the conversation.','Delete',async()=>{await api('chat/'+encodeURIComponent(peer)+'/messages/'+x.id,null,'DELETE');draw()})}},'⌫  Delete message')]:[]),h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')],'chat-context-menu')};
+    const openMessageMenu=()=>{
+     const actions=[
+      h('div',{className:'chat-context-head'},h('b',{},'Message options'),h('button',{className:'ib',title:'Close',onclick:()=>menu.close()},ic('close',18))),
+      h('button',{className:'chat-context-action',onclick:async()=>{menu.close();replyTarget=x;m.placeholder='Reply to: '+String(x.body||'').slice(0,45);m.focus();await draw()}},'↩  Reply'),
+      ...['👍','❤️','😂'].map(emoji=>h('button',{className:'chat-context-action',onclick:async()=>{menu.close();await api('chat/'+encodeURIComponent(peer)+'/messages/'+x.id+'/react',{emoji});draw()}},emoji+'  React')),
+      h('button',{className:'chat-context-action',onclick:async()=>{menu.close();await api('chat/'+encodeURIComponent(peer)+'/pin',{messageId:x.id});draw()}},'⌖  Pin message'),
+      ...(x.mine?[
+       h('button',{className:'chat-context-action',onclick:async()=>{menu.close();const value=prompt('Edit your message',x.body||'');if(value&&value.trim()){await api('chat/'+encodeURIComponent(peer)+'/messages/'+x.id+'/edit',{body:value});draw()} }},'✎  Edit message'),
+       h('button',{className:'chat-context-action danger',onclick:()=>{menu.close();confirmDlg('Delete message?','This message will be removed from the conversation.','Delete',async()=>{await api('chat/'+encodeURIComponent(peer)+'/messages/'+x.id,null,'DELETE');draw()})}},'⌫  Delete message')
+      ]:[]),
+      h('button',{className:'btn full',onclick:()=>menu.close()},'Cancel')
+     ];
+     const menu=modal(actions,'chat-context-menu');
+    };
    let pressTimer=null,longPressed=false;
    const startPress=()=>{clearTimeout(pressTimer);longPressed=false;pressTimer=setTimeout(()=>{longPressed=true;openMessageMenu()},520)};
    const stopPress=()=>clearTimeout(pressTimer);
