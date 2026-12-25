@@ -1,6 +1,10 @@
 create table if not exists users(id serial primary key,username text unique not null,hash text not null);
 create table if not exists posts(id serial primary key,user_id int not null references users,body text not null,media text);
 create table if not exists messages(id serial primary key,sender int not null references users,recipient int not null references users,body text not null);
+alter table messages add column if not exists read_at timestamptz;
+create index if not exists messages_unread_idx on messages(recipient,sender,read_at) where read_at is null;
+create table if not exists call_events(id bigserial primary key,caller int not null references users on delete cascade,recipient int not null references users on delete cascade,media text not null default 'audio',status text not null default 'ringing',created timestamptz not null default now(),seen_at timestamptz);
+create index if not exists call_events_pair_idx on call_events(recipient,caller,id desc);
 create table if not exists reels(id serial primary key,platform text not null,ref text not null,creator text not null,title text not null default '',category text not null,tags text[] not null default '{}',opens int not null default 0,added timestamptz not null default now(),fetched timestamptz not null default now(),unique(platform,ref));
 create table if not exists follows(user_id int references users,platform text,creator text,primary key(user_id,platform,creator));
 create table if not exists interests(user_id int references users,category text,primary key(user_id,category));
@@ -40,8 +44,19 @@ alter table users add column if not exists verified_manual boolean not null defa
 create table if not exists dm_accepted(user_id int references users on delete cascade,other int references users on delete cascade,primary key(user_id,other));
 create table if not exists reel_reposts(user_id int not null references users on delete cascade,reel_id int not null references reels on delete cascade,created timestamptz not null default now(),primary key(user_id,reel_id));
 
+alter table posts add column if not exists song text;
+
+alter table stories add column if not exists thumb text;
+
 
 -- Admin report queue state
 alter table reports add column if not exists status text not null default 'open';
 alter table reports add column if not exists reviewed_at timestamptz;
 create index if not exists reports_status_created_idx on reports(status,created desc);
+
+alter table reports add column if not exists target_user_id int references users on delete cascade;
+create index if not exists reports_target_user_idx on reports(target_user_id,created desc);
+create table if not exists verification_requests(id bigserial primary key,user_id int not null references users on delete cascade,applicant_name text not null,description text not null,status text not null default 'pending',review_note text,created timestamptz not null default now(),reviewed_at timestamptz);
+create index if not exists verification_requests_status_idx on verification_requests(status,created desc);
+create table if not exists profile_appeals(id bigserial primary key,user_id int not null references users on delete cascade,reason text not null,status text not null default 'pending',review_note text,created timestamptz not null default now(),reviewed_at timestamptz);
+create index if not exists profile_appeals_status_idx on profile_appeals(status,created desc);
