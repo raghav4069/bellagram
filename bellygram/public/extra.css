@@ -1,5 +1,5 @@
 /* glass comments and share sheet in every theme */
-.cm,dialog.md:not(.call-full){background:color-mix(in srgb,var(--sec) 55%,transparent)!important;backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid #ffffff38!important;border-radius:20px;box-shadow:0 8px 32px #0004}
+.cm,dialog.md:not(.call-full){background:color-mix(in srgb,var(--sec) 55%,transparent)!important;backdrop-filter:blur(var(--glass-blur,24px)) saturate(160%);-webkit-backdrop-filter:blur(var(--glass-blur,24px)) saturate(160%);border:1px solid #ffffff38!important;border-radius:20px;box-shadow:0 8px 32px #0004}
 dialog.md .mb,.reel-comments-head{background:transparent!important}
 [data-theme=glass] .cm,[data-theme=glass] dialog.md:not(.call-full){background:#ffffff80!important;color:#172338}
 dialog.md.call-full{position:fixed;inset:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;color:#fff;background:radial-gradient(circle at 20% 25%,#6a2c91,transparent 55%),radial-gradient(circle at 90% 80%,#e0784f,transparent 55%),#1a1230}
@@ -78,8 +78,8 @@ dialog.md.note-full{background:#0c1015}.note-full .mb{justify-content:space-betw
 .rm [data-theme=glass] #view> *{animation:none!important}
 @media(prefers-reduced-motion:reduce){[data-theme=glass] #view> *{animation:none!important;transition:none!important}}
 @media(max-width:767px){
- [data-theme=glass] .sb{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--line)}
- [data-theme=glass] .mtop{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+ [data-theme=glass] .sb{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(var(--glass-blur,24px));-webkit-backdrop-filter:blur(var(--glass-blur,24px));border-top:1px solid var(--line)}
+ [data-theme=glass] .mtop{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(var(--glass-blur,24px));-webkit-backdrop-filter:blur(var(--glass-blur,24px))}
 }
 
 
@@ -170,7 +170,7 @@ dialog.md.appearance-setup{width:min(420px,calc(100vw - 28px));max-width:420px;b
 
 /* Notes use the same translucent glass surface in the editor and viewer. */
 dialog.md.note-full{background:color-mix(in srgb,var(--sec) 58%,transparent)!important;color:var(--fg);backdrop-filter:blur(30px) saturate(165%);-webkit-backdrop-filter:blur(30px) saturate(165%);border:1px solid color-mix(in srgb,var(--fg) 16%,transparent)}
-.note-full .mb{background:color-mix(in srgb,var(--sec) 42%,transparent)!important;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.note-full .mb{background:color-mix(in srgb,var(--sec) 42%,transparent)!important;backdrop-filter:blur(var(--glass-blur,24px));-webkit-backdrop-filter:blur(var(--glass-blur,24px))}
 
 
 /* Discover is the single search entry point for people and reels. */
@@ -362,8 +362,8 @@ dialog.md.note-full::backdrop{
   overflow:visible;
   padding:20px;
   background:rgba(255,255,255,.045)!important;
-  backdrop-filter:blur(24px);
-  -webkit-backdrop-filter:blur(24px);
+  backdrop-filter:blur(var(--glass-blur,24px));
+  -webkit-backdrop-filter:blur(var(--glass-blur,24px));
 }
 .note-full .note-preview{
   background:var(--note-bg,var(--sec))!important;
@@ -497,7 +497,7 @@ dialog.md.call-full{position:fixed;inset:0;width:100vw;max-width:100vw;height:10
 .call-control-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:19px;font-weight:700;background:#ffffff1a}
 .call-control small{font-size:10px;color:#dce6f7}.call-control.is-off{background:#ffffff30;color:#ffdf9b}.call-control.is-on{background:#3d75b8}
 .call-control.end-call{background:linear-gradient(145deg,#ff687b,#d62d4d);border-color:#ff9baa;box-shadow:0 8px 24px #c92c4e55}
-.call-mini{position:fixed;z-index:1000;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #ffffff42;border-radius:18px;background:#18253bdc;color:#fff;backdrop-filter:blur(24px);box-shadow:0 12px 40px #0007}
+.call-mini{position:fixed;z-index:1000;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #ffffff42;border-radius:18px;background:#18253bdc;color:#fff;backdrop-filter:blur(var(--glass-blur,24px));box-shadow:0 12px 40px #0007}
 .call-mini span{flex:1}.call-mini button{border:1px solid #ffffff3a;border-radius:12px;padding:9px 12px;background:#ffffff18;color:#fff}.call-mini button.danger{background:#d83c58}
 .home-reel-card .home-reel-media video,.home-reel-card .home-reel-media iframe{width:100%;height:100%;display:block;object-fit:contain;background:#05070b;border:0}
 @media(max-width:520px){.call-full .mb{padding-left:12px;padding-right:12px;gap:10px}.call-stage{border-radius:18px}.call-controls{gap:6px;padding:9px;border-radius:19px}.call-control{min-height:58px;border-radius:15px}.call-paused .av{width:88px;height:88px}}
@@ -552,7 +552,7 @@ dialog.md.call-full{background:radial-gradient(ellipse at 14% 10%,#304b78 0,tran
 .call-stage.local-main .call-remote-wrap{inset:auto 14px 14px auto;width:clamp(88px,24vw,132px);height:clamp(116px,32vw,174px);border:1px solid #ffffff8a;border-radius:18px;overflow:hidden;z-index:5}
 .call-status{flex:0 0 auto;min-height:18px;margin:0;color:#dce5f5;font-size:13px}
 .call-action-dock{width:100%;max-width:720px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px}
-.call-controls{width:100%;padding:10px;gap:8px;border-radius:22px;background:#ffffff13;border:1px solid #ffffff22;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);transition:opacity .18s ease,transform .18s ease,max-height .2s ease;overflow:hidden;max-height:180px}
+.call-controls{width:100%;padding:10px;gap:8px;border-radius:22px;background:#ffffff13;border:1px solid #ffffff22;backdrop-filter:blur(var(--glass-blur,24px));-webkit-backdrop-filter:blur(var(--glass-blur,24px));transition:opacity .18s ease,transform .18s ease,max-height .2s ease;overflow:hidden;max-height:180px}
 .call-controls.controls-hidden{max-height:0;padding-top:0;padding-bottom:0;border-color:transparent;opacity:0;transform:translateY(8px);pointer-events:none}
 .call-controls-toggle{width:42px;height:28px;border:1px solid #ffffff35;border-radius:999px;background:#ffffff20;color:#fff;font-size:20px;line-height:1;box-shadow:0 5px 18px #0004}
 .call-control{min-width:64px;min-height:58px;padding:7px 9px;border-radius:16px;background:#ffffff17;border:1px solid #ffffff25}
@@ -658,7 +658,7 @@ dialog.md.call-full{background:radial-gradient(ellipse at 14% 10%,#304b78 0,tran
 [data-theme=forest] .note-editor{
  background:color-mix(in srgb,var(--sec) 84%,transparent);
  border:1px solid var(--line);
- backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);
+ backdrop-filter:blur(var(--glass-blur,24px)) saturate(145%);-webkit-backdrop-filter:blur(var(--glass-blur,24px)) saturate(145%);
  box-shadow:0 12px 34px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.10)
 }
 [data-theme=forest][data-a=light] .card,[data-theme=forest][data-a=light] .post,
@@ -688,7 +688,7 @@ dialog.md.call-full{background:radial-gradient(ellipse at 14% 10%,#304b78 0,tran
 
 /* Admin panel — restrained glass console */
 .admin-wrap{max-width:1040px;margin:0 auto;padding:22px 16px 48px}
-.admin-hero{padding:22px;border:1px solid var(--line);border-radius:24px;background:color-mix(in srgb,var(--sec) 70%,transparent);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:0 16px 48px #0002}
+.admin-hero{padding:22px;border:1px solid var(--line);border-radius:24px;background:color-mix(in srgb,var(--sec) 70%,transparent);backdrop-filter:blur(var(--glass-blur,24px)) saturate(150%);-webkit-backdrop-filter:blur(var(--glass-blur,24px)) saturate(150%);box-shadow:0 16px 48px #0002}
 .admin-kicker{font-size:10px;letter-spacing:.18em;font-weight:800;opacity:.62}
 .admin-hero h2{font-size:27px;margin:8px 0}.admin-hero p{margin:0;color:var(--muted,var(--mut));font-size:13px;line-height:1.5}
 .admin-tabs{display:flex;gap:8px;margin:18px 0 14px;padding:5px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--sec) 60%,transparent);backdrop-filter:blur(18px)}
@@ -732,7 +732,7 @@ dialog.md.admin-user-menu::backdrop,dialog.md.admin-confirm::backdrop{background
 
 /* Settings & privacy refresh — frosted cards across every palette */
 .set{gap:18px;padding:14px;max-width:1320px;margin:0 auto;min-height:calc(100dvh - 24px)}
-.setl,.setr{border:1px solid var(--line);border-radius:24px;background:color-mix(in srgb,var(--sec) 72%,transparent);backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%);box-shadow:0 18px 48px rgba(0,0,0,.08),inset 0 1px rgba(255,255,255,.10)}
+.setl,.setr{border:1px solid var(--line);border-radius:24px;background:color-mix(in srgb,var(--sec) 72%,transparent);backdrop-filter:blur(var(--glass-blur,24px)) saturate(155%);-webkit-backdrop-filter:blur(var(--glass-blur,24px)) saturate(155%);box-shadow:0 18px 48px rgba(0,0,0,.08),inset 0 1px rgba(255,255,255,.10)}
 .setl{padding:22px 16px;height:calc(100dvh - 54px);top:12px}
 .setl h2{font-size:22px;letter-spacing:-.035em;margin:0 8px 14px}
 .settings-search{margin:0 4px 12px;width:calc(100% - 8px);border-radius:14px}
@@ -804,3 +804,18 @@ dialog.md.admin-user-menu::backdrop,dialog.md.admin-confirm::backdrop{background
 @keyframes bgSpin{to{transform:rotate(360deg)}}@keyframes bgAurora{to{transform:translate(12%,9%) scale(1.16)}}@keyframes bgCardIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#bg-startup *{animation:none!important;transition:none!important}}
 @media(max-width:480px){#bg-startup .bg-glass{padding:30px 22px 22px;border-radius:26px}#bg-startup .bg-brand img{width:43px;height:43px}#bg-startup .bg-brand strong{font-size:23px}}
+
+/* Messaging tools, replies, polls and pinned messages */
+.chat-message-tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;opacity:.78}
+.chat-message-tools button,.chat-reaction,.chat-poll-option{border:1px solid var(--line);background:color-mix(in srgb,var(--sec) 75%,transparent);color:var(--text);border-radius:10px;padding:4px 8px;font-size:11px;cursor:pointer}
+.chat-message-tools button:hover,.chat-reaction.active,.chat-poll-option.active{background:var(--pri);color:#fff}
+.chat-reactions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.chat-reply-quote{border-left:3px solid var(--pri);padding:5px 8px;margin-bottom:6px;border-radius:5px;background:color-mix(in srgb,var(--pri) 10%,transparent);font-size:11px;opacity:.85}
+.chat-edited{font-size:10px;opacity:.65}
+.chat-pinned,.chat-poll,.chat-reply-bar{border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin:7px 0;background:color-mix(in srgb,var(--sec) 78%,transparent);backdrop-filter:blur(16px)}
+.chat-pinned{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.chat-pinned span{flex:1;min-width:120px;font-size:12px;color:var(--mut)}
+.chat-polls{display:grid;gap:8px;margin-bottom:8px}
+.chat-poll{display:grid;gap:7px}
+.chat-poll-option{width:100%;text-align:left;padding:8px 10px}
+.chat-reply-bar{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--mut)}
