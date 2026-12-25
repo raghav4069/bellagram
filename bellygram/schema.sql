@@ -60,3 +60,10 @@ create table if not exists verification_requests(id bigserial primary key,user_i
 create index if not exists verification_requests_status_idx on verification_requests(status,created desc);
 create table if not exists profile_appeals(id bigserial primary key,user_id int not null references users on delete cascade,reason text not null,status text not null default 'pending',review_note text,created timestamptz not null default now(),reviewed_at timestamptz);
 create index if not exists profile_appeals_status_idx on profile_appeals(status,created desc);
+
+
+-- Private archives controlled by account settings
+create table if not exists story_archive(id bigserial primary key,story_id int unique,user_id int not null references users on delete cascade,media text not null,thumb text,song text,created timestamptz not null,archived_at timestamptz not null default now());
+create index if not exists story_archive_user_idx on story_archive(user_id,archived_at desc);
+create table if not exists original_media(id bigserial primary key,user_id int not null references users on delete cascade,media text not null,kind text not null check(kind in ('post','reel','story')),created timestamptz not null default now());
+create index if not exists original_media_user_idx on original_media(user_id,created desc);
