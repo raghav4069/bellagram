@@ -85,6 +85,22 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
     return s.status(500).json({error:'Unable to verify admin access'});
   }
 };
+ app.post('/api/admin/users/:name/verify',auth,requireAdmin,wrap(async(q,s)=>{
+  if(typeof q.body.verified!=='boolean')return s.status(400).json({error:'Invalid verification value'});
+  const r=await db.query('update users set verified_manual=$2 where username=$1 and not is_admin returning username,verified_manual',[q.params.name,q.body.verified]);
+  if(!r.rowCount)return s.status(404).json({error:'User not found or protected admin account'});
+  s.json(r.rows[0]);
+ }));
+ app.post('/api/admin/users/:name/deactivate',auth,requireAdmin,wrap(async(q,s)=>{
+  const r=await db.query('update users set deactivated=true where username=$1 and not is_admin returning username,deactivated',[q.params.name]);
+  if(!r.rowCount)return s.status(404).json({error:'User not found or protected admin account'});
+  s.json(r.rows[0]);
+ }));
+ app.post('/api/admin/users/:name/reactivate',auth,requireAdmin,wrap(async(q,s)=>{
+  const r=await db.query('update users set deactivated=false where username=$1 and not is_admin returning username,deactivated',[q.params.name]);
+  if(!r.rowCount)return s.status(404).json({error:'User not found or protected admin account'});
+  s.json(r.rows[0]);
+ }));
  app.get('/api/admin/users',auth,requireAdmin,wrap(async(q,s)=>{
   const term=String(q.query.q||'').trim().slice(0,50);
   const r=await db.query("select id,username,bio,avatar,created,is_admin,deactivated,verified_manual from users where ($1='' or username ilike '%'||$1||'%') order by created desc limit 100",[term]);
