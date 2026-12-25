@@ -558,7 +558,7 @@ async function saved(){const grid=h('div',{className:'xg'});
 /* ---------- boot ---------- */
 async function boot(){$('#auth').hidden=!!tok;$('#app').hidden=!tok;if(!tok){authScreen();showAppearanceSetup();return}
  if(me&&!store.accounts.some(a=>a.u==me))store.accounts=[{u:me,t:tok},...store.accounts];
- buildShell();document.documentElement.dataset.theme=localStorage.bellyTheme||'ocean';try{ME=await api('me');S=ME.settings||{};me=ME.username;if(ME.avatar)avatarCache[me]=ME.avatar}catch{return}prefs();showAppearanceSetup();
+ buildShell();document.documentElement.dataset.theme=localStorage.bellyTheme||'ocean';try{ME=await api('me');S=ME.settings||{};me=ME.username;if(ME.avatar)avatarCache[me]=ME.avatar}catch(e){$('#app').hidden=false;const msg=h('div',{className:'empty',style:'max-width:520px;margin:12vh auto;padding:28px;text-align:center'},h('h2',{},'Bellygram could not connect'),h('p',{},e.error||'The server or database did not respond. Your account data has not been deleted.'),h('button',{className:'btn pri',onclick:()=>location.reload()},'Retry'));$('#view').replaceChildren(msg);console.error('Bellygram startup /api/me failed',e);return}prefs();showAppearanceSetup();
  ws=new WebSocket(location.origin.replace('http','ws')+'/ws');ws.onopen=()=>ws.send(tok);
  ws.onmessage=e=>{if((e.data==='message'||e.data==='chat-status')&&view==='chat'){if(peer)redraw();refreshChatList()}if(e.data=='reel'&&view=='reels')$('#new')?.removeAttribute('hidden');try{const m=JSON.parse(e.data);if(m.type==='call')handleCallSignal(m)}catch{}};go('home')}
 /* ---------- growth: country, stories, notes, upload, profile menu, admin ---------- */
