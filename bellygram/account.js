@@ -10,7 +10,7 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
  const find=async n=>(await db.query('select id from users where username=$1',[String(n)])).rows[0];
  const follows=async(a,b)=>(await db.query('select 1 from user_follows where follower=$1 and followee=$2 and approved',[a,b])).rowCount>0;
 
- app.get('/api/me',auth,wrap(async(q,s)=>s.json((await db.query('select username,bio,private,settings,created,avatar,is_admin from users where id=$1',[q.uid])).rows[0])));
+ app.get('/api/me',auth,wrap(async(q,s)=>s.json((await db.query('select username,bio,private,settings,created,avatar,is_admin,(extract(year from age(current_date,dob))>=18) as is_adult from users where id=$1',[q.uid])).rows[0])));
  app.post('/api/settings',auth,wrap(async(q,s)=>{const patch={};
   for(const[k,v]of Object.entries(q.body||{})){if(!SCHEMA[k]||!SCHEMA[k](v))return s.status(400).json({error:'Invalid setting: '+k});patch[k]=k=='hiddenWords'?[...new Set(v.map(w=>w.trim().toLowerCase()).filter(Boolean))]:v}
   if(patch.sensitiveLevel==='adult'||patch.hideAdultContent===false){const age=(await db.query('select extract(year from age(current_date,dob))::int age from users where id=$1',[q.uid])).rows[0]?.age||0;if(age<18)return s.status(403).json({error:'Mature-theme preferences are only available to adults. Teen and child accounts keep sensitive content hidden.'})}
