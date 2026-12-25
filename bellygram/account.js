@@ -10,6 +10,7 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
  const find=async n=>(await db.query('select id from users where username=$1',[String(n)])).rows[0];
  const follows=async(a,b)=>(await db.query('select 1 from user_follows where follower=$1 and followee=$2 and approved',[a,b])).rowCount>0;
 
+ app.get('/api/security/logins',auth,wrap(async(q,s)=>s.json((await db.query("select id,ip,user_agent,created from login_events where user_id=$1 order by id desc limit 30",[q.uid])).rows)));
  app.get('/api/me',auth,wrap(async(q,s)=>s.json((await db.query('select username,bio,private,settings,created,avatar,is_admin,(extract(year from age(current_date,dob))>=18) as is_adult from users where id=$1',[q.uid])).rows[0])));
  app.post('/api/settings',auth,wrap(async(q,s)=>{const patch={};
   for(const[k,v]of Object.entries(q.body||{})){if(!SCHEMA[k]||!SCHEMA[k](v))return s.status(400).json({error:'Invalid setting: '+k});patch[k]=k=='hiddenWords'?[...new Set(v.map(w=>w.trim().toLowerCase()).filter(Boolean))]:v}
