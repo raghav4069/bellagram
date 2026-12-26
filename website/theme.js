@@ -7,7 +7,7 @@
   const update = () => {
     document.querySelectorAll(".theme-toggle").forEach((button) => {
       const light = root.dataset.theme === "light";
-      button.textContent = light ? "☾" : "☼";
+      button.textContent = light ? "Dark" : "Light";
       button.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
       button.title = light ? "Switch to dark theme" : "Switch to light theme";
     });
