@@ -757,16 +757,39 @@ const PANEL={
   );
  },
  history(){
-  const root=h('div',{},h('h3',{},'Reel history'),h('p',{className:'mut sm'},'Reels you have watched, including YouTube Shorts.'),h('div',{className:'sbox reel-watch-history'},h('div',{className:'mut sm'},'Loading watch history…')));
-  const box=root.querySelector('.reel-watch-history');
-  api('my/reel-watch-history').then(rows=>{
-   if(!rows.length){box.replaceChildren(h('div',{className:'empty'},'Your watched reels and YouTube Shorts will appear here.'));return}
-   box.replaceChildren(...rows.map(r=>{
-    const thumb=r.thumb?h('img',{src:r.thumb,alt:'',className:'reel-history-thumb',loading:'lazy'}):h('div',{className:'reel-history-thumb reel-history-placeholder'},r.platform==='youtube'?'YT':'▶');
-    const url=r.platform==='youtube'?'https://www.youtube.com/watch?v='+encodeURIComponent(r.ref):r.platform==='instagram'?'https://www.instagram.com/reel/'+encodeURIComponent(r.ref)+'/':r.platform==='bellygram'?r.ref:r.ref;
-    return h('div',{className:'sr reel-history-row'},thumb,h('div',{className:'grow'},h('b',{},r.title||'Untitled reel'),h('div',{className:'ss'},(r.platform==='youtube'?'YouTube Short':r.platform==='instagram'?'Instagram Reel':'Bellygram Reel')+' · '+(r.creator||'Unknown creator')),h('div',{className:'ss'},new Date(r.viewed_at).toLocaleString())),h('a',{className:'btn',href:url,target:'_blank',rel:'noopener'},'Open'));
-   }));
-  }).catch(e=>box.replaceChildren(h('div',{className:'err'},e.error||e.message||'Could not load watch history')));
+  const tabs=h('div',{className:'reel-history-tabs'},h('button',{className:'btn pri',type:'button'},'Watched'),h('button',{className:'btn',type:'button'},'Your reel viewers'));
+  const box=h('div',{className:'sbox reel-watch-history'},h('div',{className:'mut sm'},'Loading history…'));
+  const root=h('div',{},h('h3',{},'Reel history'),h('p',{className:'mut sm'},'Review reels you watched and people who viewed reels you shared.'),tabs,box);
+  const buttons=[...tabs.querySelectorAll('button')];
+  const showError=e=>box.replaceChildren(h('div',{className:'err'},e.error||e.message||'Could not load history. Please try again.'));
+  async function loadWatched(){
+   box.replaceChildren(h('div',{className:'mut sm'},'Loading watched reels…'));
+   try{
+    const rows=await api('my/reel-watch-history');
+    if(!Array.isArray(rows))throw new Error('The history service returned an unexpected response.');
+    if(!rows.length){box.replaceChildren(h('div',{className:'empty'},'No watched reels yet. Reels you open will appear here.'));return}
+    box.replaceChildren(...rows.map(r=>{
+     const thumb=r.thumb?h('img',{src:r.thumb,alt:'',className:'reel-history-thumb',loading:'lazy'}):h('div',{className:'reel-history-thumb reel-history-placeholder'},r.platform==='youtube'?'YT':'▶');
+     const url=r.platform==='youtube'?'https://www.youtube.com/watch?v='+encodeURIComponent(r.ref):r.platform==='instagram'?'https://www.instagram.com/reel/'+encodeURIComponent(r.ref)+'/':r.ref;
+     return h('div',{className:'sr reel-history-row'},thumb,h('div',{className:'grow'},h('b',{},r.title||'Untitled reel'),h('div',{className:'ss'},(r.platform==='youtube'?'YouTube Short':r.platform==='instagram'?'Instagram Reel':r.platform==='bellygram'?'Bellygram Reel':'Reel')+' · '+(r.creator||'Unknown creator')),h('div',{className:'ss'},r.viewed_at?new Date(r.viewed_at).toLocaleString():'Recently viewed')),h('a',{className:'btn',href:url,target:'_blank',rel:'noopener'},'Open'));
+    }));
+   }catch(e){showError(e)}
+  }
+  async function loadOwned(){
+   box.replaceChildren(h('div',{className:'mut sm'},'Loading your reel viewers…'));
+   try{
+    const rows=await api('my/reel-history');
+    if(!Array.isArray(rows))throw new Error('The viewer-history service returned an unexpected response.');
+    if(!rows.length){box.replaceChildren(h('div',{className:'empty'},'You have not shared any reels yet.'));return}
+    box.replaceChildren(...rows.map(r=>{
+     const thumb=r.thumb?h('img',{src:r.thumb,alt:'',className:'reel-history-thumb',loading:'lazy'}):h('div',{className:'reel-history-thumb reel-history-placeholder'},'▶');
+     return h('div',{className:'sr reel-history-row'},thumb,h('div',{className:'grow'},h('b',{},r.title||'Untitled reel'),h('div',{className:'ss'},(r.platform||'reel')+' · '+(r.creator||'Unknown creator')),h('div',{className:'ss'},(r.viewer_count||0)+' viewers')),h('button',{className:'btn',type:'button',onclick:async()=>{try{const viewers=await api('reels/'+r.id+'/viewers');modal([h('h3',{},'Reel viewers'),...(viewers.length?viewers.map(v=>h('div',{className:'sr'},h('b',{},v.username),h('span',{className:'ss'},v.viewed_at?new Date(v.viewed_at).toLocaleString():''))):[h('p',{className:'mut'},'No viewers yet.')])],'wide')}catch(e){alert(e.error||e.message||'Could not load viewers')}}},'Viewers'));
+    }));
+   }catch(e){showError(e)}
+  }
+  buttons[0].onclick=()=>{buttons[0].className='btn pri';buttons[1].className='btn';loadWatched()};
+  buttons[1].onclick=()=>{buttons[1].className='btn pri';buttons[0].className='btn';loadOwned()};
+  loadWatched();
   return root;
  }
 };
