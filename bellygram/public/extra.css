@@ -970,3 +970,8 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
     #sb.sb nav .ni{transition:background .18s ease,border-color .18s ease,transform .18s ease,color .18s ease!important}
   }
 }
+
+/* Ten refreshed Bellygram app-logo choices */
+.app-logo-preview-img{width:58px;height:58px;display:block;border-radius:18px;object-fit:cover;box-shadow:0 8px 22px #0002}
+.app-logo-choice{min-width:0;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.app-logo-choice:active{transform:scale(.96)}
