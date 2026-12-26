@@ -1024,6 +1024,8 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
   html.landscape-nav-hidden #sb.sb{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(18px)!important}
   html.landscape-nav-hidden main#view,html.landscape-nav-hidden main#view.flush{margin-bottom:12px!important}
   .reels-page{max-width:none!important;width:100%!important;padding:0!important}
+  .home-reel-card .home-reel-media{height:calc(100dvh - 94px)!important;min-height:0!important;max-height:calc(100dvh - 94px)!important}
+  .home-reel-card .home-reel-media>*{width:auto!important;max-width:min(38vw,300px)!important;height:100%!important;object-fit:contain!important}
   .reels-page #rv{height:calc(100dvh - 82px)!important;max-height:none!important;min-height:0!important}
   .reels-page .reel{
     height:100%!important;min-height:0!important;
