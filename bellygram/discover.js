@@ -5,7 +5,7 @@ module.exports=(app,db,auth,wrap,sockets)=>{
  async function spotifyAccess(){if(spToken&&Date.now()<spExpires-60000)return spToken;if(!spId||!spSecret)throw new Error('Spotify search is not configured. Add Spotify Client ID and Client Secret to the server environment.');const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{Authorization:'Basic '+Buffer.from(spId+':'+spSecret).toString('base64'),'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=client_credentials'});if(!r.ok)throw new Error('Spotify authorization failed ('+r.status+')');const d=await r.json();spToken=d.access_token;spExpires=Date.now()+(d.expires_in||3600)*1000;return spToken;}
  let ytCooldownUntil=0;
  const yt=async(path,p)=>{
-  if(Date.now()<ytCooldownUntil)throw new Error('YouTube search is temporarily rate-limited. Google search and other results can still be used.');
+  if(Date.now()<ytCooldownUntil)throw new Error('YouTube search is temporarily rate-limited. Web search and other results can still be used.');
   const r=await fetch(`${base}/${path}?${new URLSearchParams({...p,key})}`);
   if(r.status===429){ytCooldownUntil=Date.now()+60000;throw new Error('YouTube search is temporarily rate-limited. Please try again in about a minute.')}
   if(!r.ok)throw new Error('YouTube search unavailable ('+r.status+')');
