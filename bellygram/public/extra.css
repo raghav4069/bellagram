@@ -2222,3 +2222,19 @@ dialog.md.profile-photo-viewer{
 @media(prefers-reduced-motion:reduce){
  .profile-photo-full{transition:none}
 }
+
+
+/* Compact, anchored glass message action menu */
+dialog.md.chat-context-menu{width:270px;max-width:calc(100vw - 24px);padding:0;border:1px solid color-mix(in srgb,var(--fg) 17%,transparent);border-radius:19px;background:color-mix(in srgb,var(--sec) 74%,transparent)!important;box-shadow:0 18px 55px #0007,0 2px 12px #0002;backdrop-filter:blur(32px) saturate(175%);-webkit-backdrop-filter:blur(32px) saturate(175%);overscroll-behavior:contain}
+dialog.md.chat-context-menu::backdrop{background:#05091438;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.chat-context-menu .mb{display:flex;gap:5px;padding:10px;background:transparent!important}
+.chat-context-head{padding:3px 4px 8px;margin:0 2px 3px;font-size:13px;letter-spacing:.01em}
+.chat-context-action{min-height:38px;padding:8px 11px;gap:10px;border:1px solid transparent;border-radius:11px;background:color-mix(in srgb,var(--fg) 4%,transparent);font-size:12.5px;font-weight:570;transition:background .16s ease,transform .16s ease}
+.chat-context-action:active{background:color-mix(in srgb,var(--pri) 15%,transparent);transform:scale(.985)}
+.chat-context-menu .btn.full{min-height:34px;margin-top:3px;border-radius:11px;font-size:12px}
+dialog.md.chat-edit-dialog{width:min(420px,calc(100% - 28px));border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);border-radius:22px;background:color-mix(in srgb,var(--sec) 78%,transparent)!important;color:var(--fg);box-shadow:0 24px 70px #0007;backdrop-filter:blur(34px) saturate(170%);-webkit-backdrop-filter:blur(34px) saturate(170%)}
+.chat-edit-dialog .mb{padding:18px;gap:13px;background:transparent!important}
+.chat-edit-title{font-size:16px;font-weight:720;letter-spacing:-.02em}
+.chat-edit-field{width:100%;min-height:108px;resize:vertical;border-radius:14px;padding:12px 14px;font:inherit;font-size:14px;line-height:1.5}
+.chat-edit-actions{display:flex;justify-content:flex-end;gap:9px}
+.chat-edit-actions .btn{min-width:94px;border-radius:12px}
