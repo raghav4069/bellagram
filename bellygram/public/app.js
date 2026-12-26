@@ -776,7 +776,31 @@ const PANEL={
    preview,h('h4',{style:'margin-top:20px'},'Logo colour'),colorPreview
   );
  },
- history(){const root=h('div',{},h('h3',{},'Reel viewing history'),h('p',{className:'mut sm'},'View accounts that opened reels you own in Bellygram.'),h('div',{className:'sbox'},h('div',{className:'mut sm'},'Loading your reels…')));const box=root.querySelector('.sbox');api('my/reel-history').then(rows=>box.replaceChildren(...(rows.length?rows.map(r=>h('div',{className:'sr'},h('div',{},h('b',{},r.title||'Untitled reel'),h('div',{className:'ss'},r.viewer_count+' viewers')),h('button',{className:'btn',onclick:async()=>{try{const viewers=await api('reels/'+r.id+'/viewers');const d=modal([h('div',{className:'mt'},'Reel viewers'),...(viewers.length?viewers.map(v=>h('div',{className:'srow'},av(v.username,'sm'),h('div',{className:'grow'},h('b',{},v.username),h('div',{className:'mut sm'},new Date(v.viewed_at).toLocaleString())))):[h('div',{className:'empty'},'No viewers recorded yet.')]),h('button',{className:'btn full',onclick:()=>d.close()},'Close')])}catch(e){alert(e.error||'Could not load viewers')}}},'View list')):[h('div',{className:'empty'},'No owned reels with viewer history yet.')]))) .catch(e=>box.replaceChildren(h('div',{className:'err'},e.error||'Could not load reel history')));return root}
+ history(){
+  const root=h('div',{},h('h3',{},'Reel viewing history'),h('p',{className:'mut sm'},'View accounts that opened reels you own in Bellygram.'),h('div',{className:'sbox'},h('div',{className:'mut sm'},'Loading your reels…')));
+  const box=root.querySelector('.sbox');
+  api('my/reel-history').then(rows=>{
+   if(!rows.length){box.replaceChildren(h('div',{className:'empty'},'No owned reels with viewer history yet.'));return;}
+   const cards=rows.map(r=>{
+    const summary=h('div',{},h('b',{},r.title||'Untitled reel'),h('div',{className:'ss'},String(r.viewer_count||0)+' viewers'));
+    const button=h('button',{className:'btn',onclick:async()=>{
+     try{
+      const viewers=await api('reels/'+r.id+'/viewers');
+      const content=[h('div',{className:'mt'},'Reel viewers')];
+      if(viewers.length){
+       content.push(...viewers.map(v=>h('div',{className:'srow'},av(v.username,'sm'),h('div',{className:'grow'},h('b',{},v.username),h('div',{className:'mut sm'},new Date(v.viewed_at).toLocaleString())))));
+      }else{
+       content.push(h('div',{className:'empty'},'No viewers recorded yet.'));
+      }
+      const dialog=modal([...content,h('button',{className:'btn full',onclick:()=>dialog.close()},'Close')]);
+     }catch(e){alert(e.error||'Could not load viewers')}
+    }},'View list');
+    return h('div',{className:'sr'},summary,button);
+   });
+   box.replaceChildren(...cards);
+  }).catch(e=>box.replaceChildren(h('div',{className:'err'},e.error||'Could not load reel history')));
+  return root;
+ }
 };
 
 function comingSoon(id){
