@@ -1639,3 +1639,17 @@ body>#app{position:relative!important;z-index:1!important}
  .profile-redesign .profile-stats>*{animation:none!important}
  .ni,.sl{transition:none!important}
 }
+
+/* Keep the everyday portrait navigation focused; utility actions stay in landscape only. */
+@media (orientation:portrait){
+  html body #app aside#sb.sb nav>.n-notif,
+  html body #app aside#sb.sb>.nmore{
+    display:none!important;
+  }
+}
+@media (max-width:900px) and (orientation:landscape){
+  html body #app aside#sb.sb nav>.n-notif,
+  html body #app aside#sb.sb>.nmore{
+    display:flex!important;
+  }
+}
