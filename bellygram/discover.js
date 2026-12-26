@@ -15,7 +15,7 @@ module.exports=(app,db,auth,wrap,sockets)=>{
  const seconds=d=>{const m=/^PT(?:(\d+)M)?(?:(\d+)S)?$/.exec(d);return m?(+m[1]||0)*60+(+m[2]||0):1e9};
  const ytSearchCache=new Map();
  async function sync(){
-  await db.query("insert into reels(platform,ref,creator,title,category,owner) select 'bellygram',p.media,u.username,left(p.body,150),'general',p.user_id from posts p join users u on u.id=p.user_id where not u.private and not u.deactivated and not p.close_only and p.media ~* '(mp4|webm)");
+  await db.query("insert into reels(platform,ref,creator,title,category,owner) select 'bellygram',p.media,u.username,left(p.body,150),'general',p.user_id from posts p join users u on u.id=p.user_id where not u.private and not u.deactivated and not p.close_only and p.media ~* '(mp4|webm)
   // YouTube data may not be kept stale: drop anything not re-fetched in 29 days
   await db.query("delete from reels where platform='youtube' and fetched<now()-interval '29 days'");
   if(!key||process.env.ENABLE_YOUTUBE_REEL_SYNC!=='true')return;
