@@ -168,6 +168,24 @@ function restoreNavState(s){if(!s)return;spanel=s.spanel??null;pu=s.pu||'';peer=
 function go(v,fromBack=false){if(v=='create'){createDlg();return}if(!fromBack&&v!==view)pushNavState();closeMore();view=v;document.documentElement.classList.toggle('reels-active',v=='reels');document.documentElement.classList.remove('reels-actions-hidden');if(v==='reels'&&matchMedia('(orientation:landscape)').matches)document.documentElement.classList.add('reels-actions-hidden');if(v!=='reels')document.documentElement.classList.remove('landscape-nav-hidden');const navArrow=document.getElementById('landscape-nav-toggle');if(navArrow){const showActions=v==='reels'&&matchMedia('(orientation:landscape)').matches;navArrow.textContent=showActions?'‹':'›';navArrow.title=v==='reels'?(showActions?'Show reel actions':'Hide reel actions'):'Hide navigation';navArrow.setAttribute('aria-label',navArrow.title)}
  document.querySelectorAll('.sb [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==v&&(v!='me'||!pu||pu==me)));
  const m=$('#view');m.className=v=='settings'?'flush':'';m.replaceChildren();scrollTo(0,0);({home,search,reels,chat,notif:notifs,me:profile,settings,activity,saved,admin})[v]()}
+(function installHorizontalPageSwipe(){
+ const host=$('#view');if(!host||host.dataset.pageSwipeReady)return;host.dataset.pageSwipeReady='1';
+ const order=['home','search','reels','chat','me'];let start=null;
+ host.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'||!['home','search','reels','chat','me'].includes(view))return;
+  if(e.target.closest('button,a,input,textarea,select,[contenteditable="true"],.reels-page,.stories,.story,.dm,.thr,video,iframe,[data-no-swipe]'))return;
+  start={x:e.clientX,y:e.clientY};
+ },{passive:true});
+ host.addEventListener('pointerup',e=>{
+  if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;
+  if(Math.abs(dx)<78||Math.abs(dy)>68||Math.abs(dx)<Math.abs(dy)*1.25)return;
+  const i=order.indexOf(view);if(i<0)return;
+  const next=order[(i+(dx>0?1:-1)+order.length)%order.length];
+  if(next==='me')pu='';if(next!=='me')pu='';
+  go(next);
+ },{passive:true});
+ host.addEventListener('pointercancel',()=>{start=null},{passive:true});
+})();
 const isVid=m=>!!m&&/mp4|webm$/.test(m);
 const reelDescription=t=>{const words=String(t||'').trim().split(/\s+/);return words.length>=4?words.slice(0,3).join(' ')+'…':String(t||'')};
 function followBtn(n,on=false,after,req=false){const lab=r=>r.following?'Following':r.requested?'Requested':'Follow',b=h('button',{className:on||req?'btn':'btn pri',onclick:async()=>{try{const r=await api(`people/${n}/follow`,{});b.textContent=lab(r);b.className=r.following||r.requested?'btn':'btn pri';after?.()}catch{}}},on?'Following':req?'Requested':'Follow');return b}
@@ -830,7 +848,7 @@ Object.assign(PANEL,{security(){
   historyBox.replaceChildren(h('b',{},'Recent sign-in activity'),...(logs.length?logs.map((r,i)=>h('div',{className:'sr'},h('div',{},h('div',{className:'st'},i===0?'Most recent sign-in':'Previous sign-in'),h('div',{className:'ss'},new Date(r.created).toLocaleString()),h('div',{className:'ss'},r.user_agent||'Unknown device'),h('div',{className:'ss'},'IP: '+(r.ip||'Unavailable'))))):[h('div',{className:'mut'},'No sign-in history is available yet.')]));
   if(!current)status.textContent='This login predates session management. Sign out and sign in again to enable device sign-out controls.';else status.textContent='Review devices that have access to your account. Signing out a device prevents its session token from being used again.';
  }catch(e){sessionsBox.replaceChildren(h('div',{className:'err'},e.error||'Could not load active sessions'));historyBox.replaceChildren()}}
- root.append(h('h3',{},'Security and login'),h('p',{className:'mut'},'Review recent sign-ins and manage devices currently signed in to your account.'),refresh,sessionsBox,historyBox,status);load();return root;
+ root.append(h('h3',{},'Security and login'),h('p',{className:'mut'},'Review recent sign-ins and manage devices currently signed in to your account.'),h('div',{className:'sbox security-2fa-card'},h('div',{},h('b',{},'Two-factor verification'),h('div',{className:'ss'},'An additional sign-in verification step is planned but is not available yet.')),h('strong',{className:'security-coming-soon'},'COMING SOON')),refresh,sessionsBox,historyBox,status);load();return root;
 }});
 function settings(){const id=spanel||(isDesk()?'edit':null);spanel=id;
  const search=h('input',{className:'inp settings-search',placeholder:'Search settings',type:'search','aria-label':'Search settings'});
