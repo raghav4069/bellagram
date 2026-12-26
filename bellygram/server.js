@@ -14,11 +14,10 @@ app.use('/uploads',express.static(UPLOAD_DIR));
 const parseDob=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d)))return null;const t=new Date(d+'T00:00:00Z');return isNaN(t)||t.toISOString().slice(0,10)!==d?null:t};
 const ageOf=t=>{const n=new Date();let a=n.getUTCFullYear()-t.getUTCFullYear();if(n.getUTCMonth()<t.getUTCMonth()||(n.getUTCMonth()==t.getUTCMonth()&&n.getUTCDate()<t.getUTCDate()))a--;return a};
 const wrap=f=>(q,s,n)=>f(q,s).catch(n);
-const verify=t=>jwt.verify(t,JWT_SECRET).id;
-const auth=(q,s,n)=>{try{q.uid=verify((q.headers.authorization||'').slice(7));n()}catch{s.status(401).json({error:'Log in again'})}};
+const auth=async(q,s,n)=>{try{const claims=jwt.verify((q.headers.authorization||'').slice(7),JWT_SECRET);q.uid=claims.id;q.sid=claims.sid||null;if(q.sid){const live=await db.query("update login_sessions set last_seen=now() where id=$1 and user_id=$2 and revoked_at is null returning id",[q.sid,q.uid]);if(!live.rowCount)return s.status(401).json({error:'This session has been signed out. Log in again'})}n()}catch{s.status(401).json({error:'Log in again'})}};
 const hits=new Map();setInterval(()=>hits.clear(),60000).unref();
 const limit=(q,s,n)=>{const c=(hits.get(q.ip)||0)+1;hits.set(q.ip,c);c>20?s.status(429).json({error:'Too many attempts. Wait a minute'}):n()};
-const token=id=>({token:jwt.sign({id},JWT_SECRET,{expiresIn:'30d'})});
+const issueToken=async(id,q)=>{const sid=crypto.randomUUID(),ip=String(q.headers['x-forwarded-for']||q.ip||'').split(',')[0].slice(0,80),ua=String(q.headers['user-agent']||'').slice(0,300);await db.query('insert into login_sessions(id,user_id,ip,user_agent) values($1,$2,$3,$4)',[sid,id,ip,ua]);await db.query('insert into login_events(user_id,ip,user_agent) values($1,$2,$3)',[id,ip,ua]);return{token:jwt.sign({id,sid},JWT_SECRET,{expiresIn:'30d'})}};
 app.get('/health',wrap(async(q,s)=>{await db.query('select 1');s.json({ok:true})}));
 app.post('/api/register',limit,wrap(async(q,s)=>{const{username,password,dob,country}=q.body;
  if(!/^[a-z0-9_]{3,20}$/.test(username)||typeof password!='string'||password.length<8)return s.status(400).json({error:'Username: 3-20 of a-z 0-9 _. Password: 8+'});
@@ -27,9 +26,9 @@ app.post('/api/register',limit,wrap(async(q,s)=>{const{username,password,dob,cou
  if(age<13)return s.status(400).json({error:'You must be at least 13 years old to create an account'});
  if(!/^[A-Z]{2}$/.test(String(country)))return s.status(400).json({error:'Choose your country'});
  const r=await db.query('insert into users(username,hash,dob,country) values($1,$2,$3,$4) on conflict do nothing returning id',[username,await bcrypt.hash(password,12),dob,country]);
- r.rows[0]?s.status(201).json(token(r.rows[0].id)):s.status(409).json({error:'Username taken'})}));
+ r.rows[0]?s.status(201).json(await issueToken(r.rows[0].id,q)):s.status(409).json({error:'Username taken'})}));
 app.post('/api/login',limit,wrap(async(q,s)=>{const u=(await db.query('select * from users where username=$1',[q.body.username])).rows[0];
- if(u&&await bcrypt.compare(String(q.body.password),u.hash)){if(u.deactivated)await db.query('update users set deactivated=false where id=$1',[u.id]);await db.query('insert into login_events(user_id,ip,user_agent) values($1,$2,$3)',[u.id,String(q.headers['x-forwarded-for']||q.ip||'').split(',')[0].slice(0,80),String(q.headers['user-agent']||'').slice(0,300)]);return s.json(token(u.id))}
+ if(u&&await bcrypt.compare(String(q.body.password),u.hash)){if(u.deactivated)await db.query('update users set deactivated=false where id=$1',[u.id]);return s.json(await issueToken(u.id,q))}
  s.status(401).json({error:'Wrong username or password'})}));
 app.get('/api/posts',auth,wrap(async(q,s)=>s.json((await db.query(`select p.id,u.username,p.body,p.media,p.created,p.close_only close,p.thumb,p.song,
  (select count(*) from likes l where l.post_id=p.id)::int likes,exists(select 1 from likes l where l.post_id=p.id and l.user_id=$1) liked,
