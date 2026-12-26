@@ -11,6 +11,11 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
  const follows=async(a,b)=>(await db.query('select 1 from user_follows where follower=$1 and followee=$2 and approved',[a,b])).rowCount>0;
 
  app.get('/api/security/logins',auth,wrap(async(q,s)=>s.json((await db.query("select id,ip,user_agent,created from login_events where user_id=$1 order by id desc limit 30",[q.uid])).rows)));
+ app.get('/api/security/sessions',auth,wrap(async(q,s)=>s.json((await db.query("select id,ip,user_agent,created,last_seen,(id=$2) current from login_sessions where user_id=$1 and revoked_at is null order by last_seen desc limit 30",[q.uid,q.sid||''])).rows)));
+ app.delete('/api/security/sessions/:id',auth,wrap(async(q,s)=>{const r=await db.query("update login_sessions set revoked_at=now() where id=$1 and user_id=$2 and id<>$3 and revoked_at is null returning id",[String(q.params.id),q.uid,q.sid||'']);if(!r.rowCount)return s.status(404).json({error:'Session not found or cannot sign out the current device'});s.json({ok:true})}));
+ app.post('/api/security/sessions/revoke-others',auth,wrap(async(q,s)=>{if(!q.sid)return s.status(409).json({error:'Sign out and sign in again to register this device as a managed session'});const r=await db.query("update login_sessions set revoked_at=now() where user_id=$1 and id<>$2 and revoked_at is null returning id",[q.uid,q.sid]);s.json({ok:true,revoked:r.rowCount})}));
+ app.post('/api/logout',auth,wrap(async(q,s)=>{if(q.sid)await db.query("update login_sessions set revoked_at=now() where id=$1 and user_id=$2 and revoked_at is null",[q.sid,q.uid]);s.json({ok:true})}));
+
  app.get('/api/me',auth,wrap(async(q,s)=>s.json((await db.query('select username,bio,private,settings,created,avatar,is_admin,(extract(year from age(current_date,dob))>=18) as is_adult from users where id=$1',[q.uid])).rows[0])));
  app.post('/api/settings',auth,wrap(async(q,s)=>{const patch={};
   for(const[k,v]of Object.entries(q.body||{})){if(!SCHEMA[k]||!SCHEMA[k](v))return s.status(400).json({error:'Invalid setting: '+k});patch[k]=k=='hiddenWords'?[...new Set(v.map(w=>w.trim().toLowerCase()).filter(Boolean))]:v}
