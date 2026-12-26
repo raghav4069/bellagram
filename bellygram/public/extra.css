@@ -978,8 +978,8 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
 \n.app-logo-colors{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.app-logo-color{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line,rgba(128,128,128,.25));border-radius:999px;background:var(--panel,transparent);color:inherit;cursor:pointer}.app-logo-color>span{width:17px;height:17px;border-radius:50%;background:var(--logo-swatch);box-shadow:0 0 0 2px rgba(128,128,128,.18)}.app-logo-color.active{border-color:var(--accent,#20bd68);box-shadow:0 0 0 1px var(--accent,#20bd68)}.app-logo-color small{font-size:12px}\n
 
 /* Landscape: bottom navigation with a right-edge show/hide control. */
-@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
-  #sb.sb{
+@media (orientation:landscape) and (max-height:700px){
+  #app > #sb.sb{
     position:fixed!important;left:10px!important;right:62px!important;
     top:auto!important;bottom:7px!important;transform:none!important;
     width:auto!important;height:58px!important;min-height:58px!important;
@@ -1021,7 +1021,7 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
     box-shadow:0 8px 24px rgba(0,0,0,.22)!important;backdrop-filter:blur(18px)!important;
     -webkit-backdrop-filter:blur(18px)!important;
   }
-  html.landscape-nav-hidden #sb.sb{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(18px)!important}
+  html.landscape-nav-hidden #app > #sb.sb{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(18px)!important}
   html.landscape-nav-hidden main#view,html.landscape-nav-hidden main#view.flush{margin-bottom:12px!important}
   .reels-page{max-width:none!important;width:100%!important;padding:0!important}
   .home-reel-card .home-reel-media{height:calc(100dvh - 94px)!important;min-height:0!important;max-height:calc(100dvh - 94px)!important}
@@ -1039,7 +1039,7 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
   .reels-page .reel .rail button{min-width:38px!important;min-height:38px!important}
   .home-page,.feed-page{max-width:100%!important}
 }
-@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+@media (orientation:landscape) and (max-height:700px){
   #landscape-nav-toggle{display:grid!important}
 }
 @media (orientation:portrait), (min-height:521px){
