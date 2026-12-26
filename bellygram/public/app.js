@@ -259,8 +259,8 @@ function player(r,warm=false){
 }
 function startReel(s){
  const el=s?.querySelector('.pl>*');if(!el)return;
- if(el.tagName==='VIDEO'){el.muted=false;const p=el.play();if(p?.catch)p.catch(()=>{el.muted=true;el.play().catch(()=>{})});return}
- if(el.classList.contains('youtube-reel-player')){el.dataset.bgActive='1';el.contentWindow?.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}), '*');return}
+ if(el.tagName==='VIDEO'){el.muted=s.dataset.reelMuted!=='0';const p=el.play();if(p?.catch)p.catch(()=>{});return}
+ if(el.classList.contains('youtube-reel-player')){el.dataset.bgActive='1';el.contentWindow?.postMessage(JSON.stringify({event:'command',func:'mute',args:[]}), '*');el.contentWindow?.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}), '*');return}
 }
 function stopReel(s){
  const el=s?.querySelector('.pl>*');if(!el)return;
@@ -301,9 +301,10 @@ function reels(){let page=0,busy=0,done=0,active=null;const visible=new Map(),fe
   if(page==1&&!l.length)feed.append(h('div',{className:'empty'},'No reels yet. Share a reel to get started.'));
   l.forEach(r=>{const lk=h('button',{className:'rb',onclick:async()=>{await api(`reels/${r.id}/like`,{});r.liked=!r.liked;r.likes+=r.liked?1:-1;paint()}}),sv=h('button',{className:'rb sv',onclick:async()=>{r.saved=(await api(`saved/reel/${r.id}`,{})).saved;paint()}}),rp=h('button',{className:'rb rp',title:'Repost',onclick:async()=>{const x=await api(`reels/${r.id}/repost`,{});r.reposted=x.reposted;r.reposts=Math.max(0,(r.reposts||0)+(r.reposted?1:-1));paint()}}),
    paint=()=>{lk.className='rb'+(r.liked?' on':'');lk.replaceChildren(ic('heart'),h('small',{},String(cnt(r.likes)??'')));sv.className='rb sv'+(r.saved?' on':'');sv.replaceChildren(ic('bookmark'),h('small',{},r.saved?'Saved':r.platform==='spotify'?'Save music':'Save'));rp.className='rb rp'+(r.reposted?' on':'');rp.replaceChildren(ic('share'),h('small',{},r.reposted?'Reposted':'Repost'))};paint();
-   const f=h('button',{className:'rb',onclick:async()=>{await api('follow',r);f.replaceChildren(ic('check'),h('small',{},'Following'))}},ic('plus'),h('small',{},'Follow')),
+   const sound=h('button',{className:'rb sound-toggle',title:'Unmute this reel',onclick:()=>{const muted=s.dataset.reelMuted!=='0';s.dataset.reelMuted=muted?'0':'1';const el=s.querySelector('.pl>*');if(el?.tagName==='VIDEO'){el.muted=!muted;el.volume=1}else if(el?.classList.contains('youtube-reel-player'))el.contentWindow?.postMessage(JSON.stringify({event:'command',func:muted?'unMute':'mute',args:[]}), '*');sound.title=muted?'Mute this reel':'Unmute this reel';sound.replaceChildren(h('small',{},muted?'Mute':'Unmute'))}},h('small',{},'Unmute')),
+   f=h('button',{className:'rb',onclick:async()=>{await api('follow',r);f.replaceChildren(ic('check'),h('small',{},'Following'))}},ic('plus'),h('small',{},'Follow')),
    op=h('a',{className:'rb',href:orig(r),target:'_blank',rel:'noopener',onclick:()=>api(`reels/${r.id}/open`,{})},ic('open'),h('small',{},'Original'));
-   const s=h('div',{className:'reel'},h('div',{className:'pl'}),h('div',{className:'rail'},lk,sv,rp,h('button',{className:'rb',title:'Comments',onclick:()=>reelComments(r)},ic('comment'),h('small',{},'Comment')),h('button',{className:'rb',title:'Share',onclick:()=>shareSheet(r)},ic('share'),h('small',{},'Share')),f,op),h('div',{className:'meta'},h('div',{className:'srow'},av(r.creator),h('b',{},r.creator)),r.platform==='youtube'?null:r.title?h('div',{},r.title):null,r.platform==='youtube'?null:h('div',{style:'color:var(--link)'},(r.tags||[]).map(t=>'#'+t).join(' '))));s.r=r;feed.append(s);visible.set(s,0);seen.observe(s)});
+   const s=h('div',{className:'reel'},h('div',{className:'pl'}),h('div',{className:'rail'},lk,sv,rp,['bellygram','youtube'].includes(r.platform)?sound:null,h('button',{className:'rb',title:'Comments',onclick:()=>reelComments(r)},ic('comment'),h('small',{},'Comment')),h('button',{className:'rb',title:'Share',onclick:()=>shareSheet(r)},ic('share'),h('small',{},'Share')),f,op),h('div',{className:'meta'},h('div',{className:'srow'},av(r.creator),h('b',{},r.creator)),r.platform==='youtube'?null:r.title?h('div',{},r.title):null,r.platform==='youtube'?null:h('div',{style:'color:var(--link)'},(r.tags||[]).map(t=>'#'+t).join(' '))));s.r=r;feed.append(s);visible.set(s,0);seen.observe(s)});
  }catch(e){if(page==0)feed.append(h('div',{className:'empty'},e.error||'Could not load reels'))}finally{busy=0}}
  more()
 }
