@@ -1293,3 +1293,9 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
     opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;
   }
 }
+
+/* The edge arrow belongs to the landscape Reels action dock only. */
+@media (orientation:landscape){
+  html:not(.reels-active) #landscape-nav-toggle{display:none!important}
+  html.reels-active #landscape-nav-toggle{display:grid!important}
+}
