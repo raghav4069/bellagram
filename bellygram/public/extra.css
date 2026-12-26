@@ -2184,3 +2184,41 @@ dialog.md.story-studio>.mb{padding:16px;max-height:90dvh;overflow:auto;display:f
 .story .ring{width:66px;height:66px;min-width:66px;min-height:66px;overflow:hidden;box-sizing:border-box;}
 .story .ring .story-cover{display:block;width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:1/1;object-fit:cover;object-position:center;border-radius:50%;box-sizing:border-box;overflow:hidden;}
 .story .ring .story-avatar{width:100%;height:100%;overflow:hidden;box-sizing:border-box;}
+
+
+/* Zoomable profile-photo preview, opened from every visible avatar. */
+dialog.md.profile-photo-viewer{
+ width:min(760px,calc(100vw - 24px));max-width:760px;
+ max-height:min(92dvh,900px);padding:0;
+ border:1px solid rgba(255,255,255,.22);
+ border-radius:24px;background:rgba(13,17,25,.88);color:#f7f9ff;
+ box-shadow:0 28px 100px rgba(0,0,0,.62);
+ backdrop-filter:blur(28px) saturate(150%);
+ -webkit-backdrop-filter:blur(28px) saturate(150%);
+}
+.profile-photo-viewer .mb{padding:14px;gap:12px;background:transparent}
+.profile-photo-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-photo-head .ib{width:38px;height:38px;border-radius:50%;background:#ffffff16;color:#fff}
+.profile-photo-stage{
+ display:grid;place-items:center;position:relative;width:100%;
+ height:min(68dvh,680px);min-height:220px;overflow:auto;
+ overscroll-behavior:contain;border-radius:18px;background:#05070b;
+}
+.profile-photo-full{
+ display:block;max-width:100%;max-height:100%;width:auto;height:auto;
+ object-fit:contain;transform:scale(1);transform-origin:center;
+ transition:transform .16s ease;cursor:zoom-in;
+}
+.profile-photo-zoom-row{display:flex;align-items:center;gap:10px;padding:2px 4px}
+.profile-photo-zoom{flex:1;min-width:0;accent-color:var(--pri)}
+.profile-photo-viewer .sm{color:#d7deea}
+.av{cursor:zoom-in}
+.settings-intro{margin:-5px 0 12px;line-height:1.5}
+@media(max-width:767px){
+ dialog.md.profile-photo-viewer{width:calc(100vw - 16px);max-height:94dvh;border-radius:20px}
+ .profile-photo-viewer .mb{padding:10px}
+ .profile-photo-stage{height:70dvh;min-height:200px}
+}
+@media(prefers-reduced-motion:reduce){
+ .profile-photo-full{transition:none}
+}
