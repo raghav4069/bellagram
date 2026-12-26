@@ -2397,3 +2397,16 @@ dialog.md.chat-edit-dialog{width:min(420px,calc(100% - 28px));border:1px solid c
 [data-a=light] .profile-redesign .profile-hero>.av.lg{
  background:rgba(255,255,255,.24)!important
 }
+
+
+/* Remove the profile-accent colour wash bleeding from the left edge. */
+#view .pf.has-profile-accent{
+ background:transparent!important;
+ background-image:none!important;
+ box-shadow:none!important;
+}
+#view .pf.has-profile-accent:before,
+#view .pf.has-profile-accent:after{
+ background:none!important;
+ box-shadow:none!important;
+}
