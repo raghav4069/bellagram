@@ -127,7 +127,7 @@ function buildShell(){
 function toggleMore(e){e?.stopPropagation();if($('#mm')){closeMore();return}
  const dark=document.documentElement.dataset.a=='dark',item=(i,t,fn)=>h('button',{className:'mi',onclick:()=>{closeMore();fn()}},ic(i,20),t);
  document.body.append(h('div',{id:'mm',className:'mm',onclick:e=>e.stopPropagation()},item('settings','Settings',()=>{spanel=null;go('settings')}),item('activity','Your activity',()=>go('activity')),item('bookmark','Saved',()=>go('saved')),
-  item(dark?'sun':'moon','Switch appearance',toggleAppearance),...(ME.is_admin?[item('settings','Admin panel',()=>{adminTab='users';go('admin')})]:[]),item('report','Report a problem',reportDlg),h('hr'),item('switch','Switch accounts',switchDlg),item('logout','Log out',logout)));$('#sb').classList.add('open')}
+  item(dark?'sun':'moon','Switch appearance',toggleAppearance),item('lock','Privacy and security',()=>{spanel='security';go('settings')}),...(ME.is_admin?[item('settings','Admin panel',()=>{adminTab='users';go('admin')})]:[]),item('report','Report a problem',reportDlg),h('hr'),item('switch','Switch accounts',switchDlg),item('logout','Log out',logout)));$('#sb').classList.add('open')}
 function closeMore(){$('#mm')?.remove();$('#sb')?.classList.remove('open')}
 document.addEventListener('click',e=>{if($('#mm')&&!e.target.closest('#mm'))closeMore()});
 function toggleAppearance(){const n=document.documentElement.dataset.a=='dark'?'light':'dark';localStorage.appearance=document.documentElement.dataset.a=n}
