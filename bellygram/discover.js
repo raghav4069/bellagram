@@ -3,14 +3,21 @@ module.exports=(app,db,auth,wrap,sockets)=>{
  const{YOUTUBE_API_KEY:key,YT_API_BASE:base='https://www.googleapis.com/youtube/v3',SPOTIFY_CLIENT_ID:spId,SPOTIFY_CLIENT_SECRET:spSecret}=process.env;
  let spToken='',spExpires=0;
  async function spotifyAccess(){if(spToken&&Date.now()<spExpires-60000)return spToken;if(!spId||!spSecret)throw new Error('Spotify search is not configured. Add Spotify Client ID and Client Secret to the server environment.');const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{Authorization:'Basic '+Buffer.from(spId+':'+spSecret).toString('base64'),'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=client_credentials'});if(!r.ok)throw new Error('Spotify authorization failed ('+r.status+')');const d=await r.json();spToken=d.access_token;spExpires=Date.now()+(d.expires_in||3600)*1000;return spToken;}
- const yt=async(path,p)=>{const r=await fetch(`${base}/${path}?${new URLSearchParams({...p,key})}`);if(!r.ok)throw new Error('YouTube '+r.status);return r.json()};
+ let ytCooldownUntil=0;
+ const yt=async(path,p)=>{
+  if(Date.now()<ytCooldownUntil)throw new Error('YouTube search is temporarily rate-limited. Google search and other results can still be used.');
+  const r=await fetch(`${base}/${path}?${new URLSearchParams({...p,key})}`);
+  if(r.status===429){ytCooldownUntil=Date.now()+60000;throw new Error('YouTube search is temporarily rate-limited. Please try again in about a minute.')}
+  if(!r.ok)throw new Error('YouTube search unavailable ('+r.status+')');
+  return r.json()
+ };
  const seconds=d=>{const m=/^PT(?:(\d+)M)?(?:(\d+)S)?$/.exec(d);return m?(+m[1]||0)*60+(+m[2]||0):1e9};
  const ytSearchCache=new Map();
  async function sync(){
   await db.query("insert into reels(platform,ref,creator,title,category) select 'bellygram',p.media,u.username,left(p.body,150),'general' from posts p join users u on u.id=p.user_id where not u.private and not u.deactivated and not p.close_only and p.media ~* '(mp4|webm)$' on conflict do nothing");
   // YouTube data may not be kept stale: drop anything not re-fetched in 29 days
   await db.query("delete from reels where platform='youtube' and fetched<now()-interval '29 days'");
-  if(!key)return;
+  if(!key||process.env.ENABLE_YOUTUBE_REEL_SYNC!=='true')return;
   for(const c of CATS){try{
    const found=await yt('search',{part:'id',q:c+' #shorts',type:'video',videoDuration:'short',videoEmbeddable:'true',safeSearch:'strict',maxResults:50});
    const ids=found.items.map(i=>i.id.videoId).join(',');if(!ids)continue;
@@ -20,7 +27,7 @@ module.exports=(app,db,auth,wrap,sockets)=>{
      [v.id,v.snippet.channelTitle,v.snippet.title,c,(v.snippet.tags||[]).slice(0,10).map(t=>t.toLowerCase()),v.snippet.thumbnails?.high?.url||v.snippet.thumbnails?.medium?.url||('https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg')]);}
   }catch(e){console.error('sync',c,e.message)}}
  }
- setTimeout(()=>sync().catch(console.error),1000);setInterval(()=>sync().catch(console.error),3*60*60e3).unref(); // refresh public Shorts every three hours (8 refresh cycles/day)
+ if(process.env.ENABLE_YOUTUBE_REEL_SYNC==='true'){setTimeout(()=>sync().catch(console.error),1000);setInterval(()=>sync().catch(console.error),6*60*60e3).unref()}else{setTimeout(()=>sync().catch(console.error),1000)} // YouTube sync is opt-in to avoid quota/rate-limit bursts
  app.get('/api/discover/search',auth,wrap(async(q,s)=>{
   const term=String(q.query.q||'').trim().slice(0,120);
   if(!term)return s.json({web:[],videos:[],otherVideos:[],errors:[]});
@@ -38,7 +45,7 @@ module.exports=(app,db,auth,wrap,sockets)=>{
     const videoHost=/youtube\.com|youtu\.be|vimeo\.com|dailymotion\.com|twitch\.tv|facebook\.com|instagram\.com/.test(host);
     if(videoHost||x.pagemap?.videoobject?.length){item.type='video';otherVideos.push(item)}else web.push(item);
    }
-  })().catch(e=>errors.push(e.message)));
+  })().catch(e=>errors.push(e.message.includes('rate-limited')?e.message:e.message)));
   else errors.push('Google web search is not configured. Add GOOGLE_SEARCH_API_KEY and GOOGLE_SEARCH_ENGINE_ID to the server environment.');
   if(key)tasks.push((async()=>{
    const found=await yt('search',{part:'snippet',q:term,type:'video',safeSearch:'strict',maxResults:12,order:'relevance'});
@@ -77,7 +84,7 @@ module.exports=(app,db,auth,wrap,sockets)=>{
  app.get('/api/reels',auth,wrap(async(q,s)=>{
   
   const{tab='foryou',category='',search=''}=q.query,page=Math.max(0,parseInt(q.query.page)||0),term=String(search).trim().replace(/^#/,'').slice(0,100).toLowerCase(),args=[q.uid,String(category),term,String(q.query.platform||'')],prefs=(await db.query('select settings from users where id=$1',[q.uid])).rows[0]?.settings||{},topics=Array.isArray(prefs.topics)?prefs.topics:[];
-  if(term&&key){
+  if(term&&key&&q.query.liveYoutube==='1'){
    const cached=ytSearchCache.get(term);
    if(!cached||Date.now()-cached.at>180000){
     const found=await yt('search',{part:'id',q:term,type:'video',videoDuration:'short',videoEmbeddable:'true',safeSearch:'strict',maxResults:20});
