@@ -1049,3 +1049,53 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
 @media (max-width:767px) and (orientation:portrait){
   #sb.sb nav .n-notif{display:none!important}
 }
+
+
+/* Final hard override: landscape always uses a bottom dock, never the desktop rail. */
+@media (orientation:landscape) {
+  html body #app aside#sb.sb {
+    position:fixed!important;inset:auto 58px 8px 8px!important;
+    width:auto!important;height:60px!important;min-height:60px!important;
+    max-height:60px!important;display:flex!important;flex-direction:row!important;
+    align-items:center!important;overflow:visible!important;
+    padding:4px 8px!important;margin:0!important;
+    border:1px solid rgba(205,225,255,.28)!important;border-radius:18px!important;
+    background:rgba(12,20,36,.88)!important;
+    box-shadow:0 12px 34px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.18)!important;
+    backdrop-filter:blur(22px) saturate(160%)!important;
+    -webkit-backdrop-filter:blur(22px) saturate(160%)!important;
+    transform:none!important;z-index:9998!important;
+  }
+  html body #app aside#sb.sb>.logo{display:none!important}
+  html body #app aside#sb.sb nav{
+    display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    grid-template-rows:1fr!important;flex:1 1 auto!important;
+    width:100%!important;height:100%!important;min-width:0!important;
+    flex-direction:row!important;gap:3px!important;align-items:center!important;
+  }
+  html body #app aside#sb.sb nav .ni{
+    display:flex!important;width:100%!important;height:50px!important;min-height:50px!important;
+    min-width:0!important;margin:0!important;padding:2px!important;
+    flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    gap:2px!important;border-radius:13px!important;
+  }
+  html body #app aside#sb.sb nav .ni .lb{display:block!important;opacity:1!important;font-size:8px!important;line-height:1!important}
+  html body #app aside#sb.sb>.nmore{display:flex!important;flex:0 0 42px!important;width:42px!important;height:48px!important;min-height:48px!important;justify-content:center!important;align-items:center!important;padding:2px!important}
+  html body #app aside#sb.sb>.nmore .lb{display:none!important}
+  html body main#view,html body main#view.flush{margin:0!important;margin-bottom:76px!important;padding:8px!important}
+  html body #landscape-nav-toggle{
+    display:grid!important;position:fixed!important;z-index:10000!important;
+    right:6px!important;top:50%!important;left:auto!important;bottom:auto!important;
+    transform:translateY(-50%)!important;width:44px!important;height:56px!important;
+    place-items:center!important;border:1px solid rgba(205,225,255,.35)!important;
+    border-radius:15px!important;background:rgba(12,20,36,.92)!important;
+    color:#fff!important;font-size:28px!important;line-height:1!important;
+    box-shadow:0 8px 25px rgba(0,0,0,.3)!important;
+  }
+  html.landscape-nav-hidden body #app aside#sb.sb{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+  html.landscape-nav-hidden body main#view,html.landscape-nav-hidden body main#view.flush{margin-bottom:8px!important}
+}
+@media (orientation:portrait) {
+  html body #landscape-nav-toggle{display:none!important}
+  html.landscape-nav-hidden body #app aside#sb.sb{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+}
