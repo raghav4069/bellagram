@@ -514,8 +514,8 @@ async function profile(){const name=pu||me,v=$('#view');let p;
   if(ptab=='saved'&&mineP){const l=await api('saved');grid.append(...(l.length?l.map(x=>tile(x)):[h('div',{className:'empty',style:'grid-column:1/-1'},'Only you can see what you\u2019ve saved. Tap the bookmark on a post or reel.')]));return}
   grid.append(...(p.posts.length?p.posts.map(x=>tile({kind:'post',username:name,...x})):[h('div',{className:'empty',style:'grid-column:1/-1'},mineP?'Tap Create to share your first post.':'No posts yet.')]))};
  const tabs=h('div',{className:'tabs'},h('button',{className:ptab=='posts'?'on':'',onclick:()=>{ptab='posts';go('me')}},'Posts'),mineP?h('button',{className:ptab=='saved'?'on':'',onclick:()=>{ptab='saved';go('me')}},'Saved'):null);
- v.append(h('div',{className:'pf'},h('div',{className:'pfh'},av(name,'lg'),h('div',{className:'pfi'},h('div',{className:'pfn'},h('span',{},name),p.private?ic('lock',18):null,acts),
-   h('div',{className:'stats'},h('span',{},h('b',{},String(p.postCount)),' posts'),h('button',{className:'stat-link',onclick:()=>showPeople(name,'followers')},h('b',{},String(p.followers)),' followers'),h('button',{className:'stat-link',onclick:()=>showPeople(name,'following')},h('b',{},String(p.following)),' following')),p.bio?h('div',{className:'tx'},p.bio):null)),
+ v.append(h('div',{className:'pf profile-redesign'},h('div',{className:'pfh profile-hero'},av(name,'lg'),h('div',{className:'pfi'},h('div',{className:'pfn'},h('span',{},name),p.private?ic('lock',18):null,acts),
+   h('div',{className:'stats profile-stats'},h('span',{},h('b',{},String(p.postCount)),' posts'),h('button',{className:'stat-link',onclick:()=>showPeople(name,'followers')},h('b',{},String(p.followers)),' followers'),h('button',{className:'stat-link',onclick:()=>showPeople(name,'following')},h('b',{},String(p.following)),' following')),p.bio?h('div',{className:'tx'},p.bio):null)),
   tabs,p.locked?h('div',{className:'empty'},ic('lock',44),h('h3',{style:'margin-top:8px'},'This account is private'),'Follow this account to see their photos and videos.'):h('div',{style:'padding-top:4px'},grid)));
  if(!p.locked)drawGrid()}
 
@@ -629,13 +629,35 @@ const PANEL={
    zoomInput.value=zoom;xInput.value=x;yInput.value=y;
    liveWallpaper();
   };
-  const setBlur=()=>{
-   const value=Number(blurInput.value);
-   document.documentElement.style.setProperty('--glass-blur',value+'px');
-   document.documentElement.style.setProperty('--wallpaper-blur',(value/3)+'px');
-   localStorage.bellyGlassBlur=String(value);
-   if(wallSrc)liveWallpaper();
+  const blurCards=h('input',{type:'range',min:0,max:36,step:1,value:Number(localStorage.bellyBlurCards||20),className:'glass-range'});
+  const blurNav=h('input',{type:'range',min:0,max:36,step:1,value:Number(localStorage.bellyBlurNav||24),className:'glass-range'});
+  const blurPopups=h('input',{type:'range',min:0,max:36,step:1,value:Number(localStorage.bellyBlurPopups||24),className:'glass-range'});
+  const applyBlurControls=()=>{
+   const root=document.documentElement;
+   root.style.setProperty('--glass-blur',blurInput.value+'px');
+   root.style.setProperty('--wallpaper-blur',(Number(blurInput.value)/3)+'px');
+   root.style.setProperty('--glass-blur-cards',blurCards.value+'px');
+   root.style.setProperty('--glass-blur-nav',blurNav.value+'px');
+   root.style.setProperty('--glass-blur-popups',blurPopups.value+'px');
+   localStorage.bellyGlassBlur=blurInput.value;
+   localStorage.bellyBlurCards=blurCards.value;
+   localStorage.bellyBlurNav=blurNav.value;
+   localStorage.bellyBlurPopups=blurPopups.value;
   };
+  const setBlur=()=>{applyBlurControls();if(wallSrc)liveWallpaper()};
+  [blurCards,blurNav,blurPopups].forEach(input=>input.oninput=applyBlurControls);
+  crop.style.touchAction='none';
+  let dragPoint=null;
+  crop.addEventListener('pointerdown',e=>{if(!wallSrc)return;dragPoint={x:e.clientX,y:e.clientY,cx:x,cy:y};crop.setPointerCapture?.(e.pointerId)});
+  crop.addEventListener('pointermove',e=>{
+   if(!dragPoint)return;
+   const rect=crop.getBoundingClientRect();
+   x=Math.max(0,Math.min(100,dragPoint.cx-(e.clientX-dragPoint.x)/Math.max(1,rect.width)*100));
+   y=Math.max(0,Math.min(100,dragPoint.cy-(e.clientY-dragPoint.y)/Math.max(1,rect.height)*100));
+   paint();
+  });
+  const stopDrag=()=>{dragPoint=null};
+  crop.addEventListener('pointerup',stopDrag);crop.addEventListener('pointercancel',stopDrag);
   zoomInput.oninput=()=>{zoom=Number(zoomInput.value);paint()};
   xInput.oninput=()=>{x=Number(xInput.value);paint()};
   yInput.oninput=()=>{y=Number(yInput.value);paint()};
@@ -678,13 +700,25 @@ const PANEL={
    crop,file,
    h('div',{className:'wallpaper-controls'},
     srow('Zoom', 'Zoom in or out to crop the image.',zoomInput),
-    srow('Horizontal position','Move the crop left or right.',xInput),
-    srow('Vertical position','Move the crop up or down.',yInput)
+    srow('Horizontal position','Move the crop left or right, or drag the preview.',xInput),
+    srow('Vertical position','Move the crop up or down, or drag the preview.',yInput)
    ),
    h('div',{className:'wallpaper-buttons'},saveWall,removeWall),status,
    h('h3',{style:'margin-top:24px'},'Glass and blur'),
-   h('p',{className:'mut'},'Adjust the frosted-glass strength across supported panels and the softness of your background.'),
-   h('div',{className:'sbox'},srow('Glass / blur intensity','Move the slider to control the glass effect.',blurInput)),
+   h('p',{className:'mut'},'Preview the glass strength and tune cards, navigation and pop-ups separately.'),
+   h('div',{className:'sbox'},
+    srow('Overall glass intensity','Main glass and wallpaper softness.',blurInput),
+    srow('Cards and content','Blur for cards and content panels.',blurCards),
+    srow('Navigation bar','Blur for the floating navigation.',blurNav),
+    srow('Pop-ups and menus','Blur for dialogs, menus and sheets.',blurPopups)
+   ),
+   h('div',{className:'wallpaper-buttons'},h('button',{className:'btn danger',onclick:()=>{
+    ['bellyWallpaper','bellyWallpaperZoom','bellyWallpaperX','bellyWallpaperY','bellyGlassBlur','bellyBlurCards','bellyBlurNav','bellyBlurPopups','bellyActiveCustomTheme','bellyCustomThemes','bellyAppLogo','bellyLogoColor'].forEach(k=>localStorage.removeItem(k));
+    localStorage.bellyTheme='forest';localStorage.appearance='dark';document.documentElement.dataset.theme='forest';document.documentElement.dataset.a='dark';
+    wallSrc='';zoom=100;x=50;y=50;blurInput.value=24;blurCards.value=20;blurNav.value=24;blurPopups.value=24;
+    ['--glass-blur','--wallpaper-blur','--glass-blur-cards','--glass-blur-nav','--glass-blur-popups'].forEach(k=>document.documentElement.style.removeProperty(k));
+    applyBellyWallpaper();applyBellyCustomTheme();applyAppLogo();paint();status.textContent='Appearance settings reset to defaults.';
+   }},'Reset all appearance settings')),
    h('h3',{style:'margin-top:24px'},'App icon'),
    h('p',{className:'mut'},'Choose the Bellygram logo design and colour used inside the app. Green is the default.'),
    preview,h('h4',{style:'margin-top:20px'},'Logo colour'),colorPreview
