@@ -98,7 +98,7 @@ applyAppLogo();
 const NAV=[['home','Home'],['search','Search'],['reels','Reels'],['chat','Messages'],['me','Profile']];
 function buildShell(){
  $('#sb').replaceChildren(h('div',{className:'logo',onclick:()=>{pu='';go('home')}},h('img',{className:'lg-s',src:'/logo.svg?v=greenmark-20261222',alt:'Bellygram logo'}),h('span',{className:'lg-f'},'Bellygram')),
-  h('nav',{},NAV.map(([v,t])=>h('button',{className:'ni n-'+v,dataset:{v},title:t,'aria-label':t,onclick:()=>{pu='';go(v)}},ic(v),h('span',{className:'lb'},t)))),
+  h('nav',{},...NAV.map(([v,t])=>h('button',{className:'ni n-'+v,dataset:{v},title:t,'aria-label':t,onclick:()=>{pu='';go(v)}},ic(v),h('span',{className:'lb'},t))),h('button',{className:'ni n-notif',title:'Notifications','aria-label':'Notifications',onclick:()=>{pu='';go('notif')}},ic('heart'),h('span',{className:'lb'},'Notifications'))),
   h('button',{className:'ni nmore',title:'More','aria-label':'More',onclick:toggleMore},ic('menu'),h('span',{className:'lb'},'More')));
  $('#mtop').replaceChildren(h('div',{className:'logo-t',onclick:()=>go('home')},'Bellygram'),h('div',{},h('button',{className:'ib',title:'Create',onclick:()=>go('create')},ic('create')),h('button',{className:'ib',title:'Notifications',onclick:()=>go('notif')},ic('heart')),h('button',{className:'ib',title:'More',onclick:toggleMore},ic('menu'))));applyAppLogo()}
 function toggleMore(e){e?.stopPropagation();if($('#mm')){closeMore();return}
