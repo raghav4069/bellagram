@@ -213,7 +213,7 @@ async function search(){
  let timer,request=0,source=localStorage.discoverSource||'both',menuOpen=false;
  const clean=v=>String(v??'').replace(/\b(null|undefined)\b/gi,'').replace(/\s+/g,' ').trim();
  const menu=h('div',{className:'discover-source-menu',style:'position:relative;'});
- const menuBtn=h('button',{className:'btn',type:'button',title:'Search sources','aria-label':'Choose search sources'},'☰');
+ const menuBtn=h('button',{className:'btn discover-menu-button',type:'button',title:'Search sources','aria-label':'Choose search sources',style:'width:44px;height:42px;min-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;'},...Array.from({length:3},()=>h('span',{style:'display:block;width:19px;height:2px;min-height:2px;background:currentColor;border-radius:2px;'})));
  const menuPanel=h('div',{className:'discover-source-options',style:'display:none;position:absolute;right:0;top:44px;z-index:30;min-width:170px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--sec);box-shadow:0 12px 34px #0003;'});
  const options=[['both','Google + YouTube'],['google','Google only'],['youtube','YouTube only']];
  const renderOptions=()=>{menuPanel.replaceChildren(...options.map(([v,label])=>h('button',{className:'btn full'+(source===v?' pri':''),type:'button',style:'display:block;width:100%;margin:3px 0;text-align:left',onclick:()=>{source=v;localStorage.discoverSource=v;menuPanel.style.display='none';menuOpen=false;runSearch()}},label)))};
