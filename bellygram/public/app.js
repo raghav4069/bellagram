@@ -330,7 +330,7 @@ function addSpotifyDlg(){
 function player(r,warm=false){
  if(r.platform=='spotify')return h('iframe',{className:'spotify-player',src:spotifyEmbedUrl(r.ref),title:r.title||'Spotify player',allow:'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',allowFullscreen:true,loading:'eager'});
  if(r.platform=='youtube'){
-  const frame=h('iframe',{className:'youtube-reel-player',src:'https://www.youtube-nocookie.com/embed/'+r.ref+'?playsinline=1&autoplay=0&mute=1&controls=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'&rel=0',referrerPolicy:'strict-origin-when-cross-origin',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowFullscreen:true,title:r.title||'YouTube Short',loading:'eager'});
+  const frame=h('iframe',{className:'youtube-reel-player',src:'https://www.youtube-nocookie.com/embed/'+r.ref+'?playsinline=1&autoplay=0&mute=1&controls=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'&rel=0',referrerPolicy:'strict-origin-when-cross-origin',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowFullscreen:true,title:r.title||'YouTube Short',loading:'eager'});
   frame.addEventListener('load',()=>{if(frame.dataset.bgActive==='1'){frame.contentWindow?.postMessage(JSON.stringify({event:'command',func:'unMute',args:[]}), '*');frame.contentWindow?.postMessage(JSON.stringify({event:'command',func:'setVolume',args:[100]}), '*');frame.contentWindow?.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}), '*')}});
   return frame;
  }
@@ -383,7 +383,7 @@ function reels(){let page=0,busy=0,done=0,active=null;const visible=new Map(),fe
    paint=()=>{lk.className='rb'+(r.liked?' on':'');lk.replaceChildren(ic('heart'),h('small',{},String(cnt(r.likes)??'')));sv.className='rb sv'+(r.saved?' on':'');sv.replaceChildren(ic('bookmark'),h('small',{},r.saved?'Saved':r.platform==='spotify'?'Save music':'Save'));rp.className='rb rp'+(r.reposted?' on':'');rp.replaceChildren(ic('share'),h('small',{},r.reposted?'Reposted':'Repost'))};paint();
    const f=h('button',{className:'rb',onclick:async()=>{await api('follow',r);f.replaceChildren(ic('check'),h('small',{},'Following'))}},ic('plus'),h('small',{},'Follow')),
    op=h('a',{className:'rb',href:orig(r),target:'_blank',rel:'noopener',onclick:()=>{}},ic('open'),h('small',{},'Original'));
-   const pl=h('div',{className:'pl'}),s=h('div',{className:'reel'},pl,h('div',{className:'rail'},lk,sv,rp,h('button',{className:'rb',title:'Comments',onclick:()=>reelComments(r)},ic('comment'),h('small',{},'Comment')),h('button',{className:'rb',title:'Share',onclick:()=>shareSheet(r)},ic('share'),h('small',{},'Share')),f,op),h('div',{className:'meta'},h('div',{className:'srow'},av(r.creator),h('b',{},r.creator)),r.platform==='youtube'?null:r.title?h('div',{},r.title):null,r.platform==='youtube'?null:h('div',{style:'color:var(--link)'},(r.tags||[]).map(t=>'#'+t).join(' '))));s.r=r;if(r.platform==='bellygram'){const pauseMark=h('div',{style:'position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;font-size:54px;color:#fff;text-shadow:0 2px 16px #000'},'▶'),mute=h('button',{className:'rb',title:'Mute video',style:'position:absolute;right:14px;top:14px;z-index:8;display:none;background:#111a;border:1px solid #ffffff55;border-radius:50%;width:42px;height:42px'},ic('volume-2',19));pl.style.position='relative';pl.append(pauseMark,mute);const v=()=>pl.querySelector('video'),sync=()=>{const video=v(),paused=!!video?.paused;pauseMark.style.display=paused?'flex':'none';mute.style.display=paused?'grid':'none';mute.replaceChildren(ic(video?.muted?'volume-x':'volume-2',19));mute.title=video?.muted?'Unmute video':'Mute video'};mute.onclick=e=>{e.stopPropagation();const video=v();if(!video)return;video.muted=!video.muted;sync()};let tapTimer=null,lastTap=0;pl.addEventListener('click',e=>{if(e.target.closest('button'))return;const video=v();if(!video)return;const now=Date.now();if(now-lastTap<280){clearTimeout(tapTimer);lastTap=0;if(!r.liked){api('reels/'+r.id+'/like',{}).then(()=>{r.liked=true;r.likes++;paint()}).catch(()=>{})}return}lastTap=now;tapTimer=setTimeout(()=>{if(video.paused)video.play().catch(()=>{});else video.pause();sync()},280)});['play','pause','volumechange','ended'].forEach(ev=>pl.addEventListener(ev,sync));}feed.append(s);visible.set(s,0);seen.observe(s)});
+   const pl=h('div',{className:'pl'}),s=h('div',{className:'reel'},pl,h('div',{className:'rail'},lk,sv,rp,h('button',{className:'rb',title:'Comments',onclick:()=>reelComments(r)},ic('comment'),h('small',{},'Comment')),h('button',{className:'rb',title:'Share',onclick:()=>shareSheet(r)},ic('share'),h('small',{},'Share')),f,op),h('div',{className:'meta'},h('div',{className:'srow'},av(r.creator),h('b',{},r.creator)),r.platform==='youtube'?null:r.title?h('div',{},r.title):null,r.platform==='youtube'?null:h('div',{style:'color:var(--link)'},(r.tags||[]).map(t=>'#'+t).join(' '))));s.r=r;if(r.platform==='bellygram'||r.platform==='youtube'){const pauseMark=h('div',{className:'reel-pause-mark'},'▶'),heartFlash=h('div',{className:'reel-like-flash'},'♥'),mute=h('button',{className:'rb reel-mute',type:'button',title:'Mute video', 'aria-label':'Mute video'},ic('volume-2',19)),layer=h('div',{className:'reel-gesture-layer','aria-label':'Double tap to like. Tap to pause or play.'});pl.style.position='relative';pl.append(layer,pauseMark,heartFlash,mute);let paused=false,muted=r.platform==='bellygram',tapTimer=null,lastTap=0;const video=()=>pl.querySelector('video'),frame=()=>pl.querySelector('iframe.youtube-reel-player');const command=func=>{const f=frame();if(f?.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:[]}), '*')};const sync=()=>{const v=video();if(v)paused=v.paused;pauseMark.style.display=paused?'flex':'none';mute.style.display=paused?'grid':'none';mute.replaceChildren(ic(muted?'volume-x':'volume-2',19));mute.title=muted?'Unmute video':'Mute video';mute.setAttribute('aria-label',mute.title)};const like=()=>{heartFlash.classList.remove('show');void heartFlash.offsetWidth;heartFlash.classList.add('show');if(!r.liked){api('reels/'+r.id+'/like',{}).then(()=>{r.liked=true;r.likes=(r.likes||0)+1;paint()}).catch(()=>{})}};const togglePlayback=()=>{const v=video();if(r.platform==='bellygram'&&v){if(v.paused)v.play().catch(()=>{});else v.pause()}else{paused=!paused;command(paused?'pauseVideo':'playVideo');sync()}};mute.onclick=e=>{e.preventDefault();e.stopPropagation();muted=!muted;const v=video();if(v)v.muted=muted;else command(muted?'mute':'unMute');sync()};layer.addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();const now=Date.now();if(now-lastTap<330){clearTimeout(tapTimer);lastTap=0;like();return}lastTap=now;clearTimeout(tapTimer);tapTimer=setTimeout(()=>{togglePlayback();sync()},330)});if(r.platform==='bellygram'){['play','pause','volumechange','ended'].forEach(ev=>pl.addEventListener(ev,sync))}else{const f=frame();if(f){f.addEventListener('load',()=>{if(f.dataset.bgActive==='1'){command('playVideo');if(muted)command('mute');else command('unMute')}});paused=false;}}sync();}feed.append(s);visible.set(s,0);seen.observe(s)});
  }catch(e){if(page==0)feed.append(h('div',{className:'empty'},e.error||'Could not load reels'))}finally{busy=0}}
  more()
 }
@@ -757,29 +757,16 @@ const PANEL={
   );
  },
  history(){
-  const root=h('div',{},h('h3',{},'Reel viewing history'),h('p',{className:'mut sm'},'Review reels you watched and see who viewed reels you posted.'),h('h4',{},'Recently watched'),h('div',{className:'sbox reel-watch-history'},h('div',{className:'mut sm'},'Loading watch history…')),h('h4',{style:'margin-top:22px'},'Viewers of your reels'),h('div',{className:'sbox'},h('div',{className:'mut sm'},'Loading your reels…')));
-  const watchedBox=root.querySelector('.reel-watch-history'),box=root.querySelectorAll('.sbox')[1];
-  api('my/reel-watch-history').then(rows=>{if(!rows.length){watchedBox.replaceChildren(h('div',{className:'empty'},'Reels you watch will appear here.'));return}watchedBox.replaceChildren(...rows.map(r=>h('div',{className:'sr'},h('div',{className:'grow'},h('b',{},r.title||'Untitled reel'),h('div',{className:'ss'},'@'+r.creator+' · '+new Date(r.viewed_at).toLocaleString())),h('a',{className:'btn',href:r.platform==='youtube'?'https://www.youtube.com/watch?v='+encodeURIComponent(r.ref):r.platform==='instagram'?'https://www.instagram.com/reel/'+encodeURIComponent(r.ref)+'/':r.ref,target:'_blank',rel:'noopener'},'Open'))))}).catch(e=>watchedBox.replaceChildren(h('div',{className:'err'},e.error||'Could not load watch history')));
-  api('my/reel-history').then(rows=>{
-   if(!rows.length){box.replaceChildren(h('div',{className:'empty'},'No owned reels with viewer history yet.'));return;}
-   const cards=rows.map(r=>{
-    const summary=h('div',{},h('b',{},r.title||'Untitled reel'),h('div',{className:'ss'},String(r.viewer_count||0)+' viewers'));
-    const button=h('button',{className:'btn',onclick:async()=>{
-     try{
-      const viewers=await api('reels/'+r.id+'/viewers');
-      const content=[h('div',{className:'mt'},'Reel viewers')];
-      if(viewers.length){
-       content.push(...viewers.map(v=>h('div',{className:'srow'},av(v.username,'sm'),h('div',{className:'grow'},h('b',{},v.username),h('div',{className:'mut sm'},new Date(v.viewed_at).toLocaleString())))));
-      }else{
-       content.push(h('div',{className:'empty'},'No viewers recorded yet.'));
-      }
-      const dialog=modal([...content,h('button',{className:'btn full',onclick:()=>dialog.close()},'Close')]);
-     }catch(e){alert(e.error||'Could not load viewers')}
-    }},'View list');
-    return h('div',{className:'sr'},summary,button);
-   });
-   box.replaceChildren(...cards);
-  }).catch(e=>box.replaceChildren(h('div',{className:'err'},e.error||'Could not load reel history')));
+  const root=h('div',{},h('h3',{},'Reel history'),h('p',{className:'mut sm'},'Reels you have watched, including YouTube Shorts.'),h('div',{className:'sbox reel-watch-history'},h('div',{className:'mut sm'},'Loading watch history…')));
+  const box=root.querySelector('.reel-watch-history');
+  api('my/reel-watch-history').then(rows=>{
+   if(!rows.length){box.replaceChildren(h('div',{className:'empty'},'Your watched reels and YouTube Shorts will appear here.'));return}
+   box.replaceChildren(...rows.map(r=>{
+    const thumb=r.thumb?h('img',{src:r.thumb,alt:'',className:'reel-history-thumb',loading:'lazy'}):h('div',{className:'reel-history-thumb reel-history-placeholder'},r.platform==='youtube'?'YT':'▶');
+    const url=r.platform==='youtube'?'https://www.youtube.com/watch?v='+encodeURIComponent(r.ref):r.platform==='instagram'?'https://www.instagram.com/reel/'+encodeURIComponent(r.ref)+'/':r.platform==='bellygram'?r.ref:r.ref;
+    return h('div',{className:'sr reel-history-row'},thumb,h('div',{className:'grow'},h('b',{},r.title||'Untitled reel'),h('div',{className:'ss'},(r.platform==='youtube'?'YouTube Short':r.platform==='instagram'?'Instagram Reel':'Bellygram Reel')+' · '+(r.creator||'Unknown creator')),h('div',{className:'ss'},new Date(r.viewed_at).toLocaleString())),h('a',{className:'btn',href:url,target:'_blank',rel:'noopener'},'Open'));
+   }));
+  }).catch(e=>box.replaceChildren(h('div',{className:'err'},e.error||e.message||'Could not load watch history')));
   return root;
  }
 };
