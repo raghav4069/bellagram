@@ -12,6 +12,8 @@ create table if not exists likes(user_id int references users,post_id int refere
 create table if not exists reel_likes(user_id int references users,reel_id int references reels on delete cascade,primary key(user_id,reel_id));
 create table if not exists reel_watch_history(user_id int not null references users on delete cascade,reel_id int not null references reels on delete cascade,viewed_at timestamptz not null default now(),primary key(user_id,reel_id));
 create index if not exists reel_watch_history_user_idx on reel_watch_history(user_id,viewed_at desc);
+create table if not exists reel_views(reel_id int not null references reels on delete cascade,user_id int not null references users on delete cascade,viewed_at timestamptz not null default now(),primary key(reel_id,user_id));
+create index if not exists reel_views_owner_idx on reel_views(reel_id,viewed_at desc);
 alter table users add column if not exists bio text not null default '';
 create table if not exists user_follows(follower int references users,followee int references users,primary key(follower,followee));
 create table if not exists notifications(id serial primary key,user_id int references users,actor int references users,kind text not null,created timestamptz not null default now());
