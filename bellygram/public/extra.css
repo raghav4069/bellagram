@@ -1299,3 +1299,105 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
   html:not(.reels-active) #landscape-nav-toggle{display:none!important}
   html.reels-active #landscape-nav-toggle{display:grid!important}
 }
+
+
+/* Correct landscape arrow behaviour on every app page, with Reels isolated. */
+@media (orientation:landscape){
+  html body #landscape-nav-toggle{
+    display:grid!important;position:fixed!important;z-index:10020!important;
+    right:6px!important;top:50%!important;left:auto!important;bottom:auto!important;
+    transform:translateY(-50%)!important;width:42px!important;height:56px!important;
+    place-items:center!important;border:1px solid rgba(205,225,255,.34)!important;
+    border-radius:15px!important;background:rgba(12,20,36,.58)!important;
+    color:#fff!important;font-size:28px!important;line-height:1!important;
+    box-shadow:0 8px 25px rgba(0,0,0,.3)!important;
+    backdrop-filter:blur(24px) saturate(165%)!important;
+    -webkit-backdrop-filter:blur(24px) saturate(165%)!important;
+  }
+  html.landscape-nav-hidden body #app aside#sb.sb{
+    opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  }
+  html.reels-active body #app aside#sb.sb,
+  html.reels-active body #mtop,
+  html.reels-active body #app #mtop{
+    display:none!important;visibility:hidden!important;pointer-events:none!important;
+  }
+  html.reels-active body #app,
+  html.reels-active body main#view,
+  html.reels-active body #view{
+    position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+    min-height:0!important;max-width:none!important;max-height:none!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+  }
+  html.reels-active .reels-page{
+    position:fixed!important;inset:0!important;display:block!important;
+    width:100vw!important;height:100dvh!important;min-height:0!important;
+    max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;
+    background:#000!important;z-index:10000!important;
+  }
+  html.reels-active .reels-page>.rw,
+  html.reels-active .reels-page #rv{
+    position:absolute!important;inset:0!important;display:block!important;
+    width:100vw!important;height:100dvh!important;min-height:0!important;
+    max-height:none!important;margin:0!important;padding:0!important;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;
+    scroll-snap-type:y mandatory!important;background:#000!important;
+  }
+  html.reels-active .reels-page #rv>.reel{
+    position:relative!important;display:block!important;box-sizing:border-box!important;
+    width:100vw!important;height:100dvh!important;min-height:100dvh!important;
+    max-height:100dvh!important;margin:0!important;padding:0!important;
+    overflow:hidden!important;border:0!important;border-radius:0!important;background:#000!important;
+    scroll-snap-align:start!important;
+  }
+  html.reels-active .reels-page #rv>.reel>.pl{
+    position:absolute!important;inset:0!important;display:block!important;
+    width:100vw!important;height:100dvh!important;min-height:0!important;
+    max-width:none!important;max-height:none!important;aspect-ratio:auto!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+    border:0!important;border-radius:0!important;background:#000!important;
+  }
+  html.reels-active .reels-page #rv>.reel>.pl>iframe,
+  html.reels-active .reels-page #rv>.reel>.pl>video{
+    position:absolute!important;inset:0!important;display:block!important;
+    width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+    border:0!important;border-radius:0!important;object-fit:cover!important;background:#000!important;
+  }
+  html.reels-active .reels-page #rv>.reel>.meta{
+    position:absolute!important;z-index:5!important;left:12px!important;right:52px!important;
+    bottom:86px!important;width:auto!important;max-width:none!important;
+    margin:0!important;padding:26px 8px 8px!important;color:#fff!important;
+    background:linear-gradient(transparent,rgba(0,0,0,.62))!important;
+    pointer-events:none!important;
+  }
+  html.reels-active .reels-page #rv>.reel>.meta .srow{pointer-events:auto!important}
+  html.reels-active .reels-page #rv>.reel>.rail{
+    position:absolute!important;z-index:8!important;left:8px!important;right:54px!important;
+    bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;top:auto!important;
+    display:flex!important;flex-direction:row!important;justify-content:space-around!important;
+    align-items:center!important;gap:6px!important;width:auto!important;max-width:none!important;
+    max-height:62px!important;margin:0!important;padding:5px 7px!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    border:1px solid rgba(255,255,255,.28)!important;border-radius:17px!important;
+    background:rgba(8,13,22,.58)!important;color:#fff!important;
+    backdrop-filter:blur(24px)!important;-webkit-backdrop-filter:blur(24px)!important;
+  }
+  html.reels-active .reels-page #rv>.reel>.rail .rb{
+    display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;gap:1px!important;
+    min-width:38px!important;min-height:42px!important;padding:2px!important;
+    color:#fff!important;font-size:9px!important;white-space:nowrap!important;
+  }
+  html.reels-active .reels-page #rv>.reel>.rail .rb svg{width:20px!important;height:20px!important}
+  html.reels-active .reels-page #rv>.reel>.rail .rb small{font-size:8px!important}
+  html.reels-active.reels-actions-hidden .reels-page #rv>.reel>.rail{
+    display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  }
+  html.reels-active .reels-page .reel-exit{
+    position:fixed!important;top:8px!important;left:8px!important;z-index:12!important;
+  }
+  html.reels-active #landscape-nav-toggle{z-index:10030!important}
+}
+@media (orientation:portrait){
+  html body #landscape-nav-toggle{display:none!important}
+}
