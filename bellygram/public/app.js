@@ -208,17 +208,39 @@ function lightbox(it){const yt=it.kind=='yt',rl=it.kind=='reel';
 function tile(it,extra){const bel=it.kind=='reel'&&it.platform=='bellygram',src=bel?it.ref:it.media,vid=isVid(src),
  t=h('div',{className:'tile',onclick:()=>lightbox(it)},it.kind=='yt'?h('img',{src:`https://i.ytimg.com/vi/${it.ref}/hqdefault.jpg`,alt:''}):src?h(vid?'video':'img',{src,poster:it.thumb||'',muted:true,preload:'metadata',alt:''}):h('span',{},it.kind=='reel'?'@'+it.creator+' \u00b7 reel':it.body));
  if(vid||it.kind=='yt'||it.kind=='reel')t.append(h('span',{className:'tt'},ic('reels',20)));if(extra)t.append(extra);return t}
-async function search(){const out=h('div'),grid=h('div',{className:'xg'}),i=h('input',{className:'inp discover-search',placeholder:'Search people, posts, reels or #hashtags'});let t;
- i.oninput=()=>{clearTimeout(t);t=setTimeout(async()=>{const q=i.value.trim().replace(/^#/,'');grid.hidden=!!q;if(!q){out.replaceChildren();return}
-  out.replaceChildren(h('div',{className:'mut sm'},'Searching…'));
-  try{const [us,rl]=await Promise.all([api('search?q='+encodeURIComponent(q)),api('reels?'+new URLSearchParams({tab:'foryou',search:q,page:0}))]);
-   const people=us.map(u=>h('div',{className:'srow discover-result'},av(u.username,'md'),h('div',{className:'grow'},nameLink(u.username)),h('button',{className:'btn',onclick:()=>{peer=u.username;go('chat')}},'Message')));
-   const reels=rl.map(r=>h('button',{className:'srow discover-result discover-reel-result',onclick:()=>{rq={tab:'foryou',platform:'',category:'',search:q};go('reels')}},h('span',{className:'discover-reel-icon'},'▶'),h('span',{className:'grow'},h('b',{},r.title||'Reel'),h('small',{className:'mut'},' by '+(r.creator||'Bellygram'))),h('span',{className:'mut sm'},'Open')));
-   out.replaceChildren(h('button',{className:'btn pri',style:'margin:12px 0',onclick:()=>{rq={tab:'foryou',platform:'',category:'',search:q};go('reels')}},'See all reels for “'+q+'”'),people.length?h('div',{className:'discover-section-title'},'People'):null,...people,reels.length?h('div',{className:'discover-section-title'},'Reels'):null,...reels,!people.length&&!reels.length?h('div',{className:'empty'},'No matching people or reels found.'):null);
-  }catch(e){out.replaceChildren(h('div',{className:'err'},e.error||'Search is unavailable.'))}
- },250)};
+async function search(){
+ const out=h('div'),grid=h('div',{className:'xg'}),i=h('input',{className:'inp discover-search',placeholder:'Search Google, websites, videos, YouTube and Bellygram'});let timer,request=0;
+ const section=(title,items,kind)=>items.length?[h('div',{className:'discover-section-title'},title),...items.map(x=>{
+  const a=h('a',{className:'srow discover-result',href:x.url,target:'_blank',rel:'noopener noreferrer'},
+   x.thumb?h('img',{src:x.thumb,alt:'',style:'width:76px;height:52px;object-fit:cover;border-radius:9px'}):h('span',{className:'discover-reel-icon'},kind==='video'?'▶':'↗'),
+   h('span',{className:'grow'},h('b',{},x.title||'Open result'),h('small',{className:'mut'},x.snippet||x.creator||x.displayLink||'')),
+   h('span',{className:'mut sm'},kind==='video'?'Watch':'Visit'));
+  return a;
+ })]:[];
+ i.oninput=()=>{clearTimeout(timer);timer=setTimeout(async()=>{
+  const q=i.value.trim(),id=++request;if(!q){out.replaceChildren();return}
+  out.replaceChildren(h('div',{className:'mut sm'},'Searching the web and video sources…'));
+  const safe=encodeURIComponent(q);
+  const results=await Promise.allSettled([api('discover/search?q='+safe),api('search?q='+safe),api('reels?'+new URLSearchParams({tab:'foryou',search:q,page:0}))]);
+  if(id!==request)return;
+  const global=results[0].status==='fulfilled'?results[0].value:{web:[],videos:[],otherVideos:[],errors:[results[0].reason?.error||'Global search is unavailable.']};
+  const people=results[1].status==='fulfilled'?results[1].value:[];
+  const reels=results[2].status==='fulfilled'?results[2].value:[];
+  const blocks=[
+   ...section('Google websites',global.web||[],'web'),
+   ...section('YouTube videos',global.videos||[],'video'),
+   ...section('Other video results',global.otherVideos||[],'video'),
+   people.length?h('div',{className:'discover-section-title'},'Bellygram people'):null,
+   ...people.map(u=>h('div',{className:'srow discover-result'},av(u.username,'md'),h('div',{className:'grow'},nameLink(u.username)),h('button',{className:'btn',onclick:()=>{peer=u.username;go('chat')}},'Message'))),
+   reels.length?h('div',{className:'discover-section-title'},'Bellygram reels'):null,
+   ...reels.map(r=>h('button',{className:'srow discover-result discover-reel-result',onclick:()=>{rq={tab:'foryou',platform:'',category:'',search:q};go('reels')}},h('span',{className:'discover-reel-icon'},'▶'),h('span',{className:'grow'},h('b',{},r.title||'Reel'),h('small',{className:'mut'},' by '+(r.creator||'Bellygram'))),h('span',{className:'mut sm'},'Open'))),
+   ...(global.errors||[]).map(e=>h('div',{className:'mut sm'},e))
+  ].filter(Boolean);
+  out.replaceChildren(...(blocks.length?blocks:[h('div',{className:'empty'},'No results found. Try another search.')]));
+ },350)};
  $('#view').append(h('div',{className:'discover-page'},h('div',{className:'bar'},h('h2',{},'Discover')),i,out,h('div',{style:'height:16px'}),grid));
- const items=await api('explore');grid.append(...(items.length?items.map(x=>tile(x)):[h('div',{className:'empty',style:'grid-column:1/-1'},'Nothing to explore yet. Share a post or add reels.')]))}
+ const items=await api('explore');grid.append(...(items.length?items.map(x=>tile(x)):[h('div',{className:'empty',style:'grid-column:1/-1'},'Nothing to explore yet. Share a post or add reels.')]));
+}
 async function notifs(){const l=await api('notifications'),rq_=await api('requests'),T={follow:'started following you.',like:'liked your post.',comment:'commented on your post.',request:'requested to follow you.'};
  const reqs=rq_.map(u=>{const r=h('div',{className:'srow',style:'padding:10px 0'},av(u.username,'md'),h('div',{className:'grow'},nameLink(u.username),' wants to follow you'),
   h('button',{className:'btn pri',onclick:async()=>{await api(`requests/${u.username}/approve`,{});r.remove()}},'Confirm'),h('button',{className:'btn',onclick:async()=>{await api(`requests/${u.username}/decline`,{});r.remove()}},'Ignore'));return r});
