@@ -85,7 +85,7 @@ const APP_MARKS={
 function applyAppLogo(){const key=localStorage.bellyAppLogo||'classic',svg=APP_MARKS[key]||APP_MARKS.classic,url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);document.querySelectorAll('.auth-brand img,.logo .lg-s,#bg-startup .bg-brand img').forEach(img=>img.src=url);let fav=document.querySelector('link[rel="icon"]');if(fav)fav.href=url;document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]').forEach(m=>m.content=url)}
 applyAppLogo();
 /* ---------- shell: corner sidebar + More menu ---------- */
-const NAV=[['home','Home'],['search','Search'],['reels','Reels'],['chat','Messages'],['notif','Notifications'],['create','Create'],['me','Profile']];
+const NAV=[['home','Home'],['search','Search'],['reels','Reels'],['chat','Messages'],['me','Profile']];
 function buildShell(){
  $('#sb').replaceChildren(h('div',{className:'logo',onclick:()=>{pu='';go('home')}},h('img',{className:'lg-s',src:'/logo.svg?v=greenmark-20261222',alt:'Bellygram logo'}),h('span',{className:'lg-f'},'Bellygram')),
   h('nav',{},NAV.map(([v,t])=>h('button',{className:'ni n-'+v,dataset:{v},title:t,'aria-label':t,onclick:()=>{pu='';go(v)}},ic(v),h('span',{className:'lb'},t)))),
