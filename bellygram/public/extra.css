@@ -2300,3 +2300,38 @@ dialog.md.chat-edit-dialog{width:min(420px,calc(100% - 28px));border:1px solid c
  0%,100%{transform:scale(1);box-shadow:0 0 0 2px color-mix(in srgb,var(--verified-accent) 15%,transparent),0 0 10px color-mix(in srgb,var(--verified-accent) 38%,transparent)}
  50%{transform:scale(1.09);box-shadow:0 0 0 4px color-mix(in srgb,var(--verified-accent) 12%,transparent),0 0 18px color-mix(in srgb,var(--verified-accent) 58%,transparent)}
 }
+
+
+/* Frosted-glass profile identity: avatar, name and bio. */
+.profile-redesign .profile-hero>.av.lg{
+ position:relative!important;isolation:isolate!important;
+ background:color-mix(in srgb,var(--sec) 48%,transparent)!important;
+ border:3px solid rgba(255,255,255,.48)!important;
+ outline:1px solid rgba(255,255,255,.16)!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.32)!important;
+ backdrop-filter:blur(18px) saturate(155%)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(155%)!important
+}
+.profile-redesign .pfi{
+ min-width:0!important;padding:clamp(12px,2.2vw,20px)!important;
+ border:1px solid rgba(255,255,255,.20)!important;border-radius:20px!important;
+ background:color-mix(in srgb,var(--sec) 42%,transparent)!important;
+ box-shadow:0 8px 24px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.18)!important;
+ backdrop-filter:blur(24px) saturate(155%)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(155%)!important
+}
+.profile-redesign .pfn{min-height:36px!important}
+.profile-redesign .pfn>span:first-child{text-shadow:0 1px 12px rgba(0,0,0,.10)!important}
+.profile-redesign .profile-bio{
+ margin:12px 0 0!important;padding:11px 14px!important;border-radius:14px!important;
+ border:1px solid rgba(255,255,255,.15)!important;
+ background:rgba(255,255,255,.075)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+ backdrop-filter:blur(16px) saturate(145%)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(145%)!important;
+ line-height:1.55!important
+}
+@media(max-width:600px){
+ .profile-redesign .pfi{padding:11px!important;border-radius:17px!important}
+ .profile-redesign .profile-bio{padding:9px 11px!important;margin-top:9px!important}
+}
