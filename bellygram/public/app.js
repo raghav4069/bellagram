@@ -553,6 +553,9 @@ function applyBellyWallpaper(){
  layer.style.backgroundImage='url("'+src+'")';layer.style.backgroundSize=zoom+'%';layer.style.backgroundPosition=x+'% '+y+'%';
  document.documentElement.style.setProperty('--glass-blur',blur+'px');
  document.documentElement.style.setProperty('--wallpaper-blur',(blur/3)+'px');
+ document.documentElement.style.setProperty('--glass-blur-cards',(localStorage.bellyBlurCards||20)+'px');
+ document.documentElement.style.setProperty('--glass-blur-nav',(localStorage.bellyBlurNav||24)+'px');
+ document.documentElement.style.setProperty('--glass-blur-popups',(localStorage.bellyBlurPopups||24)+'px');
 }
 function applyBellyCustomTheme(){
  try{
