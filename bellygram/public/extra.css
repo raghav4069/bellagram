@@ -977,72 +977,72 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
 .app-logo-choice:active{transform:scale(.96)}
 \n.app-logo-colors{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.app-logo-color{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line,rgba(128,128,128,.25));border-radius:999px;background:var(--panel,transparent);color:inherit;cursor:pointer}.app-logo-color>span{width:17px;height:17px;border-radius:50%;background:var(--logo-swatch);box-shadow:0 0 0 2px rgba(128,128,128,.18)}.app-logo-color.active{border-color:var(--accent,#20bd68);box-shadow:0 0 0 1px var(--accent,#20bd68)}.app-logo-color small{font-size:12px}\n
 
-/* Floating vertical navigation for phone landscape */
+/* Landscape: bottom navigation with a right-edge show/hide control. */
 @media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
   #sb.sb{
-    position:fixed!important;
-    top:50%!important;left:8px!important;right:auto!important;bottom:auto!important;
-    transform:translateY(-50%)!important;
-    width:60px!important;min-width:60px!important;
-    height:min(340px,calc(100dvh - 20px))!important;min-height:0!important;
-    display:flex!important;flex-direction:column!important;align-items:center!important;
-    padding:8px 5px!important;gap:0!important;
-    border:1px solid color-mix(in srgb,var(--fg) 20%,transparent)!important;
-    border-radius:23px!important;
+    position:fixed!important;left:10px!important;right:62px!important;
+    top:auto!important;bottom:7px!important;transform:none!important;
+    width:auto!important;height:58px!important;min-height:58px!important;
+    display:flex!important;flex-direction:row!important;align-items:center!important;
+    padding:4px 7px!important;gap:6px!important;border-radius:19px!important;
+    border:1px solid color-mix(in srgb,var(--fg) 18%,transparent)!important;
     background:color-mix(in srgb,var(--bg) 78%,transparent)!important;
-    box-shadow:0 12px 32px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.2)!important;
-    backdrop-filter:blur(23px) saturate(165%)!important;
-    -webkit-backdrop-filter:blur(23px) saturate(165%)!important;
+    box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.18)!important;
+    backdrop-filter:blur(22px) saturate(165%)!important;
+    -webkit-backdrop-filter:blur(22px) saturate(165%)!important;
     overflow:visible!important;
   }
-  #sb.sb:hover,#sb.sb.open{width:60px!important}
-  #sb.sb>.logo,#sb.sb>.nmore{display:none!important}
+  #sb.sb>.logo{display:none!important}
   #sb.sb nav{
     width:100%!important;height:100%!important;flex:1 1 auto!important;
-    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-    grid-template-rows:repeat(5,minmax(0,1fr))!important;
-    flex-direction:column!important;align-items:center!important;gap:5px!important;
+    display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
+    grid-template-rows:minmax(0,1fr)!important;align-items:center!important;gap:4px!important;
   }
   #sb.sb nav .ni{
-    width:100%!important;height:100%!important;min-height:0!important;
-    min-width:0!important;margin:0!important;padding:3px!important;
-    display:flex!important;flex-direction:column!important;
-    align-items:center!important;justify-content:center!important;gap:0!important;
-    border:1px solid transparent!important;border-radius:16px!important;
-    background:transparent!important;box-shadow:none!important;
-  }
-  #sb.sb nav .ni svg{width:23px!important;height:23px!important;stroke-width:1.9!important}
-  #sb.sb nav .ni .lb{display:none!important;opacity:0!important}
-  #sb.sb nav .ni.on{
-    color:var(--fg)!important;
-    background:color-mix(in srgb,var(--pri) 17%,transparent)!important;
-    border-color:color-mix(in srgb,var(--pri) 30%,transparent)!important;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;
-  }
-  #sb.sb nav .ni.on svg{stroke:var(--pri)!important;stroke-width:2.3!important}
-  #sb.sb nav .ni .bdg{left:calc(50% + 7px)!important;top:calc(50% - 16px)!important}
-  #sb.sb nav .ni:active{transform:scale(.93)!important}
-  main{margin-left:76px!important;margin-bottom:0!important;padding:12px 12px 12px 4px!important}
-  main.flush{margin-left:76px!important;margin-bottom:0!important;padding:0!important}
-  .mm{left:76px!important;right:auto!important;top:auto!important;bottom:10px!important}
-}
- 
-/* Landscape dock actions: notifications and the More menu (admin panel lives in More). */
-@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
-  #sb.sb{height:min(390px,calc(100dvh - 16px))!important}
-  #sb.sb nav{grid-template-rows:repeat(6,minmax(0,1fr))!important;flex:1 1 auto!important}
-  #sb.sb nav .n-notif{display:flex!important}
-  #sb.sb>.nmore{
-    display:flex!important;flex:0 0 42px!important;
-    width:100%!important;height:42px!important;min-height:42px!important;
-    margin:5px 0 0!important;padding:3px!important;
+    width:100%!important;min-width:0!important;height:48px!important;min-height:48px!important;
+    margin:0!important;padding:3px 2px!important;display:flex!important;
     flex-direction:column!important;align-items:center!important;justify-content:center!important;
-    gap:0!important;border:1px solid color-mix(in srgb,var(--fg) 12%,transparent)!important;
-    border-radius:15px!important;background:color-mix(in srgb,var(--fg) 5%,transparent)!important;
-    color:var(--fg)!important;
+    gap:2px!important;border:1px solid transparent!important;border-radius:14px!important;
   }
-  #sb.sb>.nmore svg{width:22px!important;height:22px!important}
+  #sb.sb nav .ni svg{width:20px!important;height:20px!important}
+  #sb.sb nav .ni .lb{display:block!important;opacity:1!important;font-size:8px!important;line-height:1.05!important}
+  #sb.sb nav .ni.on{background:color-mix(in srgb,var(--pri) 15%,transparent)!important;border-color:color-mix(in srgb,var(--pri) 28%,transparent)!important}
+  #sb.sb nav .ni.on svg{stroke:var(--pri)!important}
+  #sb.sb>.nmore{display:flex!important;flex:0 0 44px!important;width:44px!important;height:46px!important;min-height:46px!important;padding:3px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;border-radius:14px!important}
   #sb.sb>.nmore .lb{display:none!important}
+  main#view,main#view.flush{margin-left:0!important;margin-bottom:76px!important;padding:8px 10px!important}
+  #mm{left:auto!important;right:62px!important;bottom:76px!important;top:auto!important}
+  #landscape-nav-toggle{
+    position:fixed!important;z-index:10001!important;right:7px!important;top:50%!important;
+    transform:translateY(-50%)!important;width:42px!important;height:54px!important;
+    display:grid!important;place-items:center!important;border:1px solid color-mix(in srgb,var(--fg) 20%,transparent)!important;
+    border-radius:16px!important;background:color-mix(in srgb,var(--bg) 78%,transparent)!important;
+    color:var(--fg)!important;font-size:25px!important;line-height:1!important;
+    box-shadow:0 8px 24px rgba(0,0,0,.22)!important;backdrop-filter:blur(18px)!important;
+    -webkit-backdrop-filter:blur(18px)!important;
+  }
+  html.landscape-nav-hidden #sb.sb{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(18px)!important}
+  html.landscape-nav-hidden main#view,html.landscape-nav-hidden main#view.flush{margin-bottom:12px!important}
+  .reels-page{max-width:none!important;width:100%!important;padding:0!important}
+  .reels-page #rv{height:calc(100dvh - 82px)!important;max-height:none!important;min-height:0!important}
+  .reels-page .reel{
+    height:100%!important;min-height:0!important;
+    grid-template-columns:minmax(90px,1fr) minmax(180px, min(38vw, 300px)) 48px!important;
+    gap:8px!important;padding:5px 10px!important;align-items:center!important;
+  }
+  .reels-page .reel .pl{height:100%!important;max-height:calc(100dvh - 96px)!important;width:100%!important;aspect-ratio:9/16!important;border-radius:10px!important}
+  .reels-page .reel .pl>*{width:100%!important;height:100%!important;object-fit:contain!important}
+  .reels-page .reel .meta{max-width:none!important;padding:0 4px 8px!important;font-size:12px!important}
+  .reels-page .reel .rail{gap:10px!important;padding:0 0 8px!important}
+  .reels-page .reel .rail button{min-width:38px!important;min-height:38px!important}
+  .home-page,.feed-page{max-width:100%!important}
+}
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  #landscape-nav-toggle{display:grid!important}
+}
+@media (orientation:portrait), (min-height:521px){
+  #landscape-nav-toggle{display:none!important}
+  html.landscape-nav-hidden #sb.sb{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
 }
 @media (max-width:767px) and (orientation:portrait){
   #sb.sb nav .n-notif{display:none!important}
