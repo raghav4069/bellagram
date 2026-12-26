@@ -511,12 +511,13 @@ async function profile(){const name=pu||me,v=$('#view');let p;
  acts.className='profile-actions';
  if(mineP)acts.append(h('button',{className:'btn profile-edit-action',onclick:()=>{spanel='edit';go('settings')}},'Edit profile'));
  else acts.append(followBtn(name,p.isFollowing,()=>go('me'),p.requested),h('button',{className:'btn',onclick:()=>{peer=name;go('chat')}},'Message'));
+ acts.append(h('button',{className:'btn profile-more-action',title:'More options','aria-label':'More profile options',onclick:()=>profileMenu(name,window.__profileExtra||{},mineP)},'\u22EF'));
  const drawGrid=async()=>{grid.replaceChildren();
   if(ptab=='saved'&&mineP){const l=await api('saved');grid.append(...(l.length?l.map(x=>tile(x)):[h('div',{className:'empty',style:'grid-column:1/-1'},'Only you can see what you\\u2019ve saved. Tap the bookmark on a post or reel.')]));return}
   if(ptab=='reels'&&mineP){try{const reels=await api('my/reels');grid.append(...(reels.length?reels.map(v=>{const t=h('div',{className:'tile reel-profile-tile'},h('video',{src:v.ref,poster:v.thumb||'',muted:true,preload:'metadata',playsInline:true}),h('button',{className:'del',title:'Delete reel',onclick:e=>{e.stopPropagation();confirmDlg('Delete reel?','This permanently removes the reel.','Delete',async()=>{await api('reels/'+v.id,null,'DELETE');t.remove();if(!grid.querySelector('.tile'))grid.append(h('div',{className:'empty',style:'grid-column:1/-1'},'You haven\\u2019t uploaded any reels yet.'))})}},ic('trash',16)));t.onclick=()=>lightbox({kind:'post',username:me,media:v.ref,body:v.title});return t}):[h('div',{className:'empty',style:'grid-column:1/-1'},'You haven\\u2019t uploaded any reels yet.')]))}catch(e){grid.append(h('div',{className:'empty',style:'grid-column:1/-1'},'Could not load your reels.'))}return}
   grid.append(...(p.posts.length?p.posts.map(x=>tile({kind:'post',username:name,...x})):[h('div',{className:'empty',style:'grid-column:1/-1'},mineP?'Tap Create to share your first post.':'No posts yet.')]))};
  const tabs=h('div',{className:'tabs'},h('button',{className:ptab=='posts'?'on':'',onclick:()=>{ptab='posts';go('me')}},'Posts'),mineP?h('button',{className:ptab=='reels'?'on':'',onclick:()=>{ptab='reels';go('me')}},'Reels'):null,mineP?h('button',{className:ptab=='saved'?'on':'',onclick:()=>{ptab='saved';go('me')}},'Saved'):null);
- v.append(h('div',{className:'pf profile-redesign'},h('div',{className:'pfh profile-hero'},av(name,'lg'),h('div',{className:'pfi'},h('div',{className:'pfn'},h('span',{},name),p.private?ic('lock',18):null,acts),
+ v.append(h('div',{className:'pf profile-redesign'},h('div',{className:'pfh profile-hero'},av(name,'lg'),h('div',{className:'pfi'},h('div',{className:'pfn'},h('span',{},name),p.private?ic('lock',18):null),
    h('div',{className:'stats profile-stats'},h('span',{},h('b',{},String(p.postCount)),' posts'),h('button',{className:'stat-link',onclick:()=>showPeople(name,'followers')},h('b',{},String(p.followers)),' followers'),h('button',{className:'stat-link',onclick:()=>showPeople(name,'following')},h('b',{},String(p.following)),' following')),acts,p.bio?h('div',{className:'tx profile-bio'},p.bio):null)),
   tabs,p.locked?h('div',{className:'empty'},ic('lock',44),h('h3',{style:'margin-top:8px'},'This account is private'),'Follow this account to see their photos and videos.'):h('div',{style:'padding-top:4px'},grid)));
  if(!p.locked)drawGrid()}
@@ -862,7 +863,7 @@ P.share='<path d="M22 3L9 10.5l4 2.5 2.5 4z"/><path d="M22 3L13 13"/>';
 const COUNTRIES=(()=>{const dn=new Intl.DisplayNames(['en'],{type:'region'}),out=[];for(let a=65;a<91;a++)for(let b=65;b<91;b++){const c=String.fromCharCode(a,b);let n;try{n=dn.of(c)}catch{continue}if(n&&n!==c&&!/Unknown|European Union|United Nations|Pseudo|Outlying|Antarctica$/.test(n))out.push([c,n])}return out.sort((x,y)=>x[1].localeCompare(y[1]))})();
 const countryName=c=>{try{return c?new Intl.DisplayNames(['en'],{type:'region'}).of(c):'Not shared'}catch{return c||'Not shared'}};
 const countrySelect=v=>{const s=h('select',{className:'inp','aria-label':'Country'},h('option',{value:''},'Country'),...COUNTRIES.map(([c,n])=>h('option',{value:c},n)));if(v)s.value=v;return s};
-const vtick=()=>h('span',{title:'Bellygram verified',style:'display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#4a5df9;color:#fff;font-size:11px;margin-left:6px'},'\u2713');
+const vtick=()=>h('span',{className:'belly-verified-badge',title:'Bellygram verified','aria-label':'Verified account'},'\u2713');
 const fmtDate=d=>new Date(d).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
 const shareLink=async(url,title)=>{try{if(navigator.share)await navigator.share({title,url});else{await navigator.clipboard.writeText(url);return true}}catch{}return false};
 
@@ -1001,7 +1002,8 @@ const _profile=profile;profile=async function(){await _profile();const name=pu||
  if(x.color){pf.style.setProperty('--profile-accent',x.color);pf.classList.add('has-profile-accent')}if(x.avatar){avatarCache[name]=x.avatar;const avEl=pf.querySelector('.pfh>.av');if(avEl)avEl.replaceChildren(h('img',{src:x.avatar,alt:name+' profile photo'}))}const pfn=pf.querySelector('.pfn'),nm=pfn&&pfn.querySelector('span');if(x.verified&&nm)nm.after(vtick());
  const info=pf.querySelector('.pfi');if(info){if(x.tags&&x.tags.length)info.append(h('div',{style:'margin-top:6px;color:var(--link)'},x.tags.map(t=>'#'+t).join('  ')));
   if(name!=me&&x.mutual&&x.mutual.length)info.append(h('div',{className:'mut sm',style:'margin-top:6px'},'Followed by '+x.mutual.join(', ')));if(x.close)info.append(h('div',{className:'sm',style:'margin-top:6px;color:#1db954'},'\u2605 Close friend'))}
- if(pfn&&pfn.lastElementChild)pfn.lastElementChild.append(h('button',{className:'btn profile-more-action',title:'More options',onclick:()=>profileMenu(name,x,name==me)},'\u22EF'));
+ window.__profileExtra=x;
+ const more=pf.querySelector('.profile-more-action');if(more)more.onclick=()=>profileMenu(name,x,name==me);
  if(name==me){const g=h('div',{className:'sm',style:'padding:0 16px 10px;display:flex;gap:8px'},h('button',{className:'btn',onclick:()=>createDlg('reel')},'Upload reel'));info&&0;pf.querySelector('.tabs')?.before(g)}};
 /* Edit profile: structured frosted-glass editor */
 const _edit=PANEL.edit;PANEL.edit=()=>{
