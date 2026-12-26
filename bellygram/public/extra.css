@@ -1186,3 +1186,110 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
     width:100%!important;height:100%!important;object-fit:contain!important;
   }
 }
+
+
+/* Landscape Reels: true edge-to-edge video with a bottom action dock. */
+@media (orientation:landscape) and (max-height:700px){
+  html.reels-active,html.reels-active body,#app,html.reels-active #view{
+    width:100%!important;height:100dvh!important;min-height:0!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+  }
+  html.reels-active #app{display:block!important}
+  html.reels-active main#view{
+    position:fixed!important;inset:0!important;width:100vw!important;
+    height:100dvh!important;max-width:none!important;max-height:none!important;
+    margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+    overflow:hidden!important;background:#000!important;
+  }
+  html.reels-active .reels-page{
+    position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+    max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;
+    background:#000!important;z-index:9990!important;
+  }
+  html.reels-active .reels-page .rw,
+  html.reels-active .reels-page #rv{
+    position:absolute!important;inset:0!important;width:100%!important;height:100dvh!important;
+    max-height:none!important;min-height:0!important;margin:0!important;padding:0!important;
+    overflow-y:auto!important;overscroll-behavior-y:contain!important;
+    scroll-snap-type:y mandatory!important;background:#000!important;
+  }
+  html.reels-active .reels-page .reel{
+    position:relative!important;display:block!important;width:100%!important;
+    height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+    border:0!important;border-radius:0!important;background:#000!important;
+    scroll-snap-align:start!important;
+  }
+  html.reels-active .reels-page .reel .pl{
+    position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+    max-width:none!important;max-height:none!important;aspect-ratio:auto!important;
+    margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+    overflow:hidden!important;background:#000!important;
+  }
+  html.reels-active .reels-page .reel .pl>video,
+  html.reels-active .reels-page .reel .pl>iframe{
+    display:block!important;width:100%!important;height:100%!important;
+    max-width:none!important;max-height:none!important;object-fit:cover!important;
+    border:0!important;border-radius:0!important;background:#000!important;
+  }
+  html.reels-active .reels-page .reel .meta{
+    position:absolute!important;z-index:4!important;left:14px!important;right:14px!important;
+    bottom:78px!important;width:auto!important;max-width:none!important;
+    padding:28px 10px 8px!important;margin:0!important;
+    color:#fff!important;font-size:12px!important;
+    background:linear-gradient(transparent,rgba(0,0,0,.68))!important;
+    pointer-events:none!important;
+  }
+  html.reels-active .reels-page .reel .meta .srow{pointer-events:auto!important}
+  html.reels-active .reels-page .reel .rail{
+    position:absolute!important;z-index:6!important;left:10px!important;right:10px!important;
+    bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;top:auto!important;
+    display:flex!important;flex-direction:row!important;align-items:center!important;
+    justify-content:space-evenly!important;gap:clamp(8px,2vw,22px)!important;
+    width:auto!important;max-width:none!important;padding:8px 10px!important;margin:0!important;
+    border:1px solid rgba(255,255,255,.23)!important;border-radius:20px!important;
+    background:rgba(8,13,22,.52)!important;color:#fff!important;
+    box-shadow:0 10px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16)!important;
+    backdrop-filter:blur(22px) saturate(155%)!important;
+    -webkit-backdrop-filter:blur(22px) saturate(155%)!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+  }
+  html.reels-active .reels-page .reel .rail .rb{
+    flex:0 0 auto!important;display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;gap:2px!important;
+    min-width:42px!important;min-height:42px!important;padding:3px!important;
+    color:#fff!important;text-shadow:0 1px 5px #000!important;
+    font-size:10px!important;white-space:nowrap!important;
+  }
+  html.reels-active .reels-page .reel .rail .rb svg{width:22px!important;height:22px!important}
+  html.reels-active .reels-page .reel .rail .rb small{font-size:9px!important}
+  html.reels-active .reels-page .reel .reel-exit{
+    position:fixed!important;top:10px!important;left:10px!important;z-index:15!important;
+  }
+  html.reels-active #landscape-nav-toggle{
+    display:grid!important;position:fixed!important;z-index:10002!important;
+    right:6px!important;top:50%!important;left:auto!important;bottom:auto!important;
+    transform:translateY(-50%)!important;width:38px!important;height:52px!important;
+    border:1px solid rgba(255,255,255,.32)!important;border-radius:15px!important;
+    background:rgba(8,13,22,.58)!important;color:#fff!important;
+    box-shadow:0 8px 24px #0005!important;
+    backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important;
+  }
+  html.reels-active.reels-actions-hidden .reels-page .reel .rail{
+    opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+    transform:translateY(18px)!important;
+  }
+  html.reels-active .reels-page .reel .rail{
+    opacity:1;visibility:visible;transform:translateY(0);
+    transition:opacity .2s ease,transform .2s ease,visibility .2s ease;
+  }
+  html.reels-active .reels-page .reel .meta{
+    bottom:82px!important;
+  }
+  html.reels-active #landscape-nav-toggle{display:grid!important}
+}
+@media (orientation:portrait){
+  html.reels-active.reels-actions-hidden .reels-page .reel .rail{
+    opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;
+  }
+}
