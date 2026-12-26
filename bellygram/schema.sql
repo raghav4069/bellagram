@@ -103,6 +103,7 @@ create table if not exists story_views(story_id int not null references stories 
 create index if not exists story_views_story_created_idx on story_views(story_id,created desc);
 create table if not exists story_responses(id bigserial primary key,story_id int not null references stories on delete cascade,user_id int not null references users on delete cascade,kind text not null check(kind in ('poll','question')),choice text not null default '',created timestamptz not null default now());
 create index if not exists story_responses_story_idx on story_responses(story_id,created desc);
+create index if not exists story_responses_poll_idx on story_responses(story_id,user_id) where kind='poll';
 create table if not exists story_highlights(id bigserial primary key,user_id int not null references users on delete cascade,title text not null,cover text,created timestamptz not null default now());
 create table if not exists story_highlight_items(id bigserial primary key,highlight_id bigint not null references story_highlights on delete cascade,story_id int references stories on delete set null,media text,thumb text,body text not null default '',background text not null default '',song text,created timestamptz not null default now());
 create index if not exists story_highlight_items_idx on story_highlight_items(highlight_id,created);
