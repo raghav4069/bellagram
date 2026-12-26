@@ -260,7 +260,7 @@ function player(r,warm=false){
 function startReel(s){
  const el=s?.querySelector('.pl>*');if(!el)return;
  if(el.tagName==='VIDEO'){el.muted=s.dataset.reelMuted!=='0';const p=el.play();if(p?.catch)p.catch(()=>{});return}
- if(el.classList.contains('youtube-reel-player')){el.dataset.bgActive='1';el.contentWindow?.postMessage(JSON.stringify({event:'command',func:'mute',args:[]}), '*');el.contentWindow?.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}), '*');return}
+ if(el.classList.contains('youtube-reel-player')){el.dataset.bgActive='1';el.contentWindow?.postMessage(JSON.stringify({event:'command',func:s.dataset.reelMuted==='0'?'unMute':'mute',args:[]}), '*');el.contentWindow?.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}), '*');return}
 }
 function stopReel(s){
  const el=s?.querySelector('.pl>*');if(!el)return;
