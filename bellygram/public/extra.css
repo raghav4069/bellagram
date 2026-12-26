@@ -2248,3 +2248,11 @@ dialog.md.chat-edit-dialog{width:min(420px,calc(100% - 28px));border:1px solid c
 @keyframes bg-message-in{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes bg-reaction-in{from{opacity:0;transform:translateY(4px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.chat-message-enter,.chat-message-enter .chat-reactions{animation:none!important}.chat-reaction{transition:none!important}}
+
+/* Conversation long-press menu and refined privacy/security panels */
+.chat-conversation-row{position:relative;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+.chat-context-menu{border:1px solid rgba(180,205,245,.2)!important;border-radius:20px!important;background:rgba(17,25,42,.86)!important;backdrop-filter:blur(26px) saturate(160%)!important;-webkit-backdrop-filter:blur(26px) saturate(160%)!important;box-shadow:0 22px 65px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.12)!important;padding:10px!important}
+.chat-context-menu .chat-context-action{width:100%;border:0;border-radius:12px;background:transparent;color:inherit;text-align:left;padding:12px 13px;font:inherit;cursor:pointer;transition:background .16s,transform .16s}
+.chat-context-menu .chat-context-action:active{background:rgba(150,180,255,.16);transform:scale(.985)}
+.setr .security-section-head,.setr .security-session-row,.setr .security-2fa-card{border:1px solid var(--line);border-radius:17px;background:color-mix(in srgb,var(--sec) 78%,transparent);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);padding:14px;margin:10px 0;box-shadow:0 10px 28px rgba(0,0,0,.09),inset 0 1px 0 rgba(255,255,255,.08)}
+.reel-watch-history .sr{align-items:center}
