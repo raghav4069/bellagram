@@ -31,25 +31,23 @@ module.exports=(app,db,auth,wrap,sockets)=>{
  app.get('/api/discover/search',auth,wrap(async(q,s)=>{
   const term=String(q.query.q||'').trim().slice(0,120);
   if(!term)return s.json({web:[],videos:[],otherVideos:[],errors:[]});
-  const braveKey=process.env.BRAVE_SEARCH_API_KEY,source=String(q.query.source||'both');
-  const wantWeb=source!=='youtube',wantYoutube=source!=='web'&&source!=='google';
+  const googleKey=process.env.GOOGLE_SEARCH_API_KEY,googleCx=process.env.GOOGLE_SEARCH_ENGINE_ID,source=String(q.query.source||'both');
+  const wantGoogle=source!=='youtube',wantYoutube=source!=='google';
   const errors=[],web=[],videos=[],otherVideos=[];
   const tasks=[];
-  if(wantWeb&&braveKey)tasks.push((async()=>{
-   const url='https://api.search.brave.com/res/v1/web/search?'+new URLSearchParams({q:term,country:'IN',search_lang:'en',count:'10',safesearch:'strict'});
-   const r=await fetch(url,{headers:{Accept:'application/json','X-Subscription-Token':braveKey}});
-   if(!r.ok){let detail='';try{const e=await r.json();detail=e.error?.detail||e.error?.code||''}catch{}throw new Error('Web search unavailable ('+r.status+')'+(detail?': '+detail:''));}
+  if(wantGoogle&&googleKey&&googleCx)tasks.push((async()=>{
+   const url='https://www.googleapis.com/customsearch/v1?'+new URLSearchParams({key:googleKey,cx:googleCx,q:term,num:'10',safe:'active'});
+   const r=await fetch(url);if(!r.ok)throw new Error('Google search unavailable ('+r.status+')');
    const data=await r.json();
-   for(const x of data.web?.results||[]){
-    const item={title:String(x.title||'Website result'),snippet:String(x.description||''),url:x.url||'',displayLink:x.meta_url?.hostname||'',type:'website'};
+   for(const x of data.items||[]){
+    const item={title:String(x.title||'Website result'),snippet:String(x.snippet||''),url:x.link||'',displayLink:x.displayLink||'',type:'website'};
     if(!item.url)continue;
     const host=(()=>{try{return new URL(item.url).hostname.toLowerCase()}catch{return''}})();
     const videoHost=/youtube\\.com|youtu\\.be|vimeo\\.com|dailymotion\\.com|twitch\\.tv|facebook\\.com|instagram\\.com/.test(host);
-    if(videoHost){item.type='video';otherVideos.push(item)}else web.push(item);
+    if(videoHost||x.pagemap?.videoobject?.length){item.type='video';otherVideos.push(item)}else web.push(item);
    }
-   for(const x of data.videos?.results||[])if(x.url)otherVideos.push({title:String(x.title||'Video result'),snippet:String(x.description||x.video?.creator||''),creator:String(x.video?.creator||x.video?.publisher||''),url:x.url,thumb:x.thumbnail?.src||'',type:'video'});
   })().catch(e=>errors.push(e.message)));
-  else if(wantWeb)errors.push('Web search is not configured. Add BRAVE_SEARCH_API_KEY to the server environment.');
+  else if(wantGoogle)errors.push('Google web search is not configured. Add GOOGLE_SEARCH_API_KEY and GOOGLE_SEARCH_ENGINE_ID to the server environment.');
   if(wantYoutube&&key)tasks.push((async()=>{
    const found=await yt('search',{part:'snippet',q:term,type:'video',safeSearch:'strict',maxResults:12,order:'relevance'});
    const ids=(found.items||[]).map(x=>x.id?.videoId).filter(Boolean);
