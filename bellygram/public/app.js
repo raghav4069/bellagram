@@ -187,6 +187,7 @@ let homeReelObserver=null;
 function observeHomeReel(card,el,r){
  if(!homeReelObserver)homeReelObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
   const item=entry.target.__homeMedia;if(!item)return;const active=entry.isIntersecting&&entry.intersectionRatio>=.62;
+  if(active&&!item.recorded&&item.r.id){item.recorded=true;api('reels/'+item.r.id+'/open',{}).catch(()=>{})}
   if(item.r.platform==='bellygram'){if(active)item.el.play?.().catch(()=>{});else item.el.pause?.()}
   else if(item.r.platform==='youtube'){
    if(active&&!item.started){item.started=true;item.el.src='https://www.youtube-nocookie.com/embed/'+item.r.ref+'?playsinline=1&rel=0&autoplay=1&mute=1&enablejsapi=1'}
@@ -197,7 +198,7 @@ function observeHomeReel(card,el,r){
    else if(!active&&item.started){item.el.src='about:blank';item.started=false}
   }
  }),{threshold:[0,.25,.5,.62,.8,1]});
- card.__homeMedia={el,r,started:false};homeReelObserver.observe(card);
+ card.__homeMedia={el,r,started:false,recorded:false};homeReelObserver.observe(card);
 }
 function homeReelCard(r){
  const card=h('article',{className:'post home-reel-card'}),media=h('div',{className:'home-reel-media'});let el;
@@ -537,22 +538,26 @@ async function chat(){const list=h('div'),thr=h('div',{className:'dmr'}),res=h('
  $('#view').append(h('div',{className:'dm'},h('div',{className:'dml'},h('div',{className:'chat-title'},h('b',{},'Messages'),h('span',{className:'mut sm'},me)),who,res,h('div',{className:'chat-list-heading'},h('b',{style:'margin-top:12px'},'Chats'),h('button',{className:'request-shortcut',onclick:()=>messageRequests(openChat,loadList)},h('span',{},ic('request',15),' Requests'))),list),thr));loadList();draw()}
 async function showPeople(name,kind){const d=modal([h('div',{className:'mt'},kind[0].toUpperCase()+kind.slice(1)),h('div',{className:'people-list'},h('div',{className:'mut sm'},'Loading…'))]);const list=d.querySelector('.people-list');try{const rows=await api(`people/${encodeURIComponent(name)}/${kind}`);list.replaceChildren(...(rows.length?rows.map(u=>{if(u.avatar)avatarCache[u.username]=u.avatar;return h('div',{className:'srow people-row'},av(u.username,'md'),h('b',{className:'grow',onclick:()=>{d.close();user(u.username)}},u.username),u.username==me?null:h('button',{className:'btn',onclick:()=>{peer=u.username;d.close();go('chat')}},'Message'))}):[h('div',{className:'empty sm'},'No '+kind+' yet.')]))}catch(e){list.replaceChildren(h('div',{className:'empty sm'},e.error||'Could not load list'))}}
 /* ---------- profile ---------- */
-let ptab='posts';
-async function profile(){const name=pu||me,v=$('#view');let p;
+let ptab='posts',ptabOwner='',profileGridRequest=0;
+async function profile(){const name=pu||me,v=$('#view');if(ptabOwner!==name){ptab='posts';ptabOwner=name}let p;
  try{p=await api('profile/'+encodeURIComponent(name))}catch{v.append(h('div',{className:'empty'},ic('me',64),h('h3',{},'Bellygram user'),'This account isn\u2019t available.'));return}
  const mineP=name==me,mine=new Set,grid=h('div',{className:'xg'}),acts=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'});
  acts.className='profile-actions';
  if(mineP)acts.append(h('button',{className:'btn profile-edit-action',onclick:()=>{spanel='edit';go('settings')}},'Edit profile'));
  else acts.append(followBtn(name,p.isFollowing,()=>go('me'),p.requested),h('button',{className:'btn',onclick:()=>{peer=name;go('chat')}},'Message'));
  acts.append(h('button',{className:'btn profile-more-action',title:'More options','aria-label':'More profile options',onclick:()=>profileMenu(name,p,mineP)},'\u22EF'));
- const drawGrid=async()=>{grid.replaceChildren();
-  if(ptab=='saved'&&mineP){const l=await api('saved');grid.append(...(l.length?l.map(x=>tile(x)):[h('div',{className:'empty',style:'grid-column:1/-1'},'Only you can see what you\\u2019ve saved. Tap the bookmark on a post or reel.')]));return}
-  if(ptab=='reels'&&mineP){try{const reels=await api('my/reels');grid.append(...(reels.length?reels.map(v=>{const t=h('div',{className:'tile reel-profile-tile'},h('video',{src:v.ref,poster:v.thumb||'',muted:true,preload:'metadata',playsInline:true}),h('button',{className:'del',title:'Delete reel',onclick:e=>{e.stopPropagation();confirmDlg('Delete reel?','This permanently removes the reel.','Delete',async()=>{await api('reels/'+v.id,null,'DELETE');t.remove();if(!grid.querySelector('.tile'))grid.append(h('div',{className:'empty',style:'grid-column:1/-1'},'You haven\\u2019t uploaded any reels yet.'))})}},ic('trash',16)));t.onclick=()=>lightbox({kind:'post',username:me,media:v.ref,body:v.title});return t}):[h('div',{className:'empty',style:'grid-column:1/-1'},'You haven\\u2019t uploaded any reels yet.')]))}catch(e){grid.append(h('div',{className:'empty',style:'grid-column:1/-1'},'Could not load your reels.'))}return}
-  grid.append(...(p.posts.length?p.posts.map(x=>tile({kind:'post',username:name,...x})):[h('div',{className:'empty',style:'grid-column:1/-1'},mineP?'Tap Create to share your first post.':'No posts yet.')]))};
- const tabs=h('div',{className:'tabs'},h('button',{className:ptab=='posts'?'on':'',onclick:()=>{ptab='posts';go('me')}},'Posts'),mineP?h('button',{className:ptab=='reels'?'on':'',onclick:()=>{ptab='reels';go('me')}},'Reels'):null,mineP?h('button',{className:ptab=='saved'?'on':'',onclick:()=>{ptab='saved';go('me')}},'Saved'):null);
+ const drawGrid=async()=>{const request=++profileGridRequest;grid.replaceChildren(h('div',{className:'mut sm profile-grid-loading',style:'grid-column:1/-1;text-align:center;padding:24px'},'Loading…'));
+  try{
+   if(ptab=='saved'&&mineP){const l=await api('saved');if(request!==profileGridRequest)return;grid.replaceChildren(...(l.length?l.map(x=>tile(x)):[h('div',{className:'empty',style:'grid-column:1/-1'},'Only you can see what you\\u2019ve saved. Tap the bookmark on a post or reel.')]));return}
+   if(ptab=='reels'&&mineP){const reels=await api('my/reels');if(request!==profileGridRequest)return;grid.replaceChildren(...(reels.length?reels.map(v=>{const t=h('div',{className:'tile reel-profile-tile'},h('video',{src:v.ref,poster:v.thumb||'',muted:true,preload:'metadata',playsInline:true}),h('button',{className:'del',title:'Delete reel',onclick:e=>{e.stopPropagation();confirmDlg('Delete reel?','This permanently removes the reel.','Delete',async()=>{await api('reels/'+v.id,null,'DELETE');t.remove();if(!grid.querySelector('.tile'))grid.append(h('div',{className:'empty',style:'grid-column:1/-1'},'You haven\\u2019t uploaded any reels yet.'))})}},ic('trash',16)));t.onclick=()=>lightbox({kind:'post',username:me,media:v.ref,body:v.title});return t}):[h('div',{className:'empty',style:'grid-column:1/-1'},'You haven\\u2019t uploaded any reels yet.')]));return}
+   if(request!==profileGridRequest)return;grid.replaceChildren(...(p.posts.length?p.posts.map(x=>tile({kind:'post',username:name,...x})):[h('div',{className:'empty',style:'grid-column:1/-1'},mineP?'Tap Create to share your first post.':'No posts yet.')]));
+  }catch(e){if(request===profileGridRequest)grid.replaceChildren(h('div',{className:'empty',style:'grid-column:1/-1'},e.error||'Could not load this section.'))}
+ };
+ const tabButtons=[];const makeTab=(key,label)=>{const b=h('button',{className:ptab===key?'on':'',type:'button',onclick:()=>{if(ptab===key)return;ptab=key;tabButtons.forEach(x=>x.classList.toggle('on',x.dataset.tab===key));drawGrid()}},label);b.dataset.tab=key;tabButtons.push(b);return b};
+ const tabs=h('div',{className:'tabs'},makeTab('posts','Posts'),mineP?makeTab('reels','Reels'):null,mineP?makeTab('saved','Saved'):null);
  v.append(h('div',{className:'pf profile-redesign'},h('div',{className:'pfh profile-hero'},av(name,'lg'),h('div',{className:'pfi'},h('div',{className:'pfn'},h('span',{},name),p.private?ic('lock',18):null),
    h('div',{className:'stats profile-stats'},h('span',{},h('b',{},String(p.postCount)),' posts'),h('button',{className:'stat-link',onclick:()=>showPeople(name,'followers')},h('b',{},String(p.followers)),' followers'),h('button',{className:'stat-link',onclick:()=>showPeople(name,'following')},h('b',{},String(p.following)),' following')),acts,p.bio?h('div',{className:'tx profile-bio'},p.bio):null)),
-  tabs,p.locked?h('div',{className:'empty'},ic('lock',44),h('h3',{style:'margin-top:8px'},'This account is private'),'Follow this account to see their photos and videos.'):h('div',{style:'padding-top:4px'},grid)));
+  tabs,p.locked?h('div',{className:'empty'},ic('lock',44),h('h3',{style:'margin-top:8px'},'This account is private'),'Follow this account to see their photos and videos.'):h('div',{className:'profile-tab-content',style:'padding-top:4px'},grid)));
  if(!p.locked)drawGrid()}
 
 /* ---------- settings ---------- */
