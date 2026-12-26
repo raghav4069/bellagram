@@ -30,6 +30,7 @@ alter table users add column if not exists tags text[] not null default '{}';
 alter table users add column if not exists color text;
 alter table users add column if not exists is_admin boolean not null default false;
 alter table users add column if not exists deactivated boolean not null default false;
+alter table users add column if not exists moderation_status text not null default 'active' check(moderation_status in ('active','restricted','disabled'));
 alter table posts add column if not exists thumb text;
 alter table reels add column if not exists thumb text;
 alter table reels add column if not exists description text not null default '';
@@ -55,6 +56,8 @@ alter table reports add column if not exists reviewed_at timestamptz;
 create index if not exists reports_status_created_idx on reports(status,created desc);
 
 alter table reports add column if not exists target_user_id int references users on delete cascade;
+alter table reports add column if not exists title text not null default 'Profile report';
+create unique index if not exists reports_one_per_reporter_target_idx on reports(user_id,target_user_id) where target_user_id is not null;
 create index if not exists reports_target_user_idx on reports(target_user_id,created desc);
 create table if not exists verification_requests(id bigserial primary key,user_id int not null references users on delete cascade,applicant_name text not null,description text not null,status text not null default 'pending',review_note text,created timestamptz not null default now(),reviewed_at timestamptz);
 create index if not exists verification_requests_status_idx on verification_requests(status,created desc);
