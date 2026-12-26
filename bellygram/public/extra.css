@@ -977,7 +977,55 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
 .app-logo-choice:active{transform:scale(.96)}
 \n.app-logo-colors{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.app-logo-color{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line,rgba(128,128,128,.25));border-radius:999px;background:var(--panel,transparent);color:inherit;cursor:pointer}.app-logo-color>span{width:17px;height:17px;border-radius:50%;background:var(--logo-swatch);box-shadow:0 0 0 2px rgba(128,128,128,.18)}.app-logo-color.active{border-color:var(--accent,#20bd68);box-shadow:0 0 0 1px var(--accent,#20bd68)}.app-logo-color small{font-size:12px}\n
 
-/* Compact landscape navigation for phones */
+/* Floating vertical navigation for phone landscape */
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  #sb.sb{
+    position:fixed!important;
+    top:50%!important;left:8px!important;right:auto!important;bottom:auto!important;
+    transform:translateY(-50%)!important;
+    width:60px!important;min-width:60px!important;
+    height:min(340px,calc(100dvh - 20px))!important;min-height:0!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    padding:8px 5px!important;gap:0!important;
+    border:1px solid color-mix(in srgb,var(--fg) 20%,transparent)!important;
+    border-radius:23px!important;
+    background:color-mix(in srgb,var(--bg) 78%,transparent)!important;
+    box-shadow:0 12px 32px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.2)!important;
+    backdrop-filter:blur(23px) saturate(165%)!important;
+    -webkit-backdrop-filter:blur(23px) saturate(165%)!important;
+    overflow:visible!important;
+  }
+  #sb.sb:hover,#sb.sb.open{width:60px!important}
+  #sb.sb>.logo,#sb.sb>.nmore{display:none!important}
+  #sb.sb nav{
+    width:100%!important;height:100%!important;flex:1 1 auto!important;
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:repeat(5,minmax(0,1fr))!important;
+    flex-direction:column!important;align-items:center!important;gap:5px!important;
+  }
+  #sb.sb nav .ni{
+    width:100%!important;height:100%!important;min-height:0!important;
+    min-width:0!important;margin:0!important;padding:3px!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;gap:0!important;
+    border:1px solid transparent!important;border-radius:16px!important;
+    background:transparent!important;box-shadow:none!important;
+  }
+  #sb.sb nav .ni svg{width:23px!important;height:23px!important;stroke-width:1.9!important}
+  #sb.sb nav .ni .lb{display:none!important;opacity:0!important}
+  #sb.sb nav .ni.on{
+    color:var(--fg)!important;
+    background:color-mix(in srgb,var(--pri) 17%,transparent)!important;
+    border-color:color-mix(in srgb,var(--pri) 30%,transparent)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;
+  }
+  #sb.sb nav .ni.on svg{stroke:var(--pri)!important;stroke-width:2.3!important}
+  #sb.sb nav .ni .bdg{left:calc(50% + 7px)!important;top:calc(50% - 16px)!important}
+  #sb.sb nav .ni:active{transform:scale(.93)!important}
+  main{margin-left:76px!important;margin-bottom:0!important;padding:12px 12px 12px 4px!important}
+  main.flush{margin-left:76px!important;margin-bottom:0!important;padding:0!important}
+  .mm{left:76px!important;right:auto!important;top:auto!important;bottom:10px!important}
+}/* Compact landscape navigation for phones */
 @media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
   #sb.sb{
     position:fixed!important;
