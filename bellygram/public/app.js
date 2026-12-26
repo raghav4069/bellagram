@@ -238,11 +238,11 @@ async function search(){
   const blocks=[];
   if(wantWeb){
    blocks.push(...section('Web results',global.web||[],'web'));
+   blocks.push(...section('Videos from across the web',global.otherVideos||[],'video'));
    blocks.push(h('a',{className:'srow discover-result',href:'https://search.brave.com/search?q='+safe,target:'_blank',rel:'noopener noreferrer'},h('span',{className:'grow'},h('b',{},'Search the web'),h('small',{className:'mut'},'Open web results')),h('span',{className:'mut sm'},'Open')));
   }
   if(wantYoutube){
    blocks.push(...section('YouTube videos',global.videos||[],'video'));
-   blocks.push(...section('Other video results',global.otherVideos||[],'video'));
    blocks.push(h('a',{className:'srow discover-result',href:'https://www.youtube.com/results?search_query='+safe,target:'_blank',rel:'noopener noreferrer'},h('span',{className:'grow'},h('b',{},'Search YouTube'),h('small',{className:'mut'},'Open YouTube video results')),h('span',{className:'mut sm'},'Open')));
   }
   if(people.length){blocks.push(h('div',{className:'discover-section-title'},'Bellygram people'));blocks.push(...people.filter(u=>u&&clean(u.username)).map(u=>h('div',{className:'srow discover-result'},av(u.username,'md'),h('div',{className:'grow'},nameLink(u.username)),h('button',{className:'btn',onclick:()=>{peer=u.username;go('chat')}},'Message'))))}
