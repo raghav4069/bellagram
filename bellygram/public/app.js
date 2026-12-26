@@ -203,7 +203,9 @@ function post(p){
 
 /* ---------- lightbox / tiles / explore ---------- */
 function lightbox(it){const yt=it.kind=='yt',rl=it.kind=='reel';
- const body=yt?h('iframe',{src:'https://www.youtube.com/embed/'+it.ref+'?playsinline=1&autoplay=1&rel=0',referrerPolicy:'strict-origin-when-cross-origin',allow:'autoplay; encrypted-media; fullscreen',allowFullscreen:true}):rl?h('div',{className:'pl'},player(it)):it.media?h(isVid(it.media)?'video':'img',{src:it.media,controls:true,autoplay:true,playsInline:true}):h('p',{className:'tx'},it.body);
+ const frameStyle=it.isShort?'display:block;width:auto;height:min(70dvh,680px);max-width:calc(100vw - 48px);aspect-ratio:9/16;border:0;border-radius:14px;background:#000;margin:0 auto':'display:block;width:100%;aspect-ratio:16/9;min-height:220px;border:0;border-radius:14px;background:#000';
+ const frame=yt?h('iframe',{src:'https://www.youtube-nocookie.com/embed/'+it.ref+'?playsinline=1&autoplay=1&rel=0&modestbranding=1',style:frameStyle,referrerPolicy:'strict-origin-when-cross-origin',allow:'autoplay; encrypted-media; fullscreen; picture-in-picture',allowFullscreen:true,title:it.title||'YouTube video'}):null;
+ const body=yt?h('div',{style:'width:100%;display:flex;justify-content:center;align-items:center;background:#000;border-radius:14px;overflow:hidden'},frame):rl?h('div',{className:'pl'},player(it)):it.media?h(isVid(it.media)?'video':'img',{src:it.media,controls:true,autoplay:true,playsInline:true}):h('p',{className:'tx'},it.body);
  const d=modal([body,h('div',{className:'tx'},h('b',{},(it.username||it.creator)+' '),(yt||rl?it.title:it.media?it.body:'')||''),h('button',{className:'btn full',onclick:()=>d.close()},'Close')],'wide');window.instgrm?.Embeds.process()}
 function tile(it,extra){const bel=it.kind=='reel'&&it.platform=='bellygram',src=bel?it.ref:it.media,vid=isVid(src),
  t=h('div',{className:'tile',onclick:()=>lightbox(it)},it.kind=='yt'?h('img',{src:`https://i.ytimg.com/vi/${it.ref}/hqdefault.jpg`,alt:''}):src?h(vid?'video':'img',{src,poster:it.thumb||'',muted:true,preload:'metadata',alt:''}):h('span',{},it.kind=='reel'?'@'+it.creator+' \u00b7 reel':it.body));
@@ -242,7 +244,15 @@ async function search(){
    blocks.push(h('a',{className:'srow discover-result',href:'https://search.brave.com/search?q='+safe,target:'_blank',rel:'noopener noreferrer'},h('span',{className:'grow'},h('b',{},'Search the web'),h('small',{className:'mut'},'Open web results')),h('span',{className:'mut sm'},'Open')));
   }
   if(wantYoutube){
-   blocks.push(...section('YouTube videos',global.videos||[],'video'));
+   const ytItems=(global.videos||[]).filter(v=>v&&v.url&&clean(v.title||v.snippet||v.creator));
+   if(ytItems.length){blocks.push(h('div',{className:'discover-section-title'},'YouTube videos'));blocks.push(...ytItems.map(v=>{
+    const match=String(v.url).match(/(?:v=|youtu\\.be\\/|shorts\\/)([A-Za-z0-9_-]{6,})/),id=match?.[1];
+    const thumb=v.thumb||(id?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':'');
+    return h('button',{className:'srow discover-result discover-video-result',type:'button',onclick:()=>id&&lightbox({kind:'yt',ref:id,title:clean(v.title),creator:clean(v.creator),isShort:!!v.isShort})},
+     thumb?h('img',{src:thumb,alt:'',loading:'lazy',style:'width:112px;height:70px;object-fit:cover;border-radius:10px;background:#000'}):h('span',{className:'discover-reel-icon'},'▶'),
+     h('span',{className:'grow'},h('b',{},clean(v.title)||'YouTube video'),h('small',{className:'mut'},clean(v.creator||'YouTube')+(v.isShort?' · Short':''))),
+     h('span',{className:'mut sm'},v.isShort?'Play Short':'Play'));
+   }))}
    blocks.push(h('a',{className:'srow discover-result',href:'https://www.youtube.com/results?search_query='+safe,target:'_blank',rel:'noopener noreferrer'},h('span',{className:'grow'},h('b',{},'Search YouTube'),h('small',{className:'mut'},'Open YouTube video results')),h('span',{className:'mut sm'},'Open')));
   }
   if(people.length){blocks.push(h('div',{className:'discover-section-title'},'Bellygram people'));blocks.push(...people.filter(u=>u&&clean(u.username)).map(u=>h('div',{className:'srow discover-result'},av(u.username,'md'),h('div',{className:'grow'},nameLink(u.username)),h('button',{className:'btn',onclick:()=>{peer=u.username;go('chat')}},'Message'))))}
