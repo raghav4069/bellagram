@@ -209,39 +209,51 @@ function tile(it,extra){const bel=it.kind=='reel'&&it.platform=='bellygram',src=
  t=h('div',{className:'tile',onclick:()=>lightbox(it)},it.kind=='yt'?h('img',{src:`https://i.ytimg.com/vi/${it.ref}/hqdefault.jpg`,alt:''}):src?h(vid?'video':'img',{src,poster:it.thumb||'',muted:true,preload:'metadata',alt:''}):h('span',{},it.kind=='reel'?'@'+it.creator+' \u00b7 reel':it.body));
  if(vid||it.kind=='yt'||it.kind=='reel')t.append(h('span',{className:'tt'},ic('reels',20)));if(extra)t.append(extra);return t}
 async function search(){
- const out=h('div'),grid=h('div',{className:'xg'}),i=h('input',{className:'inp discover-search',placeholder:'Search Google, websites, videos, YouTube and Bellygram'});let timer,request=0;
- const section=(title,items,kind)=>items.length?[h('div',{className:'discover-section-title'},title),...items.map(x=>{
-  const a=h('a',{className:'srow discover-result',href:x.url,target:'_blank',rel:'noopener noreferrer'},
-   x.thumb?h('img',{src:x.thumb,alt:'',style:'width:76px;height:52px;object-fit:cover;border-radius:9px'}):h('span',{className:'discover-reel-icon'},kind==='video'?'▶':'↗'),
-   h('span',{className:'grow'},h('b',{},x.title||'Open result'),h('small',{className:'mut'},x.snippet||x.creator||x.displayLink||'')),
+ const out=h('div'),grid=h('div',{className:'xg'}),i=h('input',{className:'inp discover-search',placeholder:'Search Google, websites, videos, YouTube and Bellygram'});
+ let timer,request=0,source=localStorage.discoverSource||'both',menuOpen=false;
+ const clean=v=>String(v??'').trim().replace(/\\bnull\\b|\\bundefined\\b/gi,'').replace(/\\s*[·|,]\\s*[·|,]\\s*/g,' ').trim();
+ const menu=h('div',{className:'discover-source-menu',style:'position:relative;'});
+ const menuBtn=h('button',{className:'btn',type:'button',title:'Search sources',ariaLabel:'Choose search sources',textContent:'☰'});
+ const menuPanel=h('div',{className:'discover-source-options',style:'display:none;position:absolute;right:0;top:44px;z-index:30;min-width:170px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 12px 34px #0003;'});
+ const options=[['both','Google + YouTube'],['google','Google only'],['youtube','YouTube only']];
+ const renderOptions=()=>{menuPanel.replaceChildren(...options.map(([v,label])=>h('button',{className:'btn full'+(source===v?' pri':''),type:'button',style:'display:block;width:100%;margin:3px 0;text-align:left',onclick:()=>{source=v;localStorage.discoverSource=v;menuPanel.style.display='none';menuOpen=false;runSearch()}},label)))};
+ menuBtn.onclick=()=>{menuOpen=!menuOpen;menuPanel.style.display=menuOpen?'block':'none'};
+ renderOptions();menu.append(menuBtn,menuPanel);
+ const section=(title,items,kind)=>{const valid=(items||[]).filter(x=>x&&x.url&&clean(x.title||x.snippet||x.creator||x.displayLink));return valid.length?[h('div',{className:'discover-section-title'},title),...valid.map(x=>{
+  const label=clean(x.title)||'Open result',detail=clean(x.snippet||x.creator||x.displayLink);
+  return h('a',{className:'srow discover-result',href:x.url,target:'_blank',rel:'noopener noreferrer'},
+   x.thumb?h('img',{src:x.thumb,alt:'',loading:'lazy',style:'width:76px;height:52px;object-fit:cover;border-radius:9px'}):h('span',{className:'discover-reel-icon'},kind==='video'?'▶':'↗'),
+   h('span',{className:'grow'},h('b',{},label),detail?h('small',{className:'mut'},detail):null),
    h('span',{className:'mut sm'},kind==='video'?'Watch':'Visit'));
-  return a;
- })]:[];
- i.oninput=()=>{clearTimeout(timer);timer=setTimeout(async()=>{
+ })]:[]};
+ async function runSearch(){
   const q=i.value.trim(),id=++request;if(q.length<2){out.replaceChildren();return}
-  out.replaceChildren(h('div',{className:'mut sm'},'Searching the web and video sources…'));
-  const safe=encodeURIComponent(q);
-  const results=await Promise.allSettled([api('discover/search?q='+safe),api('search?q='+safe),api('reels?'+new URLSearchParams({tab:'foryou',search:q,page:0}))]);
-  if(id!==request)return;
-  const global=results[0].status==='fulfilled'?results[0].value:{web:[],videos:[],otherVideos:[],errors:[results[0].reason?.error||'Global search is unavailable.']};
-  const people=results[1].status==='fulfilled'?results[1].value:[];
-  const reels=results[2].status==='fulfilled'?results[2].value:[];
-  const blocks=[
-   ...section('Google websites',global.web||[],'web'),
-   ...section('YouTube videos',global.videos||[],'video'),
-   ...section('Other video results',global.otherVideos||[],'video'),
-   people.length?h('div',{className:'discover-section-title'},'Bellygram people'):null,
-   ...people.map(u=>h('div',{className:'srow discover-result'},av(u.username,'md'),h('div',{className:'grow'},nameLink(u.username)),h('button',{className:'btn',onclick:()=>{peer=u.username;go('chat')}},'Message'))),
-   reels.length?h('div',{className:'discover-section-title'},'Bellygram reels'):null,
-   ...reels.map(r=>h('button',{className:'srow discover-result discover-reel-result',onclick:()=>{rq={tab:'foryou',platform:'',category:'',search:q};go('reels')}},h('span',{className:'discover-reel-icon'},'▶'),h('span',{className:'grow'},h('b',{},r.title||'Reel'),h('small',{className:'mut'},' by '+(r.creator||'Bellygram'))),h('span',{className:'mut sm'},'Open'))),
-   h('div',{className:'discover-section-title'},'Search Google without signing in'),
-   h('a',{className:'srow discover-result',href:'https://www.google.com/search?q='+encodeURIComponent(q),target:'_blank',rel:'noopener noreferrer'},h('span',{className:'grow'},h('b',{},'Google websites'),h('small',{className:'mut'},'Open Google web results in your browser')),h('span',{className:'mut sm'},'Open')),
-   h('a',{className:'srow discover-result',href:'https://www.google.com/search?tbm=vid&q='+encodeURIComponent(q),target:'_blank',rel:'noopener noreferrer'},h('span',{className:'grow'},h('b',{},'Google videos'),h('small',{className:'mut'},'Find videos from across the web')),h('span',{className:'mut sm'},'Open')),
-   ...(global.errors||[]).map(e=>h('div',{className:'mut sm'},String(e).replace('Request failed','Search provider temporarily unavailable. Try Google links above.')))
-  ].filter(Boolean);
+  out.replaceChildren(h('div',{className:'mut sm'},'Searching…'));
+  const safe=encodeURIComponent(q),wantGoogle=source!=='youtube',wantYoutube=source!=='google';
+  const tasks=[wantGoogle||wantYoutube?api('discover/search?q='+safe):Promise.resolve({web:[],videos:[],otherVideos:[],errors:[]}),api('search?q='+safe),api('reels?'+new URLSearchParams({tab:'foryou',search:q,page:0}))];
+  const results=await Promise.allSettled(tasks);if(id!==request)return;
+  const global=results[0].status==='fulfilled'?results[0].value:{web:[],videos:[],otherVideos:[],errors:[results[0].reason?.error||'Search provider temporarily unavailable.']};
+  const people=results[1].status==='fulfilled'&&Array.isArray(results[1].value)?results[1].value:[];
+  const reels=results[2].status==='fulfilled'&&Array.isArray(results[2].value)?results[2].value:[];
+  const blocks=[];
+  if(wantGoogle){
+   blocks.push(...section('Google websites',global.web||[],'web'));
+   blocks.push(h('a',{className:'srow discover-result',href:'https://www.google.com/search?q='+safe,target:'_blank',rel:'noopener noreferrer'},h('span',{className:'grow'},h('b',{},'Search Google'),h('small',{className:'mut'},'Open Google web results')),h('span',{className:'mut sm'},'Open')));
+  }
+  if(wantYoutube){
+   blocks.push(...section('YouTube videos',global.videos||[],'video'));
+   blocks.push(...section('Other video results',global.otherVideos||[],'video'));
+   blocks.push(h('a',{className:'srow discover-result',href:'https://www.youtube.com/results?search_query='+safe,target:'_blank',rel:'noopener noreferrer'},h('span',{className:'grow'},h('b',{},'Search YouTube'),h('small',{className:'mut'},'Open YouTube video results')),h('span',{className:'mut sm'},'Open')));
+  }
+  if(people.length){blocks.push(h('div',{className:'discover-section-title'},'Bellygram people'));blocks.push(...people.filter(u=>u&&clean(u.username)).map(u=>h('div',{className:'srow discover-result'},av(u.username,'md'),h('div',{className:'grow'},nameLink(u.username)),h('button',{className:'btn',onclick:()=>{peer=u.username;go('chat')}},'Message'))))}
+  if(reels.length){blocks.push(h('div',{className:'discover-section-title'},'Bellygram reels'));blocks.push(...reels.filter(r=>r&&clean(r.title||r.creator)).map(r=>h('button',{className:'srow discover-result discover-reel-result',onclick:()=>{rq={tab:'foryou',platform:'',category:'',search:q};go('reels')}},h('span',{className:'discover-reel-icon'},'▶'),h('span',{className:'grow'},h('b',{},clean(r.title)||'Reel'),clean(r.creator)?h('small',{className:'mut'},' by '+clean(r.creator)):null),h('span',{className:'mut sm'},'Open'))))}
+  const errors=(global.errors||[]).map(clean).filter(Boolean);
+  if(errors.length)blocks.push(h('div',{className:'mut sm'},errors.join(' · ')));
   out.replaceChildren(...(blocks.length?blocks:[h('div',{className:'empty'},'No results found. Try another search.')]));
- },700)};
- $('#view').append(h('div',{className:'discover-page'},h('div',{className:'bar'},h('h2',{},'Discover')),i,out,h('div',{style:'height:16px'}),grid));
+ }
+ i.oninput=()=>{clearTimeout(timer);timer=setTimeout(runSearch,700)};
+ i.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(timer);runSearch()}};
+ $('#view').append(h('div',{className:'discover-page'},h('div',{className:'bar'},h('h2',{},'Discover'),menu),i,out,h('div',{style:'height:16px'}),grid));
  const items=await api('explore');grid.append(...(items.length?items.map(x=>tile(x)):[h('div',{className:'empty',style:'grid-column:1/-1'},'Nothing to explore yet. Share a post or add reels.')]));
 }
 async function notifs(){const l=await api('notifications'),rq_=await api('requests'),T={follow:'started following you.',like:'liked your post.',comment:'commented on your post.',request:'requested to follow you.'};
