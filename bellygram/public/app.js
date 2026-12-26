@@ -554,7 +554,20 @@ function applyBellyWallpaper(){
  document.documentElement.style.setProperty('--glass-blur',blur+'px');
  document.documentElement.style.setProperty('--wallpaper-blur',(blur/3)+'px');
 }
+function applyBellyCustomTheme(){
+ try{
+  const themes=JSON.parse(localStorage.bellyCustomThemes||'[]'),id=localStorage.bellyActiveCustomTheme;
+  const t=themes.find(x=>x.id===id);
+  if(!t){['--pri','--prih','--link','--ring'].forEach(k=>document.documentElement.style.removeProperty(k));return}
+  const c=t.accent||'#398bfa',dark=document.documentElement.dataset.a!=='light';
+  document.documentElement.style.setProperty('--pri',c);
+  document.documentElement.style.setProperty('--prih',c);
+  document.documentElement.style.setProperty('--link',c);
+  document.documentElement.style.setProperty('--ring','linear-gradient(135deg,#ffffff,'+c+','+c+')');
+ }catch(e){}
+}
 if(document.body)applyBellyWallpaper();
+applyBellyCustomTheme();
 const PANEL={
  edit(){const bio=h('textarea',{className:'inp',maxLength:150,value:ME.bio||''}),msg=h('div',{className:'ok'});
   return h('div',{},h('h3',{},'Edit profile'),h('div',{className:'srow',style:'margin-bottom:16px'},av(me,'md'),h('div',{},h('b',{},me),h('div',{className:'mut sm'},'You can change it below'))),h('div',{style:'font-weight:600;margin-bottom:6px'},'Bio'),bio,h('div',{className:'mut sm',style:'margin:4px 0 12px'},'Up to 150 characters'),msg,
@@ -604,16 +617,24 @@ const PANEL={
   const yInput=h('input',{type:'range',min:0,max:100,value:y,className:'glass-range'});
   const blurInput=h('input',{type:'range',min:0,max:32,step:1,value:blur,className:'glass-range'});
   const status=h('div',{className:'mut sm wallpaper-status'});
+  const liveWallpaper=()=>{
+   let layer=document.getElementById('belly-wallpaper-layer');
+   if(!wallSrc){if(!localStorage.bellyWallpaper)layer?.remove();return}
+   if(!layer){layer=document.createElement('div');layer.id='belly-wallpaper-layer';document.body.append(layer)}
+   layer.style.backgroundImage='url("'+wallSrc+'")';layer.style.backgroundSize=zoom+'%';layer.style.backgroundPosition=x+'% '+y+'%';
+  };
   const paint=()=>{
    crop.style.backgroundImage=wallSrc?'url("'+wallSrc+'")':'none';
-   crop.style.backgroundSize=zoom+'%';
-   crop.style.backgroundPosition=x+'% '+y+'%';
+   crop.style.backgroundSize=zoom+'%';crop.style.backgroundPosition=x+'% '+y+'%';
    zoomInput.value=zoom;xInput.value=x;yInput.value=y;
+   liveWallpaper();
   };
   const setBlur=()=>{
-   document.documentElement.style.setProperty('--glass-blur',blurInput.value+'px');
-   document.documentElement.style.setProperty('--wallpaper-blur',(Number(blurInput.value)/3)+'px');
-   localStorage.bellyGlassBlur=blurInput.value;
+   const value=Number(blurInput.value);
+   document.documentElement.style.setProperty('--glass-blur',value+'px');
+   document.documentElement.style.setProperty('--wallpaper-blur',(value/3)+'px');
+   localStorage.bellyGlassBlur=String(value);
+   if(wallSrc)liveWallpaper();
   };
   zoomInput.oninput=()=>{zoom=Number(zoomInput.value);paint()};
   xInput.oninput=()=>{x=Number(xInput.value);paint()};
@@ -704,7 +725,36 @@ Object.assign(PANEL,{
  verified(){const name=h('input',{className:'inp',placeholder:'Your full name',maxLength:100}),desc=h('textarea',{className:'inp',placeholder:'Describe why your account should receive Belly Verified (at least 20 characters)',maxLength:1200}),msg=h('div',{className:'mut sm'}),status=h('div',{className:'sbox'});(async()=>{try{const v=await api('verification/status');status.textContent=v?'Latest request: '+v.status:'No application submitted yet.'}catch(e){status.textContent=e.error||'Could not load status'}})();return h('div',{},h('h3',{},'Belly Verified'),h('p',{className:'mut'},'Apply for a Bellygram verification badge. Applications are reviewed by an administrator.'),name,desc,h('button',{className:'btn pri full',onclick:async()=>{try{const v=await api('verification/apply',{name:name.value,description:desc.value});msg.textContent='Application submitted. Request #'+v.id;status.textContent='Status: '+v.status}catch(e){msg.textContent=e.error||'Could not submit application'}}},'Submit application'),msg,status)},
  qr(){const link=location.origin+'/?profile='+encodeURIComponent(me),img=h('img',{alt:'Your Bellygram profile QR code',src:'/api/qr?t='+encodeURIComponent(link),style:'display:block;width:min(280px,75vw);aspect-ratio:1;margin:18px auto;padding:12px;background:#fff;border-radius:18px'}),msg=h('div',{className:'mut sm'});return h('div',{},h('h3',{},'Your profile QR code'),h('p',{className:'mut'},'Let people scan this code to find your Bellygram profile.'),img,h('div',{className:'sbox'},srow('Username',null,h('b',{},'@'+me))),h('button',{className:'btn pri full',onclick:()=>{const a=h('a',{href:img.src,download:'bellygram-'+me+'-qr.svg'});document.body.append(a);a.click();a.remove();msg.textContent='QR code download started.'}},'Download QR code'),h('button',{className:'btn full',style:'margin-top:8px',onclick:()=>{navigator.clipboard?.writeText(link);msg.textContent='Profile link copied.'}},'Copy profile link'),msg)},
  help(){const faq=[['I cannot log in','Check your username and password. If you still cannot access your account, use Report a problem and include the error message.'],['How do I share a post or reel?','Open the post or reel and use its sharing controls. Sharing and download options depend on the creator’s privacy settings.'],['How do I protect my account?','Set your profile to private, review followers, and use Block or Report for unwanted interactions.'],['How do I download my information?','Open Archiving and downloading in Settings, then choose Download your information.'],['How do I report a bug?','Use the Report a problem button below and describe what happened.']];return h('div',{},h('h3',{},'Bellygram Help Centre'),h('p',{className:'mut'},'Quick answers for account access, sharing, privacy and app issues.'),...faq.map(([q,a])=>h('details',{className:'sbox',style:'padding:14px;margin:10px 0'},h('summary',{className:'st',style:'cursor:pointer'},q),h('p',{className:'ss',style:'margin-top:10px'},a))),h('button',{className:'btn pri full',style:'margin-top:14px',onclick:reportDlg},'Report a problem'))},status(){const info=h('div',{className:'sbox'}),reason=h('textarea',{className:'inp',placeholder:'Explain why you are appealing a profile report (at least 20 characters)',maxLength:1500}),msg=h('div',{className:'mut sm'});(async()=>{try{const [p,a]=await Promise.all([api('profile/status'),api('profile/appeal')]);info.replaceChildren(srow('Reports received',null,h('b',{},String(p.reportCount))),srow('Risk indicator',null,h('b',{},String(p.riskLevel)+'/100')),srow('Latest appeal',null,h('b',{},a?.status||'No appeal submitted')))}catch(e){info.textContent=e.error||'Could not load profile status'}})();return h('div',{},h('h3',{},'Profile status and appeals'),info,h('p',{className:'mut'},'If you believe a profile report or moderation decision is incorrect, you can submit an appeal.'),reason,h('button',{className:'btn pri full',onclick:async()=>{try{const a=await api('profile/appeal',{reason:reason.value});msg.textContent='Appeal submitted. Status: '+a.status;reason.value=''}catch(e){msg.textContent=e.error||'Could not submit appeal'}}},'Submit appeal'),msg)},
- appearance(){const themes=['instagram','rose','ocean','forest','sunset','lavender','midnight','glass'];const names={instagram:'Instagram',rose:'Rose',ocean:'Ocean',forest:'Forest',sunset:'Sunset',lavender:'Lavender',midnight:'Midnight',glass:'Arctic Glass'};const current=localStorage.bellyTheme||'ocean';const apply=t=>{document.documentElement.dataset.theme=t;localStorage.bellyTheme=t};const blur=Number(localStorage.bellyGlassBlur||24);const blurInput=h('input',{type:'range',min:0,max:40,step:2,value:blur,className:'glass-range'});blurInput.oninput=()=>{document.documentElement.style.setProperty('--glass-blur',blurInput.value+'px');localStorage.bellyGlassBlur=blurInput.value};document.documentElement.style.setProperty('--glass-blur',blur+'px');const mode=h('div',{className:'sbox'},srow('Dark appearance','Use a darker interface.',toggle(document.documentElement.dataset.a==='dark',v=>{localStorage.appearance=document.documentElement.dataset.a=v?'dark':'light'})));return h('div',{},h('h3',{},'Switch appearance'),mode,h('h3',{},'Choose a theme'),h('div',{className:'theme-grid'},themes.map(t=>h('button',{className:'theme-choice'+(current==t?' active':''),onclick:()=>{apply(t);go('settings')}},h('span',{className:'theme-swatch theme-'+t}),h('span',{},names[t])))),h('h3',{},'Glass appearance'),h('div',{className:'sbox'},srow('Blur intensity','Adjust the frosted-glass effect across supported panels.',h('div',{style:'min-width:120px'},blurInput))))}
+ appearance(){
+  const themes=['instagram','rose','ocean','forest','sunset','lavender','midnight','glass'];
+  const names={instagram:'Classic',rose:'Rose',ocean:'Ocean',forest:'Forest',sunset:'Sunset',lavender:'Lavender',midnight:'Midnight',glass:'Arctic Glass'};
+  const apply=t=>{document.documentElement.dataset.theme=t;localStorage.bellyTheme=t;localStorage.removeItem('bellyActiveCustomTheme');applyBellyCustomTheme();};
+  const mode=h('div',{className:'sbox'},srow('Dark appearance','Use a darker interface.',toggle(document.documentElement.dataset.a==='dark',v=>{localStorage.appearance=document.documentElement.dataset.a=v?'dark':'light';applyBellyCustomTheme()})));
+  const themeGrid=h('div',{className:'theme-grid'});
+  const drawPresets=()=>themeGrid.replaceChildren(...themes.map(t=>h('button',{className:'theme-choice'+((localStorage.bellyTheme||'ocean')==t&&!localStorage.bellyActiveCustomTheme?' active':''),onclick:()=>{apply(t);drawPresets();drawSaved()}},h('span',{className:'theme-swatch theme-'+t}),h('span',{},names[t]))));
+  const accent=h('input',{type:'color',value:'#398bfa',className:'theme-accent-input','aria-label':'Custom accent colour'});
+  const themeName=h('input',{className:'inp',placeholder:'Name your theme',maxLength:24});
+  const status=h('div',{className:'mut sm theme-studio-status'});
+  const saved=h('div',{className:'theme-saved-list'});
+  const preview=h('div',{className:'theme-live-preview'},h('div',{className:'theme-preview-card'},h('div',{className:'theme-preview-top'},h('span',{className:'theme-preview-dot'}),'Bellygram'),h('div',{className:'theme-preview-line'}),h('div',{className:'theme-preview-line short'}),h('button',{className:'theme-preview-button'},'Preview button')));
+  const drawSaved=()=>{
+   let list=[];try{list=JSON.parse(localStorage.bellyCustomThemes||'[]')}catch{}
+   saved.replaceChildren(...(list.length?list.map(t=>h('div',{className:'theme-saved-row'},h('button',{className:'theme-saved-apply',onclick:()=>{localStorage.bellyActiveCustomTheme=t.id;document.documentElement.dataset.theme=t.base||'glass';localStorage.bellyTheme=t.base||'glass';applyBellyCustomTheme();drawPresets();drawSaved();status.textContent='Applied '+t.name+'.'}},h('span',{className:'theme-swatch',style:'background:'+t.accent}),h('span',{},t.name)),h('button',{className:'ib',title:'Delete saved theme',onclick:()=>{localStorage.bellyCustomThemes=JSON.stringify(list.filter(x=>x.id!==t.id));if(localStorage.bellyActiveCustomTheme===t.id)localStorage.removeItem('bellyActiveCustomTheme');applyBellyCustomTheme();drawSaved()}},'×'))):[h('div',{className:'mut sm'},'Your saved themes will appear here.')]));
+  };
+  accent.oninput=()=>{preview.style.setProperty('--theme-preview-accent',accent.value)};
+  const saveTheme=h('button',{className:'btn pri full',onclick:()=>{
+   const name=themeName.value.trim();if(!name){status.textContent='Enter a name for your theme first.';return}
+   let list=[];try{list=JSON.parse(localStorage.bellyCustomThemes||'[]')}catch{}
+   const id='theme-'+Date.now();list.push({id,name,accent:accent.value,base:localStorage.bellyTheme||'glass'});
+   try{localStorage.bellyCustomThemes=JSON.stringify(list);localStorage.bellyActiveCustomTheme=id;document.documentElement.dataset.theme=localStorage.bellyTheme=list[list.length-1].base;applyBellyCustomTheme();drawPresets();drawSaved();status.textContent='Theme saved on this device.';themeName.value=''}
+   catch(e){status.textContent='Could not save this theme in browser storage.'}
+  }},'Save custom theme');
+  const blur=Number(localStorage.bellyGlassBlur||24),blurInput=h('input',{type:'range',min:0,max:40,step:1,value:blur,className:'glass-range'});
+  blurInput.oninput=()=>{document.documentElement.style.setProperty('--glass-blur',blurInput.value+'px');document.documentElement.style.setProperty('--wallpaper-blur',(Number(blurInput.value)/3)+'px');localStorage.bellyGlassBlur=blurInput.value};
+  document.documentElement.style.setProperty('--glass-blur',blur+'px');
+  drawPresets();drawSaved();preview.style.setProperty('--theme-preview-accent',accent.value);
+  return h('div',{},h('h3',{},'Theme Studio'),h('p',{className:'mut'},'Choose a preset or create and save a custom accent theme. Themes are stored on this device.'),mode,h('h3',{},'Preset themes'),themeGrid,h('h3',{style:'margin-top:22px'},'Create your theme'),preview,h('div',{className:'theme-studio-fields'},h('label',{},'Accent colour',accent),themeName),saveTheme,status,h('h3',{style:'margin-top:22px'},'Saved themes'),saved,h('h3',{style:'margin-top:22px'},'Glass appearance'),h('div',{className:'sbox'},srow('Blur intensity','Adjust the frosted-glass effect across supported panels.',blurInput)));
+ }
 });
 
 Object.assign(PANEL,{security(){const box=h('div',{className:'sbox'},h('div',{className:'mut'},'Recent successful sign-ins for this account. Review unfamiliar devices or locations and change your password if something looks wrong.'));(async()=>{try{const rows=await api('security/logins');box.append(...(rows.length?rows.map((r,i)=>h('div',{className:'sr'},h('div',{},h('div',{className:'st'},i===0?'Most recent sign-in':'Previous sign-in'),h('div',{className:'ss'},new Date(r.created).toLocaleString()),h('div',{className:'ss'},r.user_agent||'Unknown device'),h('div',{className:'ss'},r.ip||'IP unavailable')))): [h('div',{className:'mut'},'No sign-in history is available yet.')]))}catch(e){box.append(h('div',{className:'err'},e.error||'Could not load sign-in history'))}})();return h('div',{},h('h3',{},'Security and login'),box,h('p',{className:'mut sm'},'This is sign-in history, not a live session-revocation control. Two-step verification is not enabled yet.'))}});
