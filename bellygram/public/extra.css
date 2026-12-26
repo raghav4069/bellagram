@@ -1551,7 +1551,7 @@ body>#app{position:relative!important;z-index:1!important}
 }
 .profile-redesign .profile-hero:before{
  content:"";position:absolute;z-index:-1;inset:0 0 auto;height:46%;
- background:radial-gradient(ellipse at 80% 0%,color-mix(in srgb,var(--pri) 28%,transparent),transparent 68%);
+ background:radial-gradient(ellipse at 80% 0%,color-mix(in srgb,var(--profile-accent,transparent) 28%,transparent),transparent 68%);
  pointer-events:none
 }
 .profile-redesign .profile-hero>.av.lg{
@@ -2281,3 +2281,22 @@ dialog.md.chat-edit-dialog{width:min(420px,calc(100% - 28px));border:1px solid c
 .reels-page .reel .pl .reel-pause-mark{z-index:6;pointer-events:none}
 .reels-page .reel .pl .reel-like-flash{z-index:7;pointer-events:none;color:#ff315f;filter:drop-shadow(0 4px 22px rgba(255,35,95,.65))}
 .reels-page .reel .pl .reel-like-flash svg{fill:#ff315f;stroke:#ff315f;filter:drop-shadow(0 0 10px rgba(255,70,120,.8))}
+
+
+/* Profile header and verification badge follow the profile's chosen accent. */
+.profile-redesign .profile-hero:before{
+ background:radial-gradient(ellipse at 80% 0%,color-mix(in srgb,var(--profile-accent,transparent) 28%,transparent),transparent 68%)!important;
+}
+.belly-verified-badge{
+ --verified-accent:var(--profile-accent,#22c55e);
+ background:linear-gradient(145deg,color-mix(in srgb,var(--verified-accent) 58%,white),var(--verified-accent) 78%)!important;
+ border-color:color-mix(in srgb,var(--verified-accent) 72%,white)!important;
+ box-shadow:0 0 0 2px color-mix(in srgb,var(--verified-accent) 16%,transparent),0 0 12px color-mix(in srgb,var(--verified-accent) 48%,transparent)!important;
+}
+.belly-verified-badge:after{
+ border-color:color-mix(in srgb,var(--verified-accent) 58%,transparent)!important;
+}
+@keyframes belly-verified-pulse{
+ 0%,100%{transform:scale(1);box-shadow:0 0 0 2px color-mix(in srgb,var(--verified-accent) 15%,transparent),0 0 10px color-mix(in srgb,var(--verified-accent) 38%,transparent)}
+ 50%{transform:scale(1.09);box-shadow:0 0 0 4px color-mix(in srgb,var(--verified-accent) 12%,transparent),0 0 18px color-mix(in srgb,var(--verified-accent) 58%,transparent)}
+}
