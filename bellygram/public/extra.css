@@ -1420,3 +1420,32 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
     pointer-events:none!important;
   }
 }
+
+
+/* User-selectable app wallpaper and crop controls in Accessibility. */
+#belly-wallpaper-layer{
+  position:fixed!important;inset:-14px!important;z-index:0!important;
+  pointer-events:none!important;background-repeat:no-repeat!important;
+  background-color:transparent!important;
+  filter:blur(var(--wallpaper-blur,8px))!important;
+  transform:scale(1.025)!important;
+  transition:filter .18s ease!important;
+}
+body>#app{position:relative!important;z-index:1!important}
+.wallpaper-crop-preview{
+  width:100%;aspect-ratio:16/9;min-height:130px;max-height:260px;
+  margin:12px 0;border:1px solid var(--line);border-radius:18px;
+  background-color:var(--sec);background-repeat:no-repeat;
+  background-position:50% 50%;background-size:100%;
+  box-shadow:0 10px 28px #0002;overflow:hidden;
+}
+.wallpaper-file{
+  display:block;width:100%;max-width:100%;margin:10px 0 14px;
+  padding:10px;border:1px solid var(--line);border-radius:13px;
+  color:var(--fg);background:var(--sec);font:inherit;
+}
+.wallpaper-controls{display:grid;gap:8px;margin:8px 0}
+.wallpaper-controls .sr{align-items:center;gap:14px}
+.wallpaper-controls input[type=range]{width:min(46%,220px);min-width:110px;accent-color:var(--pri)}
+.wallpaper-buttons{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 6px}
+.wallpaper-status{min-height:18px;margin:5px 0 14px}
