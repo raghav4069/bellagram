@@ -2238,3 +2238,13 @@ dialog.md.chat-edit-dialog{width:min(420px,calc(100% - 28px));border:1px solid c
 .chat-edit-field{width:100%;min-height:108px;resize:vertical;border-radius:14px;padding:12px 14px;font:inherit;font-size:14px;line-height:1.5}
 .chat-edit-actions{display:flex;justify-content:flex-end;gap:9px}
 .chat-edit-actions .btn{min-width:94px;border-radius:12px}
+
+
+/* Message entrance and reaction feedback */
+.chat-message-enter{animation:bg-message-in .22s cubic-bezier(.2,.75,.25,1) both}
+.chat-message-enter .chat-reactions{animation:bg-reaction-in .28s ease-out both}
+.chat-reaction{transition:transform .16s ease,background .16s ease,border-color .16s ease}
+.chat-reaction:active{transform:scale(1.13)}
+@keyframes bg-message-in{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes bg-reaction-in{from{opacity:0;transform:translateY(4px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.chat-message-enter,.chat-message-enter .chat-reactions{animation:none!important}.chat-reaction{transition:none!important}}
