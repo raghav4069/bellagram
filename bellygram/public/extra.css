@@ -2139,3 +2139,40 @@ dialog.md.chat-appearance-modal>.mb{
   .dm .chat-detail-shortcut:active,.dm .chat-detail-item:active,
   .dm .chat-detail-setting:active{transform:none!important}
 }
+
+/* Stories v2 — light, fast story studio and management surfaces */
+dialog.md.story-studio{width:min(620px,calc(100vw - 20px));max-width:620px;max-height:90dvh;border:1px solid #ffffff28;border-radius:22px;background:#151c28;color:var(--fg);box-shadow:0 24px 70px #0009}
+dialog.md.story-studio>.mb{padding:16px;max-height:90dvh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.story-studio-head,.story-studio-tabs,.story-actions,.story-highlight-create,.story-insight-counts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.story-studio-head h3{margin:0;flex:1}.story-studio-tabs{border-bottom:1px solid #ffffff1c;padding-bottom:8px}
+.story-studio-tabs button.active{background:#315c4b;color:#fff}
+.story-studio-content{display:flex;flex-direction:column;gap:10px;min-height:80px}
+.story-field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
+.story-field .inp,.story-poll-fields .inp{width:100%;box-sizing:border-box}
+.story-poll-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.story-poll-fields[hidden]{display:none}
+.story-actions button{flex:1}
+.story-manage-card{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid #ffffff18;border-radius:14px;background:#ffffff08;min-width:0}
+.story-manage-card>img,.story-text-cover{width:54px;height:66px;object-fit:cover;border-radius:10px;flex:none}
+.story-text-cover{display:grid;place-items:center;padding:4px;box-sizing:border-box;color:#fff;text-align:center;font-size:10px;overflow:hidden}
+.story-manage-card small,.story-viewer-row small{display:block;color:var(--mut);font-size:11px;margin-top:4px}
+.story-manage-card .grow{min-width:0;overflow-wrap:anywhere}
+.story-highlight-create{align-items:stretch}.story-highlight-create .inp{flex:1;min-width:110px}
+.story-insight-counts{padding:10px;background:#ffffff0b;border-radius:12px;justify-content:space-around}
+.story-viewer-row{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid #ffffff15}
+.story-highlight-strip{display:flex;gap:14px;overflow-x:auto;padding:12px 4px}
+.story-highlight-chip{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:transparent;color:inherit;min-width:66px}
+.story-highlight-chip img,.story-highlight-chip>span{width:58px;height:58px;object-fit:cover;border-radius:50%;border:2px solid #6e9d82}
+.story-highlight-chip>span{display:grid;place-items:center;background:#26384b}
+.story-highlight-chip small{font-size:11px}
+.story-studio-launch{flex:none;border:1px solid #ffffff2b;border-radius:999px;padding:10px 14px;background:#ffffff0c;color:inherit}
+.story-v2-view{position:fixed;inset:0;z-index:10000;background:#05070b;display:grid;place-items:center;color:#fff}
+.story-v2-stage{width:min(100vw,480px);height:min(92dvh,850px);border-radius:18px;display:flex;flex-direction:column;justify-content:space-between;padding:20px;box-sizing:border-box;background:#18243a;color:#fff}
+.story-v2-top{display:flex;justify-content:space-between;align-items:center}.story-v2-content{flex:1;display:grid;place-items:center;text-align:center;font-size:clamp(24px,6vw,38px);font-weight:700;overflow-wrap:anywhere;white-space:pre-wrap;padding:20px}
+.story-v2-bottom,.story-v2-sticker{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;border-radius:14px;background:#0c111dcc}
+.story-v2-caption{position:absolute;bottom:180px;left:10%;right:10%;text-align:center;color:#fff;text-shadow:0 2px 8px #000;font-weight:600;pointer-events:none}
+.story-v2-sticker{position:absolute;z-index:310;bottom:24px;left:50%;transform:translateX(-50%);width:min(90vw,380px);box-sizing:border-box}
+.story-highlight-view{display:flex;flex-direction:column;gap:12px}
+.story-highlight-item{min-height:220px;border-radius:16px;overflow:hidden;display:grid;place-items:center;color:#fff;text-align:center;position:relative}
+.story-highlight-item img{max-width:100%;max-height:65vh;object-fit:contain}
+.story-highlight-item p{position:absolute;left:8%;right:8%;bottom:12px;text-shadow:0 2px 8px #000}
+@media(max-width:520px){.story-poll-fields{grid-template-columns:1fr}.story-manage-card{flex-wrap:wrap}.story-studio-launch{font-size:11px;padding:8px 10px}}
