@@ -2365,3 +2365,35 @@ dialog.md.chat-edit-dialog{width:min(420px,calc(100% - 28px));border:1px solid c
 @media(prefers-reduced-motion:reduce){
  .profile-redesign .pfn .belly-verified-badge,.belly-verified-badge,.belly-verified-badge:after{animation:none!important}
 }
+
+
+/* Dark-theme profile identity: clear translucent glass, not a solid black block. */
+.profile-redesign .pfi{
+ background:rgba(255,255,255,.075)!important;
+ background-color:rgba(255,255,255,.075)!important;
+ border:1px solid rgba(255,255,255,.22)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 28px rgba(0,0,0,.16)!important;
+ backdrop-filter:blur(30px) saturate(165%)!important;
+ -webkit-backdrop-filter:blur(30px) saturate(165%)!important;
+}
+.profile-redesign .profile-hero>.av.lg{
+ background:rgba(255,255,255,.09)!important;
+ background-color:rgba(255,255,255,.09)!important;
+ border:2px solid rgba(255,255,255,.55)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 24px rgba(0,0,0,.18)!important;
+ backdrop-filter:blur(24px) saturate(165%)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(165%)!important;
+ overflow:hidden!important;
+}
+.profile-redesign .profile-hero>.av.lg img{
+ width:100%!important;height:100%!important;object-fit:cover!important;border-radius:inherit!important
+}
+.profile-redesign .pfn>span:first-child{
+ color:var(--fg)!important;text-shadow:0 1px 8px rgba(0,0,0,.12)!important
+}
+[data-a=light] .profile-redesign .pfi{
+ background:rgba(255,255,255,.30)!important;border-color:rgba(255,255,255,.55)!important
+}
+[data-a=light] .profile-redesign .profile-hero>.av.lg{
+ background:rgba(255,255,255,.24)!important
+}
