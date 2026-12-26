@@ -358,7 +358,7 @@ function player(r,warm=false){
  return h('iframe',{className:'instagram-player',src:`https://www.instagram.com/reel/${encodeURIComponent(r.ref)}/embed/`,title:r.title||'Instagram Reel',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowFullscreen:true,loading:'eager',referrerPolicy:'strict-origin-when-cross-origin'});
 }
 function startReel(s){
- const el=s?.querySelector('.pl>*');if(!el)return;
+ const el=s?.querySelector('.pl video,.pl iframe');if(!el)return;
  if(el.tagName==='VIDEO'){el.muted=false;el.volume=1;const p=el.play();if(p?.catch)p.catch(()=>{});return}
  if(el.classList.contains('youtube-reel-player')){el.dataset.bgActive='1';el.contentWindow?.postMessage(JSON.stringify({event:'command',func:'unMute',args:[]}), '*');el.contentWindow?.postMessage(JSON.stringify({event:'command',func:'setVolume',args:[100]}), '*');el.contentWindow?.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}), '*');return}
 }
@@ -369,7 +369,7 @@ function stopReel(s){
  const box=s.querySelector('.pl');if(box)box.replaceChildren();
 }
 function warmNextReel(s){
- const next=s?.nextElementSibling;if(!next||next.querySelector('.pl>*'))return;
+ const next=s?.nextElementSibling;if(!next||next.querySelector('.pl video,.pl iframe'))return;
  const r=next.r;if(!r||!['youtube','bellygram','instagram'].includes(r.platform))return;
  const box=next.querySelector('.pl');if(!box)return;
  box.append(player(r,true));
@@ -389,7 +389,7 @@ function reels(){let page=0,busy=0,done=0,active=null;const visible=new Map(),fe
   const next=bestRatio>=.55?best:null;
   if(next!==active){
    stopReel(active);active=next;
-   if(active){if(active.r?.id)api('reels/'+active.r.id+'/open',{}).catch(()=>{});const box=active.querySelector('.pl');if(box&&!box.firstChild){box.append(player(active.r));if(active.r.platform==='instagram')window.instgrm?.Embeds.process()}startReel(active);warmNextReel(active)}
+   if(active){if(active.r?.id)api('reels/'+active.r.id+'/open',{}).catch(()=>{});const box=active.querySelector('.pl');if(box&&!box.querySelector('video,iframe')){box.append(player(active.r));if(active.r.platform==='instagram')window.instgrm?.Embeds.process()}startReel(active);warmNextReel(active)}
   }else if(active)warmNextReel(active);
   const idx=best?[...feed.children].indexOf(best):-1;
   if(best&&bestRatio>=.25&&idx>=Math.max(0,feed.children.length-3))more();
