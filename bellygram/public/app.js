@@ -39,6 +39,26 @@ const reduce=()=>!!S.reduceMotion;
 
 /* ---------- dialogs ---------- */
 function modal(content,cls=''){const d=h('dialog',{className:'md '+cls},h('div',{className:'mb'},content));d.onclose=()=>d.remove();d.addEventListener('click',e=>{if(e.target==d)d.close()});document.body.append(d);d.showModal();return d}
+function openAvatarPreview(src,username='Profile photo'){
+ if(!src)return;
+ const photo=h('img',{src,alt:username+' profile photo',className:'profile-photo-full'});
+ const stage=h('div',{className:'profile-photo-stage'},photo);
+ const zoom=h('input',{type:'range',className:'profile-photo-zoom',min:100,max:300,step:10,value:100,'aria-label':'Zoom profile photo'});
+ const apply=()=>{photo.style.transform='scale('+Number(zoom.value)/100+')'};
+ zoom.oninput=apply;
+ let lastTap=0;
+ photo.addEventListener('click',()=>{const now=Date.now();if(now-lastTap<320){zoom.value=Number(zoom.value)>100?100:200;apply()}lastTap=now});
+ const d=modal([h('div',{className:'profile-photo-head'},h('b',{},username),h('button',{className:'ib',title:'Close photo preview','aria-label':'Close photo preview',onclick:()=>d.close()},ic('close',20))),stage,h('div',{className:'profile-photo-zoom-row'},ic('search',17),zoom,h('span',{className:'sm'},'Zoom'))],'profile-photo-viewer');
+ d.addEventListener('wheel',e=>{e.preventDefault();zoom.value=Math.max(100,Math.min(300,Number(zoom.value)+(e.deltaY<0?10:-10)));apply()},{passive:false});
+}
+document.addEventListener('click',e=>{
+ const avatar=e.target.closest?.('.av');
+ if(!avatar)return;
+ const img=avatar.querySelector('img');
+ const src=img?.currentSrc||img?.src||avatarCache[avatar.title||''];
+ if(!src)return;
+ e.preventDefault();e.stopPropagation();openAvatarPreview(src,avatar.title||'Profile photo');
+});
 function confirmDlg(title,text,okLabel,fn){const d=modal([h('div',{className:'mt'},title),h('div',{className:'mut',style:'text-align:center'},text),h('button',{className:'btn pri full',onclick:async()=>{d.close();await fn()}},okLabel),h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')])}
 
 
@@ -537,7 +557,7 @@ async function profile(){const name=pu||me,v=$('#view');let p;
 let spanel=null;
 const GROUPS=[
  ['How you use Bellygram',[['edit','Edit profile','me'],['activity','Your activity','activity'],['notifs','Notifications','heart']]],
- ['Security',[['security','Security and login','lock']]],
+ ['Account and access',[['account','Account controls','me'],['security','Security and login','lock']]],
  ['Who can see your content',[['privacy','Profile privacy','lock'],['close','Close friends','check'],['blocked','Blocked','lock'],['story','Story, live and location','heart']]],
  ['How others can interact with you',[['messages','Messages and story replies','chat'],['tags','Tags and mentions','me'],['comments','Comments','comment'],['sharing','Sharing','switch'],['restricted','Restricted','lock'],['hidden','Hidden words','report']]],
  ['What you see',[['muted','Muted','moon'],['content','Content preferences','settings'],['counts','Like and share counts','heart'],['subscriptions','Creator subscriptions','check']]],
@@ -815,7 +835,7 @@ Object.assign(PANEL,{security(){
 function settings(){const id=spanel||(isDesk()?'edit':null);spanel=id;
  const search=h('input',{className:'inp settings-search',placeholder:'Search settings',type:'search','aria-label':'Search settings'});
  const makeGroups=()=>GROUPS.map(([g,items])=>{const visible=items.filter(([k,t])=>!search.value.trim()||(t+' '+g).toLowerCase().includes(search.value.trim().toLowerCase()));return visible.length?[h('div',{className:'sg'},g),...visible.map(([k,t,icon])=>h('button',{className:'sl'+(k==id?' on':''),onclick:()=>{if(k==='activity'){spanel=null;go('activity');return}if(k==='report'){reportDlg();return}if(k==='logout'){confirmDlg('Log out of Bellygram?','You can sign back in anytime.','Log out',async()=>logout());return}if(k==='more'){spanel='more';go('settings');return}if(k!==spanel){pushNavState();spanel=k;go('settings',true)}}},ic(icon||'settings',19),h('span',{},t),h('span',{className:'setting-chevron'},'›')))]:[]});
- const left=h('div',{className:'setl'},h('h2',{},'Settings and privacy'),search,...makeGroups());
+ const left=h('div',{className:'setl'},h('h2',{},'Settings and privacy'),h('p',{className:'mut sm settings-intro'},'Manage your account, privacy, security and app preferences in one place.'),search,...makeGroups());
  search.oninput=()=>{left.querySelectorAll('.sg,.sl').forEach(n=>n.remove());left.append(...makeGroups())};
  const right=h('div',{className:'setr'},h('button',{className:'btn back',onclick:()=>{spanel=null;go('settings')}},ic('back',18),' Settings and privacy'));
  if(id&&PANEL[id])right.append(PANEL[id]());else if(id)right.append(comingSoon(id));
