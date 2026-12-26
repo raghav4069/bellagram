@@ -560,7 +560,59 @@ const PANEL={
    h('div',{style:'font-weight:600;margin-bottom:6px'},'Custom words and phrases'),h('div',{style:'display:flex;gap:8px'},inp,h('button',{className:'btn pri',onclick:add},'Add')),list)},
  counts(){return h('div',{},h('h3',{},'Like counts'),h('div',{className:'sbox'},srow('Hide like counts','Hide like totals on posts and reels you see.',toggle(!!S.hideCounts,v=>save('hideCounts',v)))))},
  account(){const pw=h('input',{className:'inp',inputType:'password',type:'password',placeholder:'Enter your account password'}),msg=h('div',{className:'err'});return h('div',{},h('h3',{},'Account'),h('div',{className:'mut sm'},'Permanently delete your Bellygram account and its content. Your password is required.'),pw,msg,h('button',{className:'btn danger full',onclick:()=>confirmDlg('Delete your account permanently?','This cannot be undone. Enter your account password to confirm.','Continue',async()=>{try{await api('me/delete',{password:pw.value});delete localStorage.t;delete localStorage.me;location.reload()}catch(e){msg.textContent=e.error||'Could not delete account'}})},'Delete account'))},
- access(){const logos=[['emerald','Emerald'],['mint','Mint'],['forest','Forest'],['glacier','Glacier'],['motion','Motion'],['classic','Classic'],['halo','Halo'],['flow','Flow'],['spark','Spark'],['signature','Signature']];const preview=h('div',{className:'app-logo-options'});const draw=()=>preview.replaceChildren(...logos.map(([key,label])=>{const b=h('button',{className:'app-logo-choice'+((localStorage.bellyAppLogo||'emerald')===key?' active':''),title:label,onclick:()=>{localStorage.bellyAppLogo=key;applyAppLogo();draw()}},h('img',{className:'app-logo-preview-img',src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(APP_MARKS[key]),alt:label,style:'filter:'+((APP_LOGO_COLORS.find(x=>x[0]===(localStorage.bellyLogoColor||'green'))||APP_LOGO_COLORS[0])[2])}),h('span',{},label),h('span',{className:'app-logo-check'},(localStorage.bellyAppLogo||'emerald')===key?'✓':''));return b}));const colorPreview=h('div',{className:'app-logo-colors'});const drawColors=()=>colorPreview.replaceChildren(...APP_LOGO_COLORS.map(([key,label,filter])=>h('button',{className:'app-logo-color'+((localStorage.bellyLogoColor||'green')===key?' active':''),title:label,'aria-label':label,style:'--logo-swatch:'+({'green':'#20bd68','blue':'#398bfa','purple':'#9a63ed','pink':'#ec70b5','orange':'#f29a38','red':'#e65353'}[key]),onclick:()=>{localStorage.bellyLogoColor=key;applyAppLogo();drawColors();draw()}},h('span',{}),h('small',{},label))));draw();drawColors();return h('div',{},h('h3',{},'Accessibility'),h('div',{className:'sbox'},srow('Reduce motion','Turn off decorative transitions and smooth scrolling.',toggle(!!S.reduceMotion,v=>save('reduceMotion',v))),srow('Use device text scaling','Bellygram follows your device or browser text-size settings.',h('span',{className:'mut sm'},'Device setting'))),h('h3',{style:'margin-top:24px'},'App icon'),h('p',{className:'mut'},'Choose the Bellygram logo design and colour used inside the app. Green is the default.'),preview,h('h4',{style:'margin-top:20px'},'Logo colour'),colorPreview))}};
+ access(){
+  const logos=[['emerald','Emerald'],['mint','Mint'],['forest','Forest'],['glacier','Glacier'],['motion','Motion'],['classic','Classic'],['halo','Halo'],['flow','Flow'],['spark','Spark'],['signature','Signature']];
+  const preview=h('div',{className:'app-logo-options'});
+  const colorPreview=h('div',{className:'app-logo-colors'});
+  const selectedColor=()=>APP_LOGO_COLORS.find(x=>x[0]===(localStorage.bellyLogoColor||'green'))||APP_LOGO_COLORS[0];
+  const draw=()=>{
+   preview.replaceChildren(...logos.map(([key,label])=>{
+    const selected=(localStorage.bellyAppLogo||'emerald')===key;
+    return h('button',{
+     className:'app-logo-choice'+(selected?' active':''),
+     title:label,
+     onclick:()=>{localStorage.bellyAppLogo=key;applyAppLogo();draw()}
+    },
+     h('img',{
+      className:'app-logo-preview-img',
+      src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(APP_MARKS[key]),
+      alt:label,
+      style:'filter:'+selectedColor()[2]
+     }),
+     h('span',{},label),
+     h('span',{className:'app-logo-check'},selected?'✓':'')
+    );
+   }));
+  };
+  const drawColors=()=>{
+   colorPreview.replaceChildren(...APP_LOGO_COLORS.map(([key,label])=>{
+    const active=(localStorage.bellyLogoColor||'green')===key;
+    const swatches={green:'#20bd68',blue:'#398bfa',purple:'#9a63ed',pink:'#ec70b5',orange:'#f29a38',red:'#e65353'};
+    return h('button',{
+     className:'app-logo-color'+(active?' active':''),
+     title:label,
+     'aria-label':label,
+     style:'--logo-swatch:'+swatches[key],
+     onclick:()=>{localStorage.bellyLogoColor=key;applyAppLogo();drawColors();draw()}
+    },h('span',{}),h('small',{},label));
+   }));
+  };
+  draw();
+  drawColors();
+  return h('div',{},
+   h('h3',{},'Accessibility'),
+   h('div',{className:'sbox'},
+    srow('Reduce motion','Turn off decorative transitions and smooth scrolling.',toggle(!!S.reduceMotion,v=>save('reduceMotion',v))),
+    srow('Use device text scaling','Bellygram follows your device or browser text-size settings.',h('span',{className:'mut sm'},'Device setting'))
+   ),
+   h('h3',{style:'margin-top:24px'},'App icon'),
+   h('p',{className:'mut'},'Choose the Bellygram logo design and colour used inside the app. Green is the default.'),
+   preview,
+   h('h4',{style:'margin-top:20px'},'Logo colour'),
+   colorPreview
+  );
+ }
+};
 
 function comingSoon(id){
  const info={
