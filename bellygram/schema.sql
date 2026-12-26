@@ -109,3 +109,15 @@ create table if not exists story_highlight_items(id bigserial primary key,highli
 create index if not exists story_highlight_items_idx on story_highlight_items(highlight_id,created);
 create table if not exists story_drafts(id bigserial primary key,user_id int not null references users on delete cascade,media text,thumb text,body text not null default '',background text not null default '',song text,sticker_kind text,sticker_payload jsonb not null default '{}'::jsonb,close_only boolean not null default false,created timestamptz not null default now());
 create index if not exists story_drafts_user_idx on story_drafts(user_id,created desc);
+
+-- Revocable per-device login sessions.
+create table if not exists login_sessions(
+ id text primary key,
+ user_id int not null references users on delete cascade,
+ ip text not null default '',
+ user_agent text not null default '',
+ created timestamptz not null default now(),
+ last_seen timestamptz not null default now(),
+ revoked_at timestamptz
+);
+create index if not exists login_sessions_user_active_idx on login_sessions(user_id,last_seen desc) where revoked_at is null;
