@@ -1767,3 +1767,23 @@ body>#app{position:relative!important;z-index:1!important}
  .belly-verified-badge,.belly-verified-badge:after{animation:none!important}
  .profile-redesign .xg>.tile{transition:none!important}
 }
+
+
+/* Slightly darker empty-state panels, including the profile's first-post prompt. */
+#view .empty{
+ background:rgba(7,12,20,.34)!important;
+ border:1px solid rgba(255,255,255,.12)!important;
+ border-radius:16px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 8px 22px rgba(0,0,0,.10)!important;
+ backdrop-filter:blur(18px) saturate(130%)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(130%)!important;
+}
+#view .profile-redesign .empty{
+ background:rgba(5,10,18,.48)!important;
+ border-color:rgba(255,255,255,.15)!important;
+ color:var(--fg)!important;
+}
+[data-a=light] #view .empty{
+ background:rgba(24,35,48,.10)!important;
+ border-color:rgba(35,50,68,.13)!important;
+}
