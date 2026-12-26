@@ -620,17 +620,10 @@ const PANEL={
   const yInput=h('input',{type:'range',min:0,max:100,value:y,className:'glass-range'});
   const blurInput=h('input',{type:'range',min:0,max:32,step:1,value:blur,className:'glass-range'});
   const status=h('div',{className:'mut sm wallpaper-status'});
-  const liveWallpaper=()=>{
-   let layer=document.getElementById('belly-wallpaper-layer');
-   if(!wallSrc){if(!localStorage.bellyWallpaper)layer?.remove();return}
-   if(!layer){layer=document.createElement('div');layer.id='belly-wallpaper-layer';document.body.append(layer)}
-   layer.style.backgroundImage='url("'+wallSrc+'")';layer.style.backgroundSize=zoom+'%';layer.style.backgroundPosition=x+'% '+y+'%';
-  };
   const paint=()=>{
    crop.style.backgroundImage=wallSrc?'url("'+wallSrc+'")':'none';
    crop.style.backgroundSize=zoom+'%';crop.style.backgroundPosition=x+'% '+y+'%';
    zoomInput.value=zoom;xInput.value=x;yInput.value=y;
-   liveWallpaper();
   };
   const blurCards=h('input',{type:'range',min:0,max:36,step:1,value:Number(localStorage.bellyBlurCards||20),className:'glass-range'});
   const blurNav=h('input',{type:'range',min:0,max:36,step:1,value:Number(localStorage.bellyBlurNav||24),className:'glass-range'});
@@ -647,7 +640,7 @@ const PANEL={
    localStorage.bellyBlurNav=blurNav.value;
    localStorage.bellyBlurPopups=blurPopups.value;
   };
-  const setBlur=()=>{applyBlurControls();if(wallSrc)liveWallpaper()};
+  const setBlur=()=>{applyBlurControls()};
   [blurCards,blurNav,blurPopups].forEach(input=>input.oninput=applyBlurControls);
   crop.style.touchAction='none';
   let dragPoint=null;
