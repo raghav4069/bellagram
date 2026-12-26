@@ -9,6 +9,13 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,path})=>{
  const byName=async n=>(await db.query('select id,username,is_admin from users where username=$1',[String(n)])).rows[0];
  const NAME=/^[a-z0-9_]{3,20}$/;
  const audit=async(uid,action,target,details={})=>db.query('insert into admin_audit(admin_id,action,target,details) values($1,$2,$3,$4::jsonb)',[uid,action,String(target||''),JSON.stringify(details)]);
+ app.get('/api/maintenance',wrap(async(q,s)=>{let r=(await db.query('select enabled,message,ends_at from maintenance_mode where id=1')).rows[0];if(!r)return s.json({enabled:false});if(r.enabled&&r.ends_at&&new Date(r.ends_at)<=new Date()){await db.query('update maintenance_mode set enabled=false where id=1');r={...r,enabled:false}}s.json(r)}));
+ app.post('/api/admin/maintenance',auth,adm,wrap(async(q,s)=>{const enabled=q.body?.enabled===true;if(!enabled){await db.query("insert into maintenance_mode(id,enabled,message,ends_at,updated_by) values(1,false,'',null,$1) on conflict(id) do update set enabled=false,ends_at=null,updated_by=$1",[q.uid]);await audit(q.uid,'maintenance_disabled','all_users');return s.json({enabled:false})}
+ const minutes=Number(q.body?.minutes),message=String(q.body?.message||'We are improving Bellygram. Please check back soon.').trim().slice(0,240);
+ if(!Number.isInteger(minutes)||minutes<1||minutes>43200)return s.status(400).json({error:'Choose a duration from 1 minute to 30 days'});
+ const endsAt=new Date(Date.now()+minutes*60000);
+ await db.query("insert into maintenance_mode(id,enabled,message,ends_at,updated_by) values(1,true,$1,$2,$3) on conflict(id) do update set enabled=true,message=$1,ends_at=$2,updated_by=$3",[message,endsAt,q.uid]);
+ await audit(q.uid,'maintenance_enabled','all_users',{minutes,endsAt:endsAt.toISOString()});s.json({enabled:true,message,ends_at:endsAt.toISOString()})}));
 
  const blockedSQL=col=>`not exists(select 1 from user_lists b where b.kind='blocked' and ((b.user_id=$1 and b.target=${col}) or (b.user_id=${col} and b.target=$1)))`;
  async function wipe(id){const c=await db.connect();let media=[];try{await c.query('begin');
