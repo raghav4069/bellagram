@@ -251,7 +251,7 @@ function player(r,warm=false){
  if(r.platform=='spotify')return h('iframe',{className:'spotify-player',src:spotifyEmbedUrl(r.ref),title:r.title||'Spotify player',allow:'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',allowFullscreen:true,loading:'eager'});
  if(r.platform=='youtube'){
   const frame=h('iframe',{className:'youtube-reel-player',src:'https://www.youtube-nocookie.com/embed/'+r.ref+'?playsinline=1&autoplay=0&mute=1&controls=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'&rel=0',referrerPolicy:'strict-origin-when-cross-origin',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowFullscreen:true,title:r.title||'YouTube Short',loading:'eager'});
-  frame.addEventListener('load',()=>{if(frame.dataset.bgActive==='1')frame.contentWindow?.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}), '*')});
+  frame.addEventListener('load',()=>{if(frame.dataset.bgActive==='1'){frame.contentWindow?.postMessage(JSON.stringify({event:'command',func:'unMute',args:[]}), '*');frame.contentWindow?.postMessage(JSON.stringify({event:'command',func:'setVolume',args:[100]}), '*');frame.contentWindow?.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}), '*')}});
   return frame;
  }
  if(r.platform=='bellygram'){const v=h('video',{src:r.ref,poster:r.thumb||'',controls:true,playsInline:true,loop:true,muted:true,autoplay:false,preload:'auto'});v.volume=1;return v}
