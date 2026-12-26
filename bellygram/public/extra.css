@@ -1910,3 +1910,35 @@ body>#app{position:relative!important;z-index:1!important}
 .chat-theme-swatch.ocean{background:linear-gradient(135deg,#063b4b,#26a0b7)}
 .chat-theme-swatch.sunset{background:linear-gradient(135deg,#55263d,#ef8760)}
 .chat-theme-swatch.lavender{background:linear-gradient(135deg,#34244d,#a08bd8)}
+
+
+/* Chat details: true full-screen sheet with its own contained scroll area */
+dialog.md.chat-details-modal{
+ position:fixed!important;inset:0!important;margin:0!important;
+ width:100vw!important;max-width:100vw!important;
+ height:100dvh!important;max-height:100dvh!important;
+ min-height:100dvh!important;padding:0!important;
+ border:0!important;border-radius:0!important;overflow:hidden!important;
+ overscroll-behavior:contain!important;
+ background:rgba(13,19,33,.97)!important;
+}
+dialog.md.chat-details-modal::backdrop{background:rgba(2,5,12,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+dialog.md.chat-details-modal>.mb{
+ width:100%;height:100%;max-height:100%;min-height:0;
+ box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 24px);
+ display:flex;flex-direction:column;align-items:stretch;gap:16px;
+ overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;
+ -webkit-overflow-scrolling:touch;touch-action:pan-y;
+ background:linear-gradient(155deg,rgba(30,43,68,.88),rgba(10,15,27,.97))!important;
+}
+.chat-details-modal .chat-details-top{position:sticky;top:0;z-index:3;flex:0 0 auto;display:flex;align-items:center;min-height:48px;padding:5px 0 12px;background:linear-gradient(180deg,#151e30 72%,transparent)}
+.chat-details-modal .chat-detail-profile,.chat-details-modal .chat-detail-shortcuts,.chat-details-modal .chat-detail-grid,.chat-details-modal .chat-detail-settings{flex:0 0 auto;width:100%}
+.chat-details-modal .chat-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.chat-details-modal .chat-detail-item,.chat-details-modal .chat-detail-setting{min-height:52px}
+.chat-details-modal .chat-detail-profile{padding:14px 0 18px}
+.chat-details-modal .chat-detail-shortcuts{padding:8px 0 20px}
+.chat-details-modal .chat-detail-settings{padding-bottom:8px}
+@media(max-width:520px){
+ dialog.md.chat-details-modal>.mb{padding-left:16px;padding-right:16px;gap:14px}
+ .chat-details-modal .chat-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
