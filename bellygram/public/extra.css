@@ -1099,3 +1099,90 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
   html body #landscape-nav-toggle{display:none!important}
   html.landscape-nav-hidden body #app aside#sb.sb{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
 }
+
+
+/* Landscape-only refinements: glass dock, reachable More menu, left stories, larger reels. */
+@media (orientation:landscape) {
+  html body #app aside#sb.sb{
+    background:rgba(13,22,40,.52)!important;
+    border-color:rgba(205,225,255,.22)!important;
+    box-shadow:0 12px 34px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.18)!important;
+    backdrop-filter:blur(30px) saturate(175%)!important;
+    -webkit-backdrop-filter:blur(30px) saturate(175%)!important;
+  }
+  html body #app aside#sb.sb>.nmore{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    position:relative!important;z-index:2!important;
+    border:1px solid rgba(220,235,255,.22)!important;
+    background:rgba(255,255,255,.10)!important;color:var(--fg)!important;
+    border-radius:13px!important;
+    backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
+  }
+  html body #app aside#sb.sb>.nmore svg{width:22px!important;height:22px!important}
+  html body #landscape-nav-toggle{
+    background:rgba(13,22,40,.48)!important;
+    border-color:rgba(205,225,255,.26)!important;
+    backdrop-filter:blur(30px) saturate(175%)!important;
+    -webkit-backdrop-filter:blur(30px) saturate(175%)!important;
+    color:var(--fg)!important;
+  }
+  /* Keep every More-menu action on-screen in short landscape viewports. */
+  html body #mm{
+    position:fixed!important;left:auto!important;right:58px!important;
+    top:auto!important;bottom:76px!important;
+    width:min(270px,calc(100vw - 76px))!important;
+    max-height:calc(100dvh - 92px)!important;
+    overflow-y:auto!important;overscroll-behavior:contain!important;
+    z-index:10002!important;
+    background:rgba(15,25,44,.62)!important;
+    border:1px solid rgba(210,230,255,.22)!important;
+    box-shadow:0 16px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14)!important;
+    backdrop-filter:blur(30px) saturate(175%)!important;
+    -webkit-backdrop-filter:blur(30px) saturate(175%)!important;
+  }
+  html body #mm .mi{
+    min-height:40px!important;padding:9px 12px!important;
+    border-radius:12px!important;
+  }
+  /* Stories become a compact vertical rail on the left of the home feed. */
+  html body #view .hm>div:first-child{
+    display:grid!important;grid-template-columns:76px minmax(0,1fr)!important;
+    align-items:start!important;gap:12px!important;min-width:0!important;
+  }
+  html body #view .hm>div:first-child>.stories{
+    grid-column:1!important;grid-row:1!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:center!important;gap:12px!important;
+    max-height:calc(100dvh - 94px)!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    padding:6px 3px!important;margin:0!important;
+    position:sticky!important;top:6px!important;
+  }
+  html body #view .hm>div:first-child>.stories .story{
+    width:68px!important;flex:none!important;font-size:10px!important;
+    overflow-wrap:anywhere!important;
+  }
+  html body #view .hm>div:first-child>.stories .ring{
+    width:54px!important;height:54px!important;margin-bottom:3px!important;
+  }
+  html body #view .hm>div:first-child>div:not(.stories){
+    grid-column:2!important;grid-row:1!important;min-width:0!important;
+  }
+  /* Give the Reels player more width without stretching its video. */
+  html body #view .reels-page #rv{
+    height:calc(100dvh - 82px)!important;
+    width:100%!important;max-width:none!important;
+  }
+  html body #view .reels-page .reel{
+    grid-template-columns:minmax(80px,1fr) minmax(220px,min(48vw,390px)) 48px!important;
+    gap:10px!important;padding:4px 12px!important;
+  }
+  html body #view .reels-page .reel .pl{
+    width:100%!important;max-width:390px!important;
+    height:100%!important;max-height:calc(100dvh - 94px)!important;
+    aspect-ratio:9/16!important;
+  }
+  html body #view .reels-page .reel .pl>*{
+    width:100%!important;height:100%!important;object-fit:contain!important;
+  }
+}
