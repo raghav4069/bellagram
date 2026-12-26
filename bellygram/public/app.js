@@ -169,7 +169,7 @@ function go(v,fromBack=false){if(v=='create'){createDlg();return}if(!fromBack&&v
  document.querySelectorAll('.sb [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==v&&(v!='me'||!pu||pu==me)));
  const m=$('#view');m.className=v=='settings'?'flush':'';m.replaceChildren();scrollTo(0,0);({home,search,reels,chat,notif:notifs,me:profile,settings,activity,saved,admin})[v]()}
 (function installHorizontalPageSwipe(){
- const host=$('#view');if(!host||host.dataset.pageSwipeReady)return;host.dataset.pageSwipeReady='1';
+ const host=$('#view');if(!host||host.dataset.pageSwipeReady)return;host.dataset.pageSwipeReady='1';host.style.touchAction='pan-y';
  const order=['home','search','reels','chat','me'];let start=null;
  host.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch'||!['home','search','reels','chat','me'].includes(view))return;
