@@ -669,7 +669,6 @@ const PANEL={
    preview,h('h4',{style:'margin-top:20px'},'Logo colour'),colorPreview
   );
  }
- }
 };
 
 function comingSoon(id){
