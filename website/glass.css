@@ -107,3 +107,10 @@ body{background-attachment:scroll}
  .platform-description{min-height:0}
  .release-row{align-items:flex-start;flex-direction:column}
 }
+
+/* Keep large decorative effects inexpensive on mobile and mid-range devices. */
+.hero-copy:before{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.glow{filter:blur(48px);opacity:.22}
+.float-chip,.pulse{animation:none!important}
+.platform-card:after{filter:blur(18px)}
+@media(max-width:700px){.hero-copy:before{backdrop-filter:none;-webkit-backdrop-filter:none}.glow{filter:blur(30px)}}
