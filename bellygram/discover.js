@@ -21,6 +21,33 @@ module.exports=(app,db,auth,wrap,sockets)=>{
   }catch(e){console.error('sync',c,e.message)}}
  }
  setTimeout(()=>sync().catch(console.error),1000);setInterval(()=>sync().catch(console.error),3*60*60e3).unref(); // refresh public Shorts every three hours (8 refresh cycles/day)
+ app.get('/api/discover/search',auth,wrap(async(q,s)=>{
+  const term=String(q.query.q||'').trim().slice(0,120);
+  if(!term)return s.json({web:[],videos:[],otherVideos:[],errors:[]});
+  const googleKey=process.env.GOOGLE_SEARCH_API_KEY,googleCx=process.env.GOOGLE_SEARCH_ENGINE_ID;
+  const errors=[],web=[],videos=[],otherVideos=[];
+  const tasks=[];
+  if(googleKey&&googleCx)tasks.push((async()=>{
+   const url='https://www.googleapis.com/customsearch/v1?'+new URLSearchParams({key:googleKey,cx:googleCx,q:term,num:'10',safe:'active'});
+   const r=await fetch(url);if(!r.ok)throw new Error('Google search unavailable ('+r.status+')');
+   const data=await r.json();
+   for(const x of data.items||[]){
+    const item={title:String(x.title||'Website result'),snippet:String(x.snippet||''),url:x.link||'',displayLink:x.displayLink||'',type:'website'};
+    if(!item.url)continue;
+    const host=(()=>{try{return new URL(item.url).hostname.toLowerCase()}catch{return''}})();
+    const videoHost=/youtube\.com|youtu\.be|vimeo\.com|dailymotion\.com|twitch\.tv|facebook\.com|instagram\.com/.test(host);
+    if(videoHost||x.pagemap?.videoobject?.length){item.type='video';otherVideos.push(item)}else web.push(item);
+   }
+  })().catch(e=>errors.push(e.message)));
+  else errors.push('Google web search is not configured. Add GOOGLE_SEARCH_API_KEY and GOOGLE_SEARCH_ENGINE_ID to the server environment.');
+  if(key)tasks.push((async()=>{
+   const found=await yt('search',{part:'snippet',q:term,type:'video',safeSearch:'strict',maxResults:12,order:'relevance'});
+   for(const x of found.items||[]){const id=x.id?.videoId;if(!id)continue;videos.push({title:x.snippet?.title||'YouTube video',snippet:x.snippet?.description||'',creator:x.snippet?.channelTitle||'YouTube',url:'https://www.youtube.com/watch?v='+id,thumb:x.snippet?.thumbnails?.medium?.url||x.snippet?.thumbnails?.default?.url||''})}
+  })().catch(e=>errors.push(e.message)));
+  else errors.push('YouTube video search is not configured. Add YOUTUBE_API_KEY to the server environment.');
+  await Promise.all(tasks);
+  s.json({web,videos,otherVideos,errors});
+ }));
  app.get('/api/spotify/search',auth,wrap(async(q,s)=>{
   const term=String(q.query.q||'').trim().slice(0,100);if(!term)return s.json({items:[]});
   if(!spId||!spSecret)return s.status(503).json({error:'Spotify search is not configured yet. Add Spotify Client ID and Client Secret to the server environment.'});
