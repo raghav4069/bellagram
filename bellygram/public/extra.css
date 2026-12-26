@@ -1824,3 +1824,29 @@ body>#app{position:relative!important;z-index:1!important}
  #app img.belly-media-loading{animation:none!important}
  #app button:not(:disabled):active,#app .ni:active,#app .sl:active{transform:none!important}
 }
+
+
+/* Keep Settings panels rounded on phones as well as desktop. */
+#view .set{gap:14px!important;padding:8px 10px 18px!important}
+#view .setl,#view .setr{
+ border-radius:20px!important;
+ border:1px solid color-mix(in srgb,var(--fg) 13%,transparent)!important;
+ overflow:hidden!important;
+}
+#view .setl{background:color-mix(in srgb,var(--sec) 84%,transparent)!important}
+#view .setr{background:color-mix(in srgb,var(--sec) 76%,transparent)!important}
+#view .setr .sbox{
+ border-radius:16px!important;
+ border:1px solid color-mix(in srgb,var(--fg) 9%,transparent)!important;
+ overflow:hidden!important;
+}
+@media(max-width:767px){
+ #view .set{gap:12px!important;padding:10px 12px 20px!important}
+ #view .setl,#view .setr{
+  border-radius:19px!important;
+  border:1px solid color-mix(in srgb,var(--fg) 13%,transparent)!important;
+  margin:0!important;
+ }
+ #view .setl{padding:15px!important}
+ #view .setr{padding:17px!important}
+}
