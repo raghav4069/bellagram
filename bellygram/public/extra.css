@@ -2075,3 +2075,67 @@ dialog.md.chat-appearance-modal>.mb{
   .chat-details-modal .chat-detail-grid,
   .chat-details-modal .chat-detail-settings{border-radius:18px!important;padding:12px!important}
 }
+
+
+/* Performance pass: keep the glass aesthetic without stacking costly blur layers. */
+.dm .bub,
+.dm .bub.me,
+.dm .chat-pinned,
+.dm .chat-reply-quote,
+.dm .voice-wave-player,
+.chat-theme-choice,
+.chat-details-modal .chat-detail-profile,
+.chat-details-modal .chat-detail-shortcuts,
+.chat-details-modal .chat-detail-grid,
+.chat-details-modal .chat-detail-settings,
+.chat-details-modal .chat-detail-shortcut,
+.chat-details-modal .chat-detail-item,
+.chat-details-modal .chat-detail-setting,
+.chat-details-modal .chat-detail-icon,
+dialog.md.chat-appearance-modal>.mb,
+dialog.md.chat-details-modal>.mb{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.055)!important;
+}
+.dm .bub{background:rgba(235,240,247,.91)!important}
+.dm .bub.me{background:rgba(214,235,224,.94)!important}
+[data-a="dark"] .dm .bub{background:rgba(36,44,57,.94)!important}
+[data-a="dark"] .dm .bub.me{background:rgba(47,76,64,.94)!important}
+.dm .chat-pinned,.dm .chat-reply-quote,.dm .voice-wave-player{
+  background:rgba(220,228,238,.92)!important;
+}
+[data-a="dark"] .dm .chat-pinned,
+[data-a="dark"] .dm .chat-reply-quote,
+[data-a="dark"] .dm .voice-wave-player{background:rgba(24,31,43,.94)!important}
+.chat-details-modal .chat-detail-profile,
+.chat-details-modal .chat-detail-shortcuts,
+.chat-details-modal .chat-detail-grid,
+.chat-details-modal .chat-detail-settings{background:rgba(225,233,243,.09)!important}
+.chat-details-modal .chat-detail-shortcut,
+.chat-details-modal .chat-detail-item,
+.chat-details-modal .chat-detail-setting{background:rgba(225,233,243,.10)!important}
+dialog.md.chat-details-modal,
+dialog.md.chat-appearance-modal{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+dialog.md.chat-details-modal::backdrop,
+dialog.md.chat-appearance-modal::backdrop{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+dialog.md.chat-details-modal>.mb,
+dialog.md.chat-appearance-modal>.mb{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.chat-details-modal .chat-details-top{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.dm .dmr,.dm .thr{background-attachment:scroll!important}
+.dm .bub,.dm .bub.me,.chat-details-modal .chat-detail-shortcut,
+.chat-details-modal .chat-detail-item,.chat-details-modal .chat-detail-setting{
+  transition:none!important;
+}
+@media(prefers-reduced-motion:no-preference){
+  .dm .chat-detail-shortcut:active,.dm .chat-detail-item:active,
+  .dm .chat-detail-setting:active{transform:none!important}
+}
