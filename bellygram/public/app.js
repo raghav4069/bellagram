@@ -511,7 +511,7 @@ async function profile(){const name=pu||me,v=$('#view');let p;
  acts.className='profile-actions';
  if(mineP)acts.append(h('button',{className:'btn profile-edit-action',onclick:()=>{spanel='edit';go('settings')}},'Edit profile'));
  else acts.append(followBtn(name,p.isFollowing,()=>go('me'),p.requested),h('button',{className:'btn',onclick:()=>{peer=name;go('chat')}},'Message'));
- acts.append(h('button',{className:'btn profile-more-action',title:'More options','aria-label':'More profile options',onclick:()=>profileMenu(name,window.__profileExtra||{},mineP)},'\u22EF'));
+ acts.append(h('button',{className:'btn profile-more-action',title:'More options','aria-label':'More profile options',onclick:()=>profileMenu(name,p,mineP)},'\u22EF'));
  const drawGrid=async()=>{grid.replaceChildren();
   if(ptab=='saved'&&mineP){const l=await api('saved');grid.append(...(l.length?l.map(x=>tile(x)):[h('div',{className:'empty',style:'grid-column:1/-1'},'Only you can see what you\\u2019ve saved. Tap the bookmark on a post or reel.')]));return}
   if(ptab=='reels'&&mineP){try{const reels=await api('my/reels');grid.append(...(reels.length?reels.map(v=>{const t=h('div',{className:'tile reel-profile-tile'},h('video',{src:v.ref,poster:v.thumb||'',muted:true,preload:'metadata',playsInline:true}),h('button',{className:'del',title:'Delete reel',onclick:e=>{e.stopPropagation();confirmDlg('Delete reel?','This permanently removes the reel.','Delete',async()=>{await api('reels/'+v.id,null,'DELETE');t.remove();if(!grid.querySelector('.tile'))grid.append(h('div',{className:'empty',style:'grid-column:1/-1'},'You haven\\u2019t uploaded any reels yet.'))})}},ic('trash',16)));t.onclick=()=>lightbox({kind:'post',username:me,media:v.ref,body:v.title});return t}):[h('div',{className:'empty',style:'grid-column:1/-1'},'You haven\\u2019t uploaded any reels yet.')]))}catch(e){grid.append(h('div',{className:'empty',style:'grid-column:1/-1'},'Could not load your reels.'))}return}
@@ -1002,7 +1002,6 @@ const _profile=profile;profile=async function(){await _profile();const name=pu||
  if(x.color){pf.style.setProperty('--profile-accent',x.color);pf.classList.add('has-profile-accent')}if(x.avatar){avatarCache[name]=x.avatar;const avEl=pf.querySelector('.pfh>.av');if(avEl)avEl.replaceChildren(h('img',{src:x.avatar,alt:name+' profile photo'}))}const pfn=pf.querySelector('.pfn'),nm=pfn&&pfn.querySelector('span');if(x.verified&&nm)nm.after(vtick());
  const info=pf.querySelector('.pfi');if(info){if(x.tags&&x.tags.length)info.append(h('div',{style:'margin-top:6px;color:var(--link)'},x.tags.map(t=>'#'+t).join('  ')));
   if(name!=me&&x.mutual&&x.mutual.length)info.append(h('div',{className:'mut sm',style:'margin-top:6px'},'Followed by '+x.mutual.join(', ')));if(x.close)info.append(h('div',{className:'sm',style:'margin-top:6px;color:#1db954'},'\u2605 Close friend'))}
- window.__profileExtra=x;
  const more=pf.querySelector('.profile-more-action');if(more)more.onclick=()=>profileMenu(name,x,name==me);
  if(name==me){const g=h('div',{className:'sm',style:'padding:0 16px 10px;display:flex;gap:8px'},h('button',{className:'btn',onclick:()=>createDlg('reel')},'Upload reel'));info&&0;pf.querySelector('.tabs')?.before(g)}};
 /* Edit profile: structured frosted-glass editor */
