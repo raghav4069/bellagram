@@ -9,7 +9,18 @@ const types={'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp','video/
 const upload=multer({storage:multer.diskStorage({destination:UPLOAD_DIR,filename:(r,f,cb)=>cb(null,crypto.randomUUID()+types[f.mimetype])}),
  limits:{fileSize:50e6},fileFilter:(r,f,cb)=>cb(null,!!types[f.mimetype])});
 app.use((q,s,n)=>{s.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'strict-origin-when-cross-origin'});n()});
-app.use(express.json({limit:'20kb'}),express.static('public'));
+app.use(express.json({limit:'20kb'}));
+app.use(express.static('public'));
+// Maintenance mode is enforced on API routes; the client renders the public maintenance screen.
+app.use('/api',async(q,s,n)=>{try{
+ if(q.path==='/maintenance'||q.path==='/me'||q.path==='/login')return n();
+ const m=(await db.query('select enabled,ends_at from maintenance_mode where id=1')).rows[0];
+ if(!m?.enabled)return n();
+ if(m.ends_at&&new Date(m.ends_at)<=new Date()){await db.query('update maintenance_mode set enabled=false where id=1');return n()}
+ let claims;try{claims=jwt.verify((q.headers.authorization||'').slice(7),JWT_SECRET)}catch{}
+ if(claims?.id){const u=(await db.query('select is_admin,username from users where id=$1',[claims.id])).rows[0];if(u?.is_admin||(u?.username===(process.env.ADMIN_USERNAME||'raghavgaur').toLowerCase()&&!(await db.query('select 1 from users where is_admin')).rowCount))return n()}
+ return s.status(503).json({error:'Bellygram is under maintenance',maintenance:true,endsAt:m.ends_at})
+ }catch(e){n(e)}});
 app.use('/uploads',express.static(UPLOAD_DIR));
 const parseDob=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d)))return null;const t=new Date(d+'T00:00:00Z');return isNaN(t)||t.toISOString().slice(0,10)!==d?null:t};
 const ageOf=t=>{const n=new Date();let a=n.getUTCFullYear()-t.getUTCFullYear();if(n.getUTCMonth()<t.getUTCMonth()||(n.getUTCMonth()==t.getUTCMonth()&&n.getUTCDate()<t.getUTCDate()))a--;return a};
