@@ -1653,3 +1653,25 @@ body>#app{position:relative!important;z-index:1!important}
     display:flex!important;
   }
 }
+
+
+/* Compact profile actions placed directly between stats and bio/tags. */
+.profile-actions{
+ display:flex!important;align-items:center;gap:6px!important;flex-wrap:nowrap!important;
+ margin:7px 0 5px!important;padding:0!important
+}
+.profile-actions .btn{
+ min-height:30px!important;height:30px!important;padding:4px 11px!important;
+ border-radius:10px!important;font-size:12px!important;line-height:1!important
+}
+.profile-actions .profile-edit-action{font-weight:650!important}
+.profile-actions .profile-more-action{
+ width:32px!important;min-width:32px!important;padding:0!important;
+ display:grid!important;place-items:center!important;font-size:18px!important
+}
+.profile-bio{margin-top:2px!important}
+.profile-redesign .pfi{gap:0!important}
+@media(max-width:600px){
+ .profile-actions{margin:5px 0 3px!important;gap:5px!important}
+ .profile-actions .btn{height:29px!important;min-height:29px!important;padding:4px 9px!important;font-size:11.5px!important}
+}
