@@ -234,7 +234,12 @@ async function search(){
    ...people.map(u=>h('div',{className:'srow discover-result'},av(u.username,'md'),h('div',{className:'grow'},nameLink(u.username)),h('button',{className:'btn',onclick:()=>{peer=u.username;go('chat')}},'Message'))),
    reels.length?h('div',{className:'discover-section-title'},'Bellygram reels'):null,
    ...reels.map(r=>h('button',{className:'srow discover-result discover-reel-result',onclick:()=>{rq={tab:'foryou',platform:'',category:'',search:q};go('reels')}},h('span',{className:'discover-reel-icon'},'▶'),h('span',{className:'grow'},h('b',{},r.title||'Reel'),h('small',{className:'mut'},' by '+(r.creator||'Bellygram'))),h('span',{className:'mut sm'},'Open'))),
-   ...(global.errors||[]).map(e=>h('div',{className:'mut sm'},e))
+   ...(global.errors||[]).filter(e=>/Google web search is not configured/i.test(e)).length?[
+    h('div',{className:'discover-section-title'},'Search Google without signing in'),
+    h('a',{className:'srow discover-result',href:'https://www.google.com/search?q='+encodeURIComponent(q),target:'_blank',rel:'noopener noreferrer'},h('span',{className:'grow'},h('b',{},'Google websites'),h('small',{className:'mut'},'Open Google web results in your browser')),h('span',{className:'mut sm'},'Open')),
+    h('a',{className:'srow discover-result',href:'https://www.google.com/search?tbm=vid&q='+encodeURIComponent(q),target:'_blank',rel:'noopener noreferrer'},h('span',{className:'grow'},h('b',{},'Google videos'),h('small',{className:'mut'},'Find videos from across the web')),h('span',{className:'mut sm'},'Open'))
+   ]:[],
+   ...(global.errors||[]).filter(e=>!/Google web search is not configured/i.test(e)).map(e=>h('div',{className:'mut sm'},e))
   ].filter(Boolean);
   out.replaceChildren(...(blocks.length?blocks:[h('div',{className:'empty'},'No results found. Try another search.')]));
  },350)};
