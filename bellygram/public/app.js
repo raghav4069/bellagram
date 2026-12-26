@@ -525,12 +525,12 @@ async function chat(){const list=h('div'),thr=h('div',{className:'dmr'}),res=h('
       ...['👍','❤️','😂'].map(emoji=>h('button',{className:'chat-context-action',onclick:async()=>{menu.close();await api('chat/'+encodeURIComponent(peer)+'/messages/'+x.id+'/react',{emoji});draw()}},emoji+'  React')),
       h('button',{className:'chat-context-action',onclick:async()=>{menu.close();try{await api('chat/'+encodeURIComponent(peer)+'/pin',{messageId:x.id});await draw()}catch(e){alert(e.error||'Could not pin message')} }},'⌖  Pin message'),
       ...(x.mine?[
-       h('button',{className:'chat-context-action',onclick:async()=>{menu.close();const value=prompt('Edit your message',x.body||'');if(value&&value.trim()){await api('chat/'+encodeURIComponent(peer)+'/messages/'+x.id+'/edit',{body:value});draw()} }},'✎  Edit message'),
+       h('button',{className:'chat-context-action',onclick:async()=>{menu.close();const field=h('textarea',{className:'inp chat-edit-field',rows:4,value:x.body||'',placeholder:'Edit your message'}),d=modal([h('div',{className:'chat-edit-title'},'Edit message'),field,h('div',{className:'chat-edit-actions'},h('button',{className:'btn',onclick:()=>d.close()},'Cancel'),h('button',{className:'btn pri',onclick:async()=>{const body=field.value.trim();if(!body)return;try{await api('chat/'+encodeURIComponent(peer)+'/messages/'+x.id+'/edit',{body});d.close();await draw()}catch(e){alert(e.error||'Could not edit message')}}},'Save changes'))],'chat-edit-dialog');field.focus()}},'✎  Edit message'),
        h('button',{className:'chat-context-action danger',onclick:()=>{menu.close();confirmDlg('Delete message?','This message will be removed from the conversation.','Delete',async()=>{await api('chat/'+encodeURIComponent(peer)+'/messages/'+x.id,null,'DELETE');draw()})}},'⌫  Delete message')
       ]:[]),
       h('button',{className:'btn full',onclick:()=>menu.close()},'Cancel')
      ];
-     const menu=modal(actions,'chat-context-menu');
+     const menu=modal(actions,'chat-context-menu');const rect=b.getBoundingClientRect(),mw=Math.min(270,window.innerWidth-24),gap=10;menu.style.position='fixed';menu.style.margin='0';menu.style.width=mw+'px';menu.style.maxWidth='calc(100vw - 24px)';menu.style.maxHeight='min(72vh,560px)';menu.style.overflowY='auto';const left=x.mine?rect.left-mw-gap:rect.right+gap;menu.style.left=Math.max(12,Math.min(window.innerWidth-mw-12,left))+'px';const mh=Math.min(menu.offsetHeight,window.innerHeight-24);menu.style.top=Math.max(12,Math.min(window.innerHeight-mh-12,rect.top+(rect.height-mh)/2))+'px';
     };
    let pressTimer=null,longPressed=false;
    const startPress=()=>{clearTimeout(pressTimer);longPressed=false;pressTimer=setTimeout(()=>{longPressed=true;openMessageMenu()},520)};
