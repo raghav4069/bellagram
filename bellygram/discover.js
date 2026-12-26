@@ -52,7 +52,10 @@ module.exports=(app,db,auth,wrap,sockets)=>{
   else if(wantWeb)errors.push('Web search is not configured. Add BRAVE_SEARCH_API_KEY to the server environment.');
   if(wantYoutube&&key)tasks.push((async()=>{
    const found=await yt('search',{part:'snippet',q:term,type:'video',safeSearch:'strict',maxResults:12,order:'relevance'});
-   for(const x of found.items||[]){const id=x.id?.videoId;if(!id)continue;videos.push({title:x.snippet?.title||'YouTube video',snippet:x.snippet?.description||'',creator:x.snippet?.channelTitle||'YouTube',url:'https://www.youtube.com/watch?v='+id,thumb:x.snippet?.thumbnails?.medium?.url||x.snippet?.thumbnails?.default?.url||''})}
+   const ids=(found.items||[]).map(x=>x.id?.videoId).filter(Boolean);
+   const details=ids.length?await yt('videos',{part:'contentDetails',id:ids.join(',')}):{items:[]};
+   const durationById=new Map((details.items||[]).map(v=>[v.id,seconds(v.contentDetails?.duration)]));
+   for(const x of found.items||[]){const id=x.id?.videoId;if(!id)continue;const duration=durationById.get(id)||0;videos.push({title:x.snippet?.title||'YouTube video',snippet:x.snippet?.description||'',creator:x.snippet?.channelTitle||'YouTube',url:'https://www.youtube.com/watch?v='+id,thumb:x.snippet?.thumbnails?.high?.url||x.snippet?.thumbnails?.medium?.url||x.snippet?.thumbnails?.default?.url||('https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'),isShort:duration>0&&duration<=180})}
   })().catch(e=>errors.push(e.message)));
   else if(wantYoutube)errors.push('YouTube video search is not configured. Add YOUTUBE_API_KEY to the server environment.');
   await Promise.all(tasks);
