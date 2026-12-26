@@ -127,7 +127,7 @@ function buildShell(){
 function toggleMore(e){e?.stopPropagation();if($('#mm')){closeMore();return}
  const dark=document.documentElement.dataset.a=='dark',item=(i,t,fn)=>h('button',{className:'mi',onclick:()=>{closeMore();fn()}},ic(i,20),t);
  document.body.append(h('div',{id:'mm',className:'mm',onclick:e=>e.stopPropagation()},item('settings','Settings',()=>{spanel=null;go('settings')}),item('activity','Your activity',()=>go('activity')),item('bookmark','Saved',()=>go('saved')),
-  item(dark?'sun':'moon','Switch appearance',toggleAppearance),item('lock','Privacy and security',()=>{spanel='security';go('settings')}),...(ME.is_admin?[item('settings','Admin panel',()=>{adminTab='users';go('admin')})]:[]),item('report','Report a problem',reportDlg),h('hr'),item('switch','Switch accounts',switchDlg),item('logout','Log out',logout)));$('#sb').classList.add('open')}
+  item(dark?'sun':'moon','Switch appearance',toggleAppearance),...(ME.is_admin?[item('settings','Admin panel',()=>{adminTab='users';go('admin')})]:[]),item('report','Report a problem',reportDlg),h('hr'),item('switch','Switch accounts',switchDlg),item('logout','Log out',logout)));$('#sb').classList.add('open')}
 function closeMore(){$('#mm')?.remove();$('#sb')?.classList.remove('open')}
 document.addEventListener('click',e=>{if($('#mm')&&!e.target.closest('#mm'))closeMore()});
 function toggleAppearance(){const n=document.documentElement.dataset.a=='dark'?'light':'dark';localStorage.appearance=document.documentElement.dataset.a=n}
@@ -168,26 +168,6 @@ function restoreNavState(s){if(!s)return;spanel=s.spanel??null;pu=s.pu||'';peer=
 function go(v,fromBack=false){if(v=='create'){createDlg();return}if(!fromBack&&v!==view)pushNavState();closeMore();view=v;document.documentElement.classList.toggle('reels-active',v=='reels');document.documentElement.classList.remove('reels-actions-hidden');if(v==='reels'&&matchMedia('(orientation:landscape)').matches)document.documentElement.classList.add('reels-actions-hidden');if(v!=='reels')document.documentElement.classList.remove('landscape-nav-hidden');const navArrow=document.getElementById('landscape-nav-toggle');if(navArrow){const showActions=v==='reels'&&matchMedia('(orientation:landscape)').matches;navArrow.textContent=showActions?'‹':'›';navArrow.title=v==='reels'?(showActions?'Show reel actions':'Hide reel actions'):'Hide navigation';navArrow.setAttribute('aria-label',navArrow.title)}
  document.querySelectorAll('.sb [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==v&&(v!='me'||!pu||pu==me)));
  const m=$('#view');m.className=v=='settings'?'flush':'';m.replaceChildren();scrollTo(0,0);({home,search,reels,chat,notif:notifs,me:profile,settings,activity,saved,admin})[v]()}
-(function installHorizontalPageSwipe(){
- const host=$('#view');if(!host||host.dataset.pageSwipeReady)return;host.dataset.pageSwipeReady='1';host.style.touchAction='pan-y';
- const order=['home','search','reels','chat','me'];let start=null;
- const blocked=e=>e.target.closest('button,a,input,textarea,select,[contenteditable="true"],.reels-page,.story-viewer,.story-modal,video,iframe,[data-no-swipe],.bub,.mf,.chat-context-menu');
- host.addEventListener('touchstart',e=>{
-  if(e.touches.length!==1||!['home','search','reels','chat','me'].includes(view)||blocked(e))return;
-  const p=e.touches[0],w=window.innerWidth||document.documentElement.clientWidth;
-  if(p.clientX<28||p.clientX>w-28)return;
-  start={x:p.clientX,y:p.clientY,at:Date.now()};
- },{passive:true});
- host.addEventListener('touchend',e=>{
-  if(!start||!e.changedTouches.length)return;
-  const p=e.changedTouches[0],dx=p.clientX-start.x,dy=p.clientY-start.y,elapsed=Date.now()-start.at;start=null;
-  if(elapsed>750||Math.abs(dx)<42||Math.abs(dy)>58||Math.abs(dx)<Math.abs(dy)*1.2)return;
-  const index=order.indexOf(view);if(index<0)return;
-  const next=order[(index+(dx>0?1:-1)+order.length)%order.length];
-  pu='';go(next);
- },{passive:true});
- host.addEventListener('touchcancel',()=>{start=null},{passive:true});
-})();
 const isVid=m=>!!m&&/mp4|webm$/.test(m);
 const reelDescription=t=>{const words=String(t||'').trim().split(/\s+/);return words.length>=4?words.slice(0,3).join(' ')+'…':String(t||'')};
 function followBtn(n,on=false,after,req=false){const lab=r=>r.following?'Following':r.requested?'Requested':'Follow',b=h('button',{className:on||req?'btn':'btn pri',onclick:async()=>{try{const r=await api(`people/${n}/follow`,{});b.textContent=lab(r);b.className=r.following||r.requested?'btn':'btn pri';after?.()}catch{}}},on?'Following':req?'Requested':'Follow');return b}
@@ -495,7 +475,7 @@ async function handleCallSignal(m){
 }
 /* ---------- messages ---------- */
 async function chat(){const list=h('div'),thr=h('div',{className:'dmr'}),res=h('div'),who=h('input',{className:'inp',placeholder:'Search people'});let t,replyTarget=null;
- const row=x=>{const n=typeof x==='string'?x:x.username,ind=[];if(x.unread_count>0)ind.push(h('span',{className:'chat-dot unread-dot',title:'Unread messages','aria-label':'Unread messages'}));if(x.call_status==='missed')ind.push(h('span',{className:'chat-dot missed-dot',title:'Missed call','aria-label':'Missed call'}));if(x.call_status==='ringing')ind.push(h('span',{className:'chat-dot incoming-dot',title:'Incoming call','aria-label':'Incoming call'}));const preview=typeof x==='object'&&x.last_message?h('small',{className:'chat-list-preview',style:'display:block;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-size:11px;margin-top:3px'},String(x.last_message).slice(0,54)):null;return h('div',{className:'srow cv'+(n==peer?' on':''),onclick:()=>openChat(n)},av(n),h('div',{className:'chat-list-user'},h('b',{},n),preview),ind.length?h('span',{className:'chat-indicators'},...ind):null)};
+ const row=x=>{const n=typeof x==='string'?x:x.username,ind=[];if(x.unread_count>0)ind.push(h('span',{className:'chat-dot unread-dot',title:'Unread messages','aria-label':'Unread messages'}));if(x.call_status==='missed')ind.push(h('span',{className:'chat-dot missed-dot',title:'Missed call','aria-label':'Missed call'}));if(x.call_status==='ringing')ind.push(h('span',{className:'chat-dot incoming-dot',title:'Incoming call','aria-label':'Incoming call'}));const preview=typeof x==='object'&&x.last_message?h('small',{className:'chat-list-preview',style:'display:block;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-size:11px;margin-top:3px'},String(x.last_message).slice(0,54)):null;const el=h('div',{className:'srow cv chat-conversation-row'+(n==peer?' on':''),role:'button','aria-label':'Chat with '+n+'. Long press for chat options.',onclick:()=>{if(el.dataset.longPressed!=='1')openChat(n);el.dataset.longPressed=''}} ,av(n),h('div',{className:'chat-list-user'},h('b',{},n),preview),ind.length?h('span',{className:'chat-indicators'},...ind):null);let hold=null;const showMenu=()=>{const d=modal([h('div',{className:'chat-context-head'},h('b',{},n),h('button',{className:'ib',title:'Close',onclick:()=>d.close()},ic('close',18))),h('button',{className:'chat-context-action',onclick:()=>{d.close();openChat(n)}},'Open chat'),h('button',{className:'chat-context-action',onclick:async()=>{try{const s=await api('chat/'+encodeURIComponent(n)+'/settings');await api('chat/'+encodeURIComponent(n)+'/settings',{action:'muted',enabled:!s.muted});d.close();await loadList()}catch(e){alert(e.error||'Could not update mute setting')}}},'Mute / unmute notifications'),h('button',{className:'chat-context-action',onclick:async()=>{try{const s=await api('chat/'+encodeURIComponent(n)+'/settings');await api('chat/'+encodeURIComponent(n)+'/settings',{action:'hidden_chat',enabled:!s.hidden_chat});d.close();if(peer===n){peer='';draw()}await loadList()}catch(e){alert(e.error||'Could not update hidden chat setting')}}},'Hide / unhide conversation'),h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')],'chat-context-menu')};el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;el.dataset.longPressed='';clearTimeout(hold);hold=setTimeout(()=>{el.dataset.longPressed='1';showMenu()},520)});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(hold)));el.addEventListener('contextmenu',e=>{e.preventDefault();clearTimeout(hold);el.dataset.longPressed='1';showMenu()});return el};
  async function loadList(){const [all,requests,hidden]=await Promise.all([api('conversations'),api('requests'),api('chat-hidden')]);const c=all.filter(x=>!hidden.includes(x.username));list.replaceChildren(...(requests.length?[h('div',{className:'chat-section'},'Follow requests'),...requests.map(x=>{const r=h('div',{className:'request-row'},av(x.username),h('b',{className:'grow'},x.username),h('button',{className:'btn pri',onclick:async()=>{await api(`requests/${encodeURIComponent(x.username)}/approve`,{});r.remove();openChat(x.username)}},'Confirm'),h('button',{className:'btn',onclick:async()=>{await api(`requests/${encodeURIComponent(x.username)}/decline`,{});r.remove()}},'Ignore'));return r})]:[]),h('div',{className:'chat-section'},'Chats'),...(c.length?c.map(x=>row(x)):[h('div',{className:'mut'},'Chats appear here after you send or receive a message.')]))}
  async function draw(){if(!peer){thr.replaceChildren(h('div',{className:'empty'},h('h3',{},'Your messages'),'Search for a person on the left to start a chat.'));return}
   const [l,pin]=await Promise.all([api('chat/'+encodeURIComponent(peer)+'/messages'),api('chat/'+encodeURIComponent(peer)+'/pin')]);
@@ -777,8 +757,9 @@ const PANEL={
   );
  },
  history(){
-  const root=h('div',{},h('h3',{},'Reel viewing history'),h('p',{className:'mut sm'},'View accounts that opened reels you own in Bellygram.'),h('div',{className:'sbox'},h('div',{className:'mut sm'},'Loading your reels…')));
-  const box=root.querySelector('.sbox');
+  const root=h('div',{},h('h3',{},'Reel viewing history'),h('p',{className:'mut sm'},'Review reels you watched and see who viewed reels you posted.'),h('h4',{},'Recently watched'),h('div',{className:'sbox reel-watch-history'},h('div',{className:'mut sm'},'Loading watch history…')),h('h4',{style:'margin-top:22px'},'Viewers of your reels'),h('div',{className:'sbox'},h('div',{className:'mut sm'},'Loading your reels…')));
+  const watchedBox=root.querySelector('.reel-watch-history'),box=root.querySelectorAll('.sbox')[1];
+  api('my/reel-watch-history').then(rows=>{if(!rows.length){watchedBox.replaceChildren(h('div',{className:'empty'},'Reels you watch will appear here.'));return}watchedBox.replaceChildren(...rows.map(r=>h('div',{className:'sr'},h('div',{className:'grow'},h('b',{},r.title||'Untitled reel'),h('div',{className:'ss'},'@'+r.creator+' · '+new Date(r.viewed_at).toLocaleString())),h('a',{className:'btn',href:r.platform==='youtube'?'https://www.youtube.com/watch?v='+encodeURIComponent(r.ref):r.platform==='instagram'?'https://www.instagram.com/reel/'+encodeURIComponent(r.ref)+'/':r.ref,target:'_blank',rel:'noopener'},'Open'))))}).catch(e=>watchedBox.replaceChildren(h('div',{className:'err'},e.error||'Could not load watch history')));
   api('my/reel-history').then(rows=>{
    if(!rows.length){box.replaceChildren(h('div',{className:'empty'},'No owned reels with viewer history yet.'));return;}
    const cards=rows.map(r=>{
