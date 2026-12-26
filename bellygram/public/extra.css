@@ -1787,3 +1787,40 @@ body>#app{position:relative!important;z-index:1!important}
  background:rgba(24,35,48,.10)!important;
  border-color:rgba(35,50,68,.13)!important;
 }
+
+
+/* Modern UI pass: consistent motion, tactile feedback states and media skeletons. */
+:root{--belly-motion-fast:150ms;--belly-motion:220ms;--belly-motion-slow:320ms}
+#app button,#app a,#app .ni,#app .sl,#app .card,#app .sbox,#app .tile,
+.md,.mm,.share-sheet,.profile-redesign .profile-hero{
+ transition:
+  background-color var(--belly-motion) ease,
+  border-color var(--belly-motion) ease,
+  box-shadow var(--belly-motion) ease,
+  color var(--belly-motion-fast) ease,
+  transform var(--belly-motion) cubic-bezier(.2,.75,.25,1),
+  opacity var(--belly-motion) ease;
+}
+#app button:not(:disabled):active,#app .ni:active,#app .sl:active{
+ transform:scale(.975);
+}
+#app button:focus-visible,#app a:focus-visible,#app [role=button]:focus-visible{
+ outline:2px solid color-mix(in srgb,var(--pri) 78%,white)!important;
+ outline-offset:3px!important;
+}
+#app img.belly-media-loading{
+ background:linear-gradient(105deg,rgba(255,255,255,.035) 20%,rgba(255,255,255,.12) 38%,rgba(255,255,255,.035) 56%);
+ background-size:220% 100%;
+ animation:belly-media-shimmer 1.35s linear infinite;
+}
+#app img.belly-media-ready{animation:none!important}
+@keyframes belly-media-shimmer{to{background-position-x:-220%}}
+#app .card:active,#app .sbox:active{transition-duration:100ms}
+.md[open]{animation:belly-dialog-in .2s ease both}
+@keyframes belly-dialog-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){
+ #app button,#app a,#app .ni,#app .sl,#app .card,#app .sbox,#app .tile,
+ .md,.mm,.share-sheet,.profile-redesign .profile-hero{transition:none!important;animation:none!important}
+ #app img.belly-media-loading{animation:none!important}
+ #app button:not(:disabled):active,#app .ni:active,#app .sl:active{transform:none!important}
+}
