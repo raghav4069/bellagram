@@ -1,0 +1,60 @@
+name: Build Bellygram iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/admin-settings-panel]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-ipa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project Bellygram.xcodeproj \
+            -scheme Bellygram \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p ios/Payload
+          cp -R ios/build/DerivedData/Build/Products/Release-iphoneos/Bellygram.app ios/Payload/
+          cd ios
+          zip -qr Bellygram-unsigned.ipa Payload
+          rm -rf Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bellygram-ios-unsigned-ipa
+          path: ios/Bellygram-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
