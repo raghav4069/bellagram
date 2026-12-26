@@ -210,7 +210,7 @@ function tile(it,extra){const bel=it.kind=='reel'&&it.platform=='bellygram',src=
  if(vid||it.kind=='yt'||it.kind=='reel')t.append(h('span',{className:'tt'},ic('reels',20)));if(extra)t.append(extra);return t}
 async function search(){
  const out=h('div'),grid=h('div',{className:'xg'}),i=h('input',{className:'inp discover-search',placeholder:'Search the web, videos, YouTube and Bellygram'});
- let timer,request=0,source=localStorage.discoverSource||'both',menuOpen=false;
+ let timer,request=0,source=localStorage.discoverSource==='google'?'web':(localStorage.discoverSource||'both'),menuOpen=false;
  const clean=v=>String(v??'').replace(/\b(null|undefined)\b/gi,'').replace(/\s+/g,' ').trim();
  const menu=h('div',{className:'discover-source-menu',style:'position:relative;'});
  const menuBtn=h('button',{className:'btn discover-menu-button',type:'button',title:'Search sources','aria-label':'Choose search sources',style:'width:44px;height:42px;min-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;'},...Array.from({length:3},()=>h('span',{style:'display:block;width:19px;height:2px;min-height:2px;background:currentColor;border-radius:2px;'})));
