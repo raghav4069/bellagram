@@ -171,20 +171,22 @@ function go(v,fromBack=false){if(v=='create'){createDlg();return}if(!fromBack&&v
 (function installHorizontalPageSwipe(){
  const host=$('#view');if(!host||host.dataset.pageSwipeReady)return;host.dataset.pageSwipeReady='1';host.style.touchAction='pan-y';
  const order=['home','search','reels','chat','me'];let start=null;
- host.addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='touch'||!['home','search','reels','chat','me'].includes(view))return;
-  if(e.target.closest('button,a,input,textarea,select,[contenteditable="true"],.reels-page,.stories,.story,.dm,.thr,video,iframe,[data-no-swipe]'))return;
-  start={x:e.clientX,y:e.clientY};
+ const blocked=e=>e.target.closest('button,a,input,textarea,select,[contenteditable="true"],.reels-page,.story-viewer,.story-modal,video,iframe,[data-no-swipe],.bub,.mf,.chat-context-menu');
+ host.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1||!['home','search','reels','chat','me'].includes(view)||blocked(e))return;
+  const p=e.touches[0],w=window.innerWidth||document.documentElement.clientWidth;
+  if(p.clientX<28||p.clientX>w-28)return;
+  start={x:p.clientX,y:p.clientY,at:Date.now()};
  },{passive:true});
- host.addEventListener('pointerup',e=>{
-  if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;
-  if(Math.abs(dx)<78||Math.abs(dy)>68||Math.abs(dx)<Math.abs(dy)*1.25)return;
-  const i=order.indexOf(view);if(i<0)return;
-  const next=order[(i+(dx>0?1:-1)+order.length)%order.length];
-  if(next==='me')pu='';if(next!=='me')pu='';
-  go(next);
+ host.addEventListener('touchend',e=>{
+  if(!start||!e.changedTouches.length)return;
+  const p=e.changedTouches[0],dx=p.clientX-start.x,dy=p.clientY-start.y,elapsed=Date.now()-start.at;start=null;
+  if(elapsed>750||Math.abs(dx)<42||Math.abs(dy)>58||Math.abs(dx)<Math.abs(dy)*1.2)return;
+  const index=order.indexOf(view);if(index<0)return;
+  const next=order[(index+(dx>0?1:-1)+order.length)%order.length];
+  pu='';go(next);
  },{passive:true});
- host.addEventListener('pointercancel',()=>{start=null},{passive:true});
+ host.addEventListener('touchcancel',()=>{start=null},{passive:true});
 })();
 const isVid=m=>!!m&&/mp4|webm$/.test(m);
 const reelDescription=t=>{const words=String(t||'').trim().split(/\s+/);return words.length>=4?words.slice(0,3).join(' ')+'…':String(t||'')};
