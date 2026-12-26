@@ -1449,3 +1449,193 @@ body>#app{position:relative!important;z-index:1!important}
 .wallpaper-controls input[type=range]{width:min(46%,220px);min-width:110px;accent-color:var(--pri)}
 .wallpaper-buttons{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 6px}
 .wallpaper-status{min-height:18px;margin:5px 0 14px}
+
+
+/* Accessibility glass controls and refreshed navigation/profile/settings surfaces. */
+:root{
+ --glass-blur-cards:20px;
+ --glass-blur-nav:24px;
+ --glass-blur-popups:24px;
+}
+.wallpaper-crop-preview{cursor:grab;touch-action:none;position:relative}
+.wallpaper-crop-preview:active{cursor:grabbing}
+.wallpaper-crop-preview:after{
+ content:"Drag image to reposition";position:absolute;right:10px;bottom:10px;
+ padding:6px 10px;border-radius:999px;background:rgba(8,14,24,.58);
+ color:#fff;font-size:11px;letter-spacing:.01em;backdrop-filter:blur(10px);
+ -webkit-backdrop-filter:blur(10px);pointer-events:none
+}
+.wallpaper-controls .sr{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,44%);align-items:center}
+.wallpaper-controls input[type=range]{width:100%;min-width:0}
+.wallpaper-buttons .danger{border-radius:999px}
+
+/* Floating glass navigation on phones. */
+@media(max-width:767px) and (orientation:portrait){
+ body>#app aside#sb.sb{
+  left:12px!important;right:12px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+  top:auto!important;width:auto!important;height:66px!important;min-height:66px!important;
+  padding:5px 8px!important;display:flex!important;flex-direction:row!important;
+  align-items:center!important;overflow:visible!important;
+  border:1px solid rgba(255,255,255,.22)!important;border-radius:23px!important;
+  background:color-mix(in srgb,var(--sec) 70%,transparent)!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.18)!important;
+  backdrop-filter:blur(var(--glass-blur-nav,24px)) saturate(165%)!important;
+  -webkit-backdrop-filter:blur(var(--glass-blur-nav,24px)) saturate(165%)!important;
+  z-index:60!important
+ }
+ body>#app aside#sb.sb nav{display:flex!important;flex:1!important;flex-direction:row!important;justify-content:space-around!important;align-items:center!important;gap:3px!important;min-width:0!important}
+ body>#app aside#sb.sb .ni{
+  flex:1 1 0!important;min-width:0!important;min-height:52px!important;height:52px!important;
+  display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;
+  gap:3px!important;padding:5px 2px!important;border-radius:16px!important;
+  background:transparent!important;transition:background .2s ease,transform .2s ease!important
+ }
+ body>#app aside#sb.sb .ni svg{width:21px!important;height:21px!important}
+ body>#app aside#sb.sb .ni.on{background:rgba(255,255,255,.17)!important;color:var(--fg)!important}
+ body>#app aside#sb.sb .ni:active{transform:scale(.94)}
+ body>#app aside#sb.sb .ni .lb{display:block!important;opacity:1!important;font-size:9px!important;line-height:1.1!important}
+ body>#app header#mtop.mtop{
+  background:color-mix(in srgb,var(--bg) 72%,transparent)!important;
+  border:1px solid rgba(255,255,255,.16)!important;border-radius:0 0 18px 18px!important;
+  backdrop-filter:blur(var(--glass-blur-nav,24px)) saturate(150%)!important;
+  -webkit-backdrop-filter:blur(var(--glass-blur-nav,24px)) saturate(150%)!important
+ }
+ body>#app main#view{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+ body>#app main#view.flush{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+}
+
+/* Landscape phone navigation remains a side dock; Reels retains its own full-screen controls. */
+@media(max-width:900px) and (orientation:landscape){
+ body>#app aside#sb.sb{
+  left:7px!important;top:7px!important;bottom:7px!important;right:auto!important;
+  width:62px!important;height:auto!important;min-height:0!important;
+  padding:8px 5px!important;display:flex!important;flex-direction:column!important;
+  border:1px solid rgba(255,255,255,.2)!important;border-radius:20px!important;
+  background:color-mix(in srgb,var(--sec) 70%,transparent)!important;
+  backdrop-filter:blur(var(--glass-blur-nav,24px)) saturate(160%)!important;
+  -webkit-backdrop-filter:blur(var(--glass-blur-nav,24px)) saturate(160%)!important;
+  box-shadow:0 8px 28px #0003!important
+ }
+ body>#app aside#sb.sb nav{flex-direction:column!important;justify-content:space-around!important;gap:3px!important}
+ body>#app aside#sb.sb .ni{width:50px!important;min-width:50px!important;min-height:48px!important;justify-content:center!important;padding:7px!important;border-radius:15px!important}
+ body>#app aside#sb.sb .ni .lb{display:none!important}
+ body>#app main#view{margin-left:74px!important}
+ html.reels-active body>#app aside#sb.sb{display:none!important}
+}
+
+/* Desktop sidebar gets a quieter floating-glass rail. */
+@media(min-width:768px){
+ body>#app aside#sb.sb{
+  top:12px!important;bottom:12px!important;left:12px!important;
+  border:1px solid rgba(255,255,255,.16)!important;border-radius:22px!important;
+  background:color-mix(in srgb,var(--sec) 76%,transparent)!important;
+  box-shadow:0 10px 34px rgba(0,0,0,.16)!important;
+  backdrop-filter:blur(var(--glass-blur-nav,24px)) saturate(150%)!important;
+  -webkit-backdrop-filter:blur(var(--glass-blur-nav,24px)) saturate(150%)!important
+ }
+ body>#app main#view{margin-left:96px!important}
+ body>#app aside#sb.sb .ni{border-radius:14px!important;transition:background .2s ease,transform .2s ease!important}
+ body>#app aside#sb.sb .ni.on{background:rgba(255,255,255,.13)!important}
+}
+
+/* Profile refresh: stronger hierarchy, soft cover treatment and animated stats. */
+.profile-redesign{max-width:980px!important;margin:0 auto!important;padding:12px!important}
+.profile-redesign .profile-hero{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ display:grid!important;grid-template-columns:clamp(90px,18vw,150px) minmax(0,1fr)!important;
+ align-items:center!important;gap:clamp(16px,4vw,44px)!important;
+ padding:clamp(18px,4vw,34px)!important;margin:4px 0 22px!important;
+ border:1px solid color-mix(in srgb,var(--fg) 12%,transparent)!important;
+ border-radius:26px!important;
+ background:color-mix(in srgb,var(--sec) 74%,transparent)!important;
+ box-shadow:0 12px 36px rgba(0,0,0,.09)!important;
+ backdrop-filter:blur(var(--glass-blur-cards,20px)) saturate(145%)!important;
+ -webkit-backdrop-filter:blur(var(--glass-blur-cards,20px)) saturate(145%)!important
+}
+.profile-redesign .profile-hero:before{
+ content:"";position:absolute;z-index:-1;inset:0 0 auto;height:46%;
+ background:radial-gradient(ellipse at 80% 0%,color-mix(in srgb,var(--pri) 28%,transparent),transparent 68%);
+ pointer-events:none
+}
+.profile-redesign .profile-hero>.av.lg{
+ width:clamp(88px,17vw,142px)!important;height:clamp(88px,17vw,142px)!important;
+ border:4px solid color-mix(in srgb,var(--sec) 80%,white)!important;
+ box-shadow:0 8px 26px rgba(0,0,0,.2)!important
+}
+.profile-redesign .pfi{min-width:0!important}
+.profile-redesign .pfn{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:10px!important}
+.profile-redesign .pfn>span:first-child{font-size:clamp(20px,3vw,28px)!important;font-weight:800!important;letter-spacing:-.04em!important}
+.profile-redesign .pfn .btn{border-radius:999px!important;padding:8px 16px!important}
+.profile-redesign .profile-stats{
+ display:flex!important;flex-wrap:wrap!important;gap:clamp(12px,3vw,28px)!important;
+ margin:15px 0 12px!important;padding:12px 14px!important;
+ border-radius:16px!important;background:color-mix(in srgb,var(--bg) 38%,transparent)!important
+}
+.profile-redesign .profile-stats>*{animation:belly-profile-stat-in .5s both}
+.profile-redesign .profile-stats>*:nth-child(2){animation-delay:.07s}
+.profile-redesign .profile-stats>*:nth-child(3){animation-delay:.14s}
+@keyframes belly-profile-stat-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.profile-redesign .tabs{display:flex!important;justify-content:center!important;gap:24px!important;border-bottom:1px solid var(--line)!important;margin:12px 0!important}
+.profile-redesign .tabs button{padding:13px 18px!important;border-radius:12px 12px 0 0!important}
+.profile-redesign .tabs button.on{color:var(--pri)!important;border-bottom:2px solid var(--pri)!important}
+.profile-redesign .xg{gap:6px!important}
+@media(max-width:600px){
+ .profile-redesign{padding:7px!important}
+ .profile-redesign .profile-hero{grid-template-columns:78px minmax(0,1fr)!important;gap:12px!important;padding:14px!important;border-radius:20px!important}
+ .profile-redesign .profile-hero>.av.lg{width:76px!important;height:76px!important}
+ .profile-redesign .profile-stats{gap:10px!important;padding:10px 8px!important;justify-content:space-between!important}
+ .profile-redesign .profile-stats>*{font-size:12px!important}
+}
+
+/* Settings redesign: readable groups, search focus, icon tiles and a clearer detail pane. */
+.set{gap:18px!important;max-width:1180px!important;margin:0 auto!important}
+.setl,.setr{
+ border:1px solid color-mix(in srgb,var(--fg) 11%,transparent)!important;
+ border-radius:22px!important;background:color-mix(in srgb,var(--sec) 78%,transparent)!important;
+ box-shadow:0 10px 30px rgba(0,0,0,.08)!important;
+ backdrop-filter:blur(var(--glass-blur-cards,20px)) saturate(140%)!important;
+ -webkit-backdrop-filter:blur(var(--glass-blur-cards,20px)) saturate(140%)!important
+}
+.setl{padding:18px!important}
+.setl h2{font-size:23px!important;letter-spacing:-.035em!important;margin:4px 4px 16px!important}
+.settings-search{border-radius:14px!important;padding:12px 14px!important;margin-bottom:15px!important}
+.settings-search:focus{outline:2px solid color-mix(in srgb,var(--pri) 55%,transparent)!important;outline-offset:1px}
+.sg{font-size:11px!important;font-weight:800!important;letter-spacing:.09em!important;text-transform:uppercase!important;color:var(--mut)!important;padding:16px 9px 7px!important}
+.sl{
+ display:flex!important;align-items:center!important;gap:12px!important;
+ min-height:48px!important;padding:9px 11px!important;margin:3px 0!important;
+ border-radius:13px!important;transition:background .18s ease,transform .18s ease!important
+}
+.sl>span:first-child{width:34px!important;height:34px!important;display:grid!important;place-items:center!important;border-radius:11px!important;background:color-mix(in srgb,var(--pri) 11%,transparent)!important;color:var(--pri)!important}
+.sl:hover{background:color-mix(in srgb,var(--fg) 7%,transparent)!important;transform:translateX(2px)}
+.sl.on{background:color-mix(in srgb,var(--pri) 14%,transparent)!important;font-weight:750!important}
+.sl .setting-chevron{margin-left:auto!important;font-size:20px!important;color:var(--mut)!important}
+.setr{padding:22px!important;min-width:0!important}
+.setr>h3{font-size:22px!important;letter-spacing:-.03em!important}
+.setr .sbox{border-radius:16px!important;background:color-mix(in srgb,var(--bg) 42%,transparent)!important}
+.setr .sr{padding:13px 4px!important}
+.setr .back{border-radius:999px!important;margin-bottom:14px!important}
+@media(max-width:767px){
+ .set{gap:0!important}
+ .setl,.setr{border-radius:0!important;border-left:0!important;border-right:0!important}
+ .setl{padding:14px!important}
+ .setr{padding:16px!important}
+}
+
+/* Separate blur strengths for cards, navigation and modal/menu surfaces. */
+.card,.post,.sbox,.cv,.profile-redesign .profile-hero,.setl,.setr{
+ backdrop-filter:blur(var(--glass-blur-cards,20px)) saturate(145%);
+ -webkit-backdrop-filter:blur(var(--glass-blur-cards,20px)) saturate(145%)
+}
+#app aside#sb.sb,#app header#mtop.mtop{
+ backdrop-filter:blur(var(--glass-blur-nav,24px)) saturate(155%);
+ -webkit-backdrop-filter:blur(var(--glass-blur-nav,24px)) saturate(155%)
+}
+.md .mb,.mm,.admin-user-menu .mb,.share-sheet{
+ backdrop-filter:blur(var(--glass-blur-popups,24px)) saturate(155%);
+ -webkit-backdrop-filter:blur(var(--glass-blur-popups,24px)) saturate(155%)
+}
+@media(prefers-reduced-motion:reduce){
+ .profile-redesign .profile-stats>*{animation:none!important}
+ .ni,.sl{transition:none!important}
+}
