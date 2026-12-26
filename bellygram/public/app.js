@@ -1001,7 +1001,7 @@ const _profile=profile;profile=async function(){await _profile();const name=pu||
  if(x.color){pf.style.setProperty('--profile-accent',x.color);pf.classList.add('has-profile-accent')}if(x.avatar){avatarCache[name]=x.avatar;const avEl=pf.querySelector('.pfh>.av');if(avEl)avEl.replaceChildren(h('img',{src:x.avatar,alt:name+' profile photo'}))}const pfn=pf.querySelector('.pfn'),nm=pfn&&pfn.querySelector('span');if(x.verified&&nm)nm.after(vtick());
  const info=pf.querySelector('.pfi');if(info){if(x.tags&&x.tags.length)info.append(h('div',{style:'margin-top:6px;color:var(--link)'},x.tags.map(t=>'#'+t).join('  ')));
   if(name!=me&&x.mutual&&x.mutual.length)info.append(h('div',{className:'mut sm',style:'margin-top:6px'},'Followed by '+x.mutual.join(', ')));if(x.close)info.append(h('div',{className:'sm',style:'margin-top:6px;color:#1db954'},'\u2605 Close friend'))}
- if(pfn&&pfn.lastElementChild)pfn.lastElementChild.append(h('button',{className:'btn',title:'More options',onclick:()=>profileMenu(name,x,name==me)},'\u22EF'));
+ if(pfn&&pfn.lastElementChild)pfn.lastElementChild.append(h('button',{className:'btn profile-more-action',title:'More options',onclick:()=>profileMenu(name,x,name==me)},'\u22EF'));
  if(name==me){const g=h('div',{className:'sm',style:'padding:0 16px 10px;display:flex;gap:8px'},h('button',{className:'btn',onclick:()=>createDlg('reel')},'Upload reel'));info&&0;pf.querySelector('.tabs')?.before(g)}};
 /* Edit profile: structured frosted-glass editor */
 const _edit=PANEL.edit;PANEL.edit=()=>{
