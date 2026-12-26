@@ -911,3 +911,8 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
 #bg-refresh .bg-refresh-spinner{width:21px;height:21px;border-width:2px}
 @keyframes bg-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#bg-offline .bg-offline-spinner,#bg-refresh .bg-refresh-spinner{animation-duration:1.5s}#view>*{animation:none!important;transition:none!important}}
+
+/* Per-reel sound control */
+.reels-page .reel .rail .sound-toggle{min-width:48px;min-height:44px;padding:6px 8px;border:1px solid #ffffff42;border-radius:16px;background:#1017228c;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-items:center}
+.reels-page .reel .rail .sound-toggle small{font-size:10px;font-weight:650;letter-spacing:.1px}
+.reels-page .reel .rail .sound-toggle:active{transform:scale(.94)}
