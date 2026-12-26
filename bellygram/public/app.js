@@ -246,7 +246,7 @@ async function search(){
   if(wantYoutube){
    const ytItems=(global.videos||[]).filter(v=>v&&v.url&&clean(v.title||v.snippet||v.creator));
    if(ytItems.length){blocks.push(h('div',{className:'discover-section-title'},'YouTube videos'));blocks.push(...ytItems.map(v=>{
-    const match=String(v.url).match(/(?:v=|youtu\\.be\\/|shorts\\/)([A-Za-z0-9_-]{6,})/),id=match?.[1];
+    const match=String(v.url).match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{6,})/),id=match?.[1];
     const thumb=v.thumb||(id?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':'');
     return h('button',{className:'srow discover-result discover-video-result',type:'button',onclick:()=>id&&lightbox({kind:'yt',ref:id,title:clean(v.title),creator:clean(v.creator),isShort:!!v.isShort})},
      thumb?h('img',{src:thumb,alt:'',loading:'lazy',style:'width:112px;height:70px;object-fit:cover;border-radius:10px;background:#000'}):h('span',{className:'discover-reel-icon'},'▶'),
