@@ -1876,3 +1876,12 @@ body>#app{position:relative!important;z-index:1!important}
 }
 @keyframes belly-record-pulse{50%{box-shadow:0 0 0 7px rgba(196,59,72,.06),0 6px 20px rgba(196,59,72,.30)}}
 @media(prefers-reduced-motion:reduce){.dm .voice-record-btn[data-recording="1"]{animation:none}}
+
+.dm .bub.chat-deleted-message{
+ opacity:.62!important;
+ font-style:italic!important;
+ background:color-mix(in srgb,var(--sec) 68%,transparent)!important;
+ border:1px dashed color-mix(in srgb,var(--fg) 20%,transparent)!important;
+ box-shadow:none!important;
+}
+.dm .bub.chat-deleted-message span{font-size:12px}
