@@ -121,3 +121,8 @@ create table if not exists login_sessions(
  revoked_at timestamptz
 );
 create index if not exists login_sessions_user_active_idx on login_sessions(user_id,last_seen desc) where revoked_at is null;
+
+
+-- Global maintenance mode (single row controlled by administrators).
+create table if not exists maintenance_mode(id int primary key check(id=1),enabled boolean not null default false,message text not null default '',ends_at timestamptz,updated_by int references users on delete set null);
+insert into maintenance_mode(id,enabled,message,ends_at) values(1,false,'',null) on conflict(id) do nothing;
