@@ -544,6 +544,17 @@ function listPanel(kind,title,desc,empty){const box=h('div'),res=h('div'),q=h('i
  async function load(){cur=(await api('lists/'+kind)).map(x=>x.username);box.replaceChildren(...(cur.length?cur.map(n=>row(n,true)):[h('div',{className:'empty sm'},empty)]));if(q.value.trim())await find()}
  q.oninput=()=>{clearTimeout(t);t=setTimeout(()=>q.value.trim()?find():res.replaceChildren(),250)};load();
  return h('div',{},h('h3',{},title),h('div',{className:'mut',style:'margin-bottom:16px'},desc),q,res,h('hr',{style:'margin:12px 0'}),h('b',{},'Your list'),box)}
+function applyBellyWallpaper(){
+ let layer=document.getElementById('belly-wallpaper-layer');
+ const src=localStorage.bellyWallpaper||'';
+ if(!src){layer?.remove();return}
+ if(!layer){layer=document.createElement('div');layer.id='belly-wallpaper-layer';document.body.append(layer)}
+ const zoom=Number(localStorage.bellyWallpaperZoom||100),x=Number(localStorage.bellyWallpaperX||50),y=Number(localStorage.bellyWallpaperY||50),blur=Number(localStorage.bellyGlassBlur||24);
+ layer.style.backgroundImage='url("'+src+'")';layer.style.backgroundSize=zoom+'%';layer.style.backgroundPosition=x+'% '+y+'%';
+ document.documentElement.style.setProperty('--glass-blur',blur+'px');
+ document.documentElement.style.setProperty('--wallpaper-blur',(blur/3)+'px');
+}
+if(document.body)applyBellyWallpaper();
 const PANEL={
  edit(){const bio=h('textarea',{className:'inp',maxLength:150,value:ME.bio||''}),msg=h('div',{className:'ok'});
   return h('div',{},h('h3',{},'Edit profile'),h('div',{className:'srow',style:'margin-bottom:16px'},av(me,'md'),h('div',{},h('b',{},me),h('div',{className:'mut sm'},'You can change it below'))),h('div',{style:'font-weight:600;margin-bottom:6px'},'Bio'),bio,h('div',{className:'mut sm',style:'margin:4px 0 12px'},'Up to 150 characters'),msg,
@@ -571,49 +582,93 @@ const PANEL={
   const draw=()=>{
    preview.replaceChildren(...logos.map(([key,label])=>{
     const selected=(localStorage.bellyAppLogo||'emerald')===key;
-    return h('button',{
-     className:'app-logo-choice'+(selected?' active':''),
-     title:label,
-     onclick:()=>{localStorage.bellyAppLogo=key;applyAppLogo();draw()}
-    },
-     h('img',{
-      className:'app-logo-preview-img',
-      src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(APP_MARKS[key]),
-      alt:label,
-      style:'filter:'+selectedColor()[2]
-     }),
-     h('span',{},label),
-     h('span',{className:'app-logo-check'},selected?'✓':'')
-    );
+    return h('button',{className:'app-logo-choice'+(selected?' active':''),title:label,onclick:()=>{localStorage.bellyAppLogo=key;applyAppLogo();draw()}},
+     h('img',{className:'app-logo-preview-img',src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(APP_MARKS[key]),alt:label,style:'filter:'+selectedColor()[2]}),
+     h('span',{},label),h('span',{className:'app-logo-check'},selected?'✓':''));
    }));
   };
   const drawColors=()=>{
    colorPreview.replaceChildren(...APP_LOGO_COLORS.map(([key,label])=>{
     const active=(localStorage.bellyLogoColor||'green')===key;
     const swatches={green:'#20bd68',blue:'#398bfa',purple:'#9a63ed',pink:'#ec70b5',orange:'#f29a38',red:'#e65353'};
-    return h('button',{
-     className:'app-logo-color'+(active?' active':''),
-     title:label,
-     'aria-label':label,
-     style:'--logo-swatch:'+swatches[key],
-     onclick:()=>{localStorage.bellyLogoColor=key;applyAppLogo();drawColors();draw()}
-    },h('span',{}),h('small',{},label));
+    return h('button',{className:'app-logo-color'+(active?' active':''),title:label,'aria-label':label,style:'--logo-swatch:'+swatches[key],onclick:()=>{localStorage.bellyLogoColor=key;applyAppLogo();drawColors();draw()}},h('span',{}),h('small',{},label));
    }));
   };
-  draw();
-  drawColors();
+  const crop=h('div',{className:'wallpaper-crop-preview'});
+  let wallSrc=localStorage.bellyWallpaper||'';
+  let zoom=Number(localStorage.bellyWallpaperZoom||100),x=Number(localStorage.bellyWallpaperX||50),y=Number(localStorage.bellyWallpaperY||50);
+  const blur=Number(localStorage.bellyGlassBlur||24);
+  const file=h('input',{type:'file',accept:'image/*',className:'wallpaper-file'});
+  const zoomInput=h('input',{type:'range',min:100,max:220,step:1,value:zoom,className:'glass-range'});
+  const xInput=h('input',{type:'range',min:0,max:100,value:x,className:'glass-range'});
+  const yInput=h('input',{type:'range',min:0,max:100,value:y,className:'glass-range'});
+  const blurInput=h('input',{type:'range',min:0,max:32,step:1,value:blur,className:'glass-range'});
+  const status=h('div',{className:'mut sm wallpaper-status'});
+  const paint=()=>{
+   crop.style.backgroundImage=wallSrc?'url("'+wallSrc+'")':'none';
+   crop.style.backgroundSize=zoom+'%';
+   crop.style.backgroundPosition=x+'% '+y+'%';
+   zoomInput.value=zoom;xInput.value=x;yInput.value=y;
+  };
+  const setBlur=()=>{
+   document.documentElement.style.setProperty('--glass-blur',blurInput.value+'px');
+   document.documentElement.style.setProperty('--wallpaper-blur',(Number(blurInput.value)/3)+'px');
+   localStorage.bellyGlassBlur=blurInput.value;
+  };
+  zoomInput.oninput=()=>{zoom=Number(zoomInput.value);paint()};
+  xInput.oninput=()=>{x=Number(xInput.value);paint()};
+  yInput.oninput=()=>{y=Number(yInput.value);paint()};
+  blurInput.oninput=setBlur;
+  file.onchange=()=>{
+   const f=file.files&&file.files[0];if(!f)return;
+   if(!f.type.startsWith('image/')){status.textContent='Please choose an image file.';return}
+   const reader=new FileReader();
+   reader.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+     const scale=Math.min(1,1800/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
+     canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+     canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+     wallSrc=canvas.toDataURL('image/jpeg',.84);zoom=100;x=50;y=50;paint();status.textContent='Preview ready. Adjust the crop, then save.';
+    };
+    img.onerror=()=>{status.textContent='This image could not be opened.'};img.src=reader.result;
+   };
+   reader.onerror=()=>{status.textContent='Could not read this image.'};reader.readAsDataURL(f);
+  };
+  const saveWall=h('button',{className:'btn pri',onclick:()=>{
+   try{if(!wallSrc){status.textContent='Choose an image first.';return}
+    localStorage.bellyWallpaper=wallSrc;localStorage.bellyWallpaperZoom=String(zoom);localStorage.bellyWallpaperX=String(x);localStorage.bellyWallpaperY=String(y);
+    applyBellyWallpaper();status.textContent='Background saved on this device.';
+   }catch(e){status.textContent='Image is too large for browser storage. Try a smaller image.'}
+  }},'Save background');
+  const removeWall=h('button',{className:'btn',onclick:()=>{
+   wallSrc='';['bellyWallpaper','bellyWallpaperZoom','bellyWallpaperX','bellyWallpaperY'].forEach(k=>localStorage.removeItem(k));
+   paint();applyBellyWallpaper();status.textContent='Custom background removed.';
+  }},'Remove');
+  draw();drawColors();paint();setBlur();
   return h('div',{},
    h('h3',{},'Accessibility'),
    h('div',{className:'sbox'},
     srow('Reduce motion','Turn off decorative transitions and smooth scrolling.',toggle(!!S.reduceMotion,v=>save('reduceMotion',v))),
     srow('Use device text scaling','Bellygram follows your device or browser text-size settings.',h('span',{className:'mut sm'},'Device setting'))
    ),
+   h('h3',{style:'margin-top:24px'},'App background'),
+   h('p',{className:'mut'},'Choose a photo, adjust its crop and save it as your app background. This setting is stored on this device.'),
+   crop,file,
+   h('div',{className:'wallpaper-controls'},
+    srow('Zoom', 'Zoom in or out to crop the image.',zoomInput),
+    srow('Horizontal position','Move the crop left or right.',xInput),
+    srow('Vertical position','Move the crop up or down.',yInput)
+   ),
+   h('div',{className:'wallpaper-buttons'},saveWall,removeWall),status,
+   h('h3',{style:'margin-top:24px'},'Glass and blur'),
+   h('p',{className:'mut'},'Adjust the frosted-glass strength across supported panels and the softness of your background.'),
+   h('div',{className:'sbox'},srow('Glass / blur intensity','Move the slider to control the glass effect.',blurInput)),
    h('h3',{style:'margin-top:24px'},'App icon'),
    h('p',{className:'mut'},'Choose the Bellygram logo design and colour used inside the app. Green is the default.'),
-   preview,
-   h('h4',{style:'margin-top:20px'},'Logo colour'),
-   colorPreview
+   preview,h('h4',{style:'margin-top:20px'},'Logo colour'),colorPreview
   );
+ }
  }
 };
 
