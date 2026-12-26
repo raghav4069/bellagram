@@ -975,3 +975,4 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
 .app-logo-preview-img{width:58px;height:58px;display:block;border-radius:18px;object-fit:cover;box-shadow:0 8px 22px #0002}
 .app-logo-choice{min-width:0;transition:transform .18s ease,border-color .18s ease,background .18s ease}
 .app-logo-choice:active{transform:scale(.96)}
+\n.app-logo-colors{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.app-logo-color{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line,rgba(128,128,128,.25));border-radius:999px;background:var(--panel,transparent);color:inherit;cursor:pointer}.app-logo-color>span{width:17px;height:17px;border-radius:50%;background:var(--logo-swatch);box-shadow:0 0 0 2px rgba(128,128,128,.18)}.app-logo-color.active{border-color:var(--accent,#20bd68);box-shadow:0 0 0 1px var(--accent,#20bd68)}.app-logo-color small{font-size:12px}\n
