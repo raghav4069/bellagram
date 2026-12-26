@@ -837,10 +837,10 @@ function adminUserMenu(u,refresh){
 async function admin(){
  if(!ME.is_admin){go('home');return}
  const root=h('div',{className:'admin-wrap'});
- const heading=h('div',{className:'admin-hero'},h('div',{className:'admin-kicker'},'BELLYGRAM CONTROL'),h('h2',{},'Admin panel'),h('p',{},'Manage users, Belly Verified applications, profile appeals, risk levels and reports.'));
+ const heading=h('div',{className:'admin-hero'},h('div',{className:'admin-kicker'},'BELLYGRAM CONTROL'),h('h2',{},'Admin panel'),h('p',{},'Manage users, Belly Verified applications, profile appeals, risk levels and reports.'),h('button',{className:'btn pri',style:'margin-top:14px',onclick:()=>{adminTab='maintenance';draw()}},'Maintenance mode'));
  const tabs=h('div',{className:'admin-tabs'}),content=h('div',{className:'admin-content'});
  const search=h('input',{className:'inp admin-search',placeholder:'Search users by username…',autocomplete:'off'});
- const names=['dashboard','users','reports','verification','appeals','risk','signals','audit','maintenance'];
+ const names=['maintenance','dashboard','users','reports','verification','appeals','risk','signals','audit'];
  const labels={dashboard:'Overview',users:'All users',reports:'Reports',verification:'Belly Verified',appeals:'Appeals',risk:'Risk levels',signals:'Spam signals',audit:'Audit log',maintenance:'Maintenance mode'};
  const tab=(key)=>h('button',{className:'admin-tab'+(adminTab===key?' active':''),onclick:()=>{adminTab=key;draw()}},labels[key]);
  const panel=h('div',{className:'admin-list'});
