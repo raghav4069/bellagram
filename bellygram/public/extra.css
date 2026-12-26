@@ -2472,3 +2472,47 @@ dialog.md.chat-edit-dialog{width:min(420px,calc(100% - 28px));border:1px solid c
  background:linear-gradient(110deg,rgba(255,255,255,.24),rgba(255,255,255,.36),rgba(255,255,255,.24))!important;
  border-color:rgba(255,255,255,.62)!important;
 }
+
+/* Unified soft-light glass profile: one continuous surface from avatar to identity. */
+#view .pf.profile-redesign .profile-hero{
+ display:flex!important;
+ align-items:center!important;
+ gap:14px!important;
+ padding:14px!important;
+ border:1px solid rgba(255,255,255,.48)!important;
+ border-radius:25px!important;
+ background:
+  linear-gradient(112deg,rgba(188,216,250,.27) 0%,rgba(218,205,246,.23) 52%,rgba(184,229,215,.25) 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.58),0 10px 28px rgba(55,75,105,.075)!important;
+ backdrop-filter:blur(34px) saturate(160%)!important;
+ -webkit-backdrop-filter:blur(34px) saturate(160%)!important;
+}
+#view .pf.profile-redesign .profile-hero>.av.lg{
+ flex:0 0 auto!important;
+ border:2px solid rgba(255,255,255,.72)!important;
+ outline:1px solid rgba(164,190,225,.22)!important;
+ background:rgba(255,255,255,.20)!important;
+ box-shadow:0 5px 18px rgba(70,90,125,.13),inset 0 1px 0 rgba(255,255,255,.82)!important;
+}
+#view .pf.profile-redesign .profile-hero>.pfi{
+ flex:1 1 auto!important;
+ min-width:0!important;
+ padding:4px 6px!important;
+ border:1px solid rgba(255,255,255,.34)!important;
+ border-radius:18px!important;
+ background:rgba(255,255,255,.16)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.46)!important;
+ backdrop-filter:blur(24px) saturate(155%)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(155%)!important;
+}
+#view .pf.profile-redesign .profile-hero>.pfi .profile-bio{
+ background:rgba(255,255,255,.13)!important;
+ border-color:rgba(255,255,255,.30)!important;
+}
+#view .pf.profile-redesign .profile-hero>.av.lg img{
+ filter:none!important;
+}
+@media(max-width:600px){
+ #view .pf.profile-redesign .profile-hero{gap:10px!important;padding:11px!important;border-radius:21px!important}
+ #view .pf.profile-redesign .profile-hero>.pfi{padding:4px!important;border-radius:15px!important}
+}
