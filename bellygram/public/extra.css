@@ -2260,3 +2260,12 @@ dialog.md.chat-edit-dialog{width:min(420px,calc(100% - 28px));border:1px solid c
 /* Unified privacy and security glass surfaces */
 .setr .sbox,.setr .sr,.setr .security-2fa-card,.setr .security-section-head,.setr .security-session-row{background:color-mix(in srgb,var(--sec) 82%,transparent);border:1px solid var(--line);border-radius:17px;backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%);box-shadow:0 12px 32px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.10)}
 .setr .sbox{padding:14px;margin:12px 0}.setr .sr{padding:13px;margin:8px 0}.setr .st{font-weight:650;letter-spacing:-.01em}.setr .ss{line-height:1.5}
+
+/* Reel gesture overlay and history cards */
+.reel-gesture-layer{position:absolute;inset:0;z-index:5;background:transparent;touch-action:manipulation;cursor:pointer}
+.reel-pause-mark{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;pointer-events:none;font-size:54px;color:#fff;text-shadow:0 2px 16px #000}
+.reel-like-flash{position:absolute;left:50%;top:50%;z-index:7;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.35);font-size:92px;color:#fff;text-shadow:0 4px 24px #0008}
+.reel-like-flash.show{animation:reel-like-pop .62s cubic-bezier(.2,.8,.25,1) both}
+@keyframes reel-like-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}28%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}65%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.85)}}
+.reel-mute{position:absolute!important;right:14px!important;top:14px!important;z-index:9!important;display:none;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:1px solid #ffffff66!important;border-radius:50%!important;background:#111b!important;color:#fff!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.reel-history-row{display:flex;gap:12px;align-items:center}.reel-history-thumb{width:62px;height:84px;flex:0 0 62px;object-fit:cover;border-radius:10px;background:var(--sec)}.reel-history-placeholder{display:grid;place-items:center;font-weight:800;color:var(--mut)}.reel-history-row .grow{min-width:0}
