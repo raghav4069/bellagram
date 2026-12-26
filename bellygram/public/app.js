@@ -501,9 +501,9 @@ async function chat(){const list=h('div'),thr=h('div',{className:'dmr'}),res=h('
   const [l,pin]=await Promise.all([api('chat/'+encodeURIComponent(peer)+'/messages'),api('chat/'+encodeURIComponent(peer)+'/pin')]);
   const box=h('div',{className:'thr'});
   thr.dataset.chatTheme=localStorage.getItem('bellyChatTheme:'+peer)||'default';const savedWallpaper=localStorage.getItem('bellyChatWallpaper:'+peer);thr.style.setProperty('--chat-wallpaper',savedWallpaper?'url("'+savedWallpaper+'")':'none');
-  if(pin)box.append(h('div',{className:'chat-pinned'},h('b',{},'Pinned message'),h('span',{},pin.body),h('button',{className:'ib',title:'Unpin',onclick:async()=>{await api('chat/'+encodeURIComponent(peer)+'/pin',{messageId:null});}})));
+  if(pin)box.append(h('div',{className:'chat-pinned'},h('b',{},'Pinned message'),h('span',{},pin.body),h('button',{className:'ib',title:'Unpin',onclick:async()=>{try{await api('chat/'+encodeURIComponent(peer)+'/pin',{messageId:null});await draw()}catch(e){alert(e.error||'Could not unpin message')}}})));
 
-  const messageNode=x=>{const b=h('div',{className:'bub'+(x.mine?' me':'')});if(x.deleted_at){b.classList.add('chat-deleted-message');b.append(h('span',{},x.mine?'You deleted this message':'This message was deleted'));return b;}
+  const messageNode=x=>{const b=h('div',{className:'bub chat-message-enter'+(x.mine?' me':'')});if(x.deleted_at){b.classList.add('chat-deleted-message');b.append(h('span',{},x.mine?'You deleted this message':'This message was deleted'));return b;}
    if(x.reply)b.append(h('div',{className:'chat-reply-quote'},x.reply.mine?'You: ':'Reply: ',String(x.reply.body||'').slice(0,120)));
    if(x.message_type==='voice'&&x.media){
     const audio=h('audio',{preload:'metadata',src:x.media}),play=h('button',{className:'voice-wave-play',title:'Play voice message','aria-label':'Play voice message',onclick:async()=>{try{if(audio.paused)await audio.play();else audio.pause()}catch{}}},ic('play',16)),wave=h('div',{className:'voice-wave-bars','aria-label':'Voice message waveform'}),time=h('span',{className:'voice-wave-time'},'0:00'),player=h('div',{className:'voice-wave-player'});
