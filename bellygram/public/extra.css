@@ -2176,3 +2176,5 @@ dialog.md.story-studio>.mb{padding:16px;max-height:90dvh;overflow:auto;display:f
 .story-highlight-item img{max-width:100%;max-height:65vh;object-fit:contain}
 .story-highlight-item p{position:absolute;left:8%;right:8%;bottom:12px;text-shadow:0 2px 8px #000}
 @media(max-width:520px){.story-poll-fields{grid-template-columns:1fr}.story-manage-card{flex-wrap:wrap}.story-studio-launch{font-size:11px;padding:8px 10px}}
+
+.story-song-label{display:block;margin-top:10px;font-size:13px;opacity:.82}.story-highlight-create input[type=file]{max-width:100%;font-size:12px}
