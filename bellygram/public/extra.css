@@ -2271,3 +2271,13 @@ dialog.md.chat-edit-dialog{width:min(420px,calc(100% - 28px));border:1px solid c
 .reel-history-row{display:flex;gap:12px;align-items:center}.reel-history-thumb{width:62px;height:84px;flex:0 0 62px;object-fit:cover;border-radius:10px;background:var(--sec)}.reel-history-placeholder{display:grid;place-items:center;font-weight:800;color:var(--mut)}.reel-history-row .grow{min-width:0}
 
 .reel-history-tabs{display:flex;gap:8px;margin:12px 0}.reel-history-tabs .btn{flex:1;min-height:36px;border-radius:12px}
+
+
+/* Reels: keep the action dock above the full-video gesture surface. */
+.reels-page .reel>.rail{z-index:60!important;pointer-events:auto!important}
+.reels-page .reel>.meta{z-index:55!important}
+.reels-page .reel>.pl{z-index:1}
+.reels-page .reel .pl .reel-gesture-layer{z-index:5}
+.reels-page .reel .pl .reel-pause-mark{z-index:6;pointer-events:none}
+.reels-page .reel .pl .reel-like-flash{z-index:7;pointer-events:none;color:#ff315f;filter:drop-shadow(0 4px 22px rgba(255,35,95,.65))}
+.reels-page .reel .pl .reel-like-flash svg{fill:#ff315f;stroke:#ff315f;filter:drop-shadow(0 0 10px rgba(255,70,120,.8))}
