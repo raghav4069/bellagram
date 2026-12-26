@@ -508,7 +508,8 @@ let ptab='posts';
 async function profile(){const name=pu||me,v=$('#view');let p;
  try{p=await api('profile/'+encodeURIComponent(name))}catch{v.append(h('div',{className:'empty'},ic('me',64),h('h3',{},'Bellygram user'),'This account isn\u2019t available.'));return}
  const mineP=name==me,mine=new Set,grid=h('div',{className:'xg'}),acts=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'});
- if(mineP)acts.append(h('button',{className:'btn',onclick:()=>{spanel='edit';go('settings')}},'Edit profile'),h('button',{className:'btn',onclick:()=>{if(spanel!==null){pushNavState();spanel=null;go('settings',true)}}},ic('settings',18)));
+ acts.className='profile-actions';
+ if(mineP)acts.append(h('button',{className:'btn profile-edit-action',onclick:()=>{spanel='edit';go('settings')}},'Edit profile'));
  else acts.append(followBtn(name,p.isFollowing,()=>go('me'),p.requested),h('button',{className:'btn',onclick:()=>{peer=name;go('chat')}},'Message'));
  const drawGrid=async()=>{grid.replaceChildren();
   if(ptab=='saved'&&mineP){const l=await api('saved');grid.append(...(l.length?l.map(x=>tile(x)):[h('div',{className:'empty',style:'grid-column:1/-1'},'Only you can see what you\\u2019ve saved. Tap the bookmark on a post or reel.')]));return}
@@ -516,7 +517,7 @@ async function profile(){const name=pu||me,v=$('#view');let p;
   grid.append(...(p.posts.length?p.posts.map(x=>tile({kind:'post',username:name,...x})):[h('div',{className:'empty',style:'grid-column:1/-1'},mineP?'Tap Create to share your first post.':'No posts yet.')]))};
  const tabs=h('div',{className:'tabs'},h('button',{className:ptab=='posts'?'on':'',onclick:()=>{ptab='posts';go('me')}},'Posts'),mineP?h('button',{className:ptab=='reels'?'on':'',onclick:()=>{ptab='reels';go('me')}},'Reels'):null,mineP?h('button',{className:ptab=='saved'?'on':'',onclick:()=>{ptab='saved';go('me')}},'Saved'):null);
  v.append(h('div',{className:'pf profile-redesign'},h('div',{className:'pfh profile-hero'},av(name,'lg'),h('div',{className:'pfi'},h('div',{className:'pfn'},h('span',{},name),p.private?ic('lock',18):null,acts),
-   h('div',{className:'stats profile-stats'},h('span',{},h('b',{},String(p.postCount)),' posts'),h('button',{className:'stat-link',onclick:()=>showPeople(name,'followers')},h('b',{},String(p.followers)),' followers'),h('button',{className:'stat-link',onclick:()=>showPeople(name,'following')},h('b',{},String(p.following)),' following')),p.bio?h('div',{className:'tx'},p.bio):null)),
+   h('div',{className:'stats profile-stats'},h('span',{},h('b',{},String(p.postCount)),' posts'),h('button',{className:'stat-link',onclick:()=>showPeople(name,'followers')},h('b',{},String(p.followers)),' followers'),h('button',{className:'stat-link',onclick:()=>showPeople(name,'following')},h('b',{},String(p.following)),' following')),acts,p.bio?h('div',{className:'tx profile-bio'},p.bio):null)),
   tabs,p.locked?h('div',{className:'empty'},ic('lock',44),h('h3',{style:'margin-top:8px'},'This account is private'),'Follow this account to see their photos and videos.'):h('div',{style:'padding-top:4px'},grid)));
  if(!p.locked)drawGrid()}
 
@@ -985,6 +986,7 @@ const reelLink=r=>r.platform=='bellygram'?location.origin+r.ref:orig(r);
 /* profile menu / about / admin */
 const lst=async(k,n,txt,d)=>{try{const r=await api(`lists/${k}/${encodeURIComponent(n)}`,{});d.querySelector('.ok').textContent=txt[r.on?0:1];if(k=='blocked'&&r.on){d.close();pu='';go('home')}}catch(e){d.querySelector('.ok').textContent=e.error||'Failed'}};
 function profileMenu(name,x,mineP){const ok=h('div',{className:'ok'}),b=(t,fn)=>h('button',{className:'btn full',onclick:fn},t),link=location.origin+'/?u='+encodeURIComponent(name);let d;const items=[];
+ if(mineP)items.push(b('Edit profile',()=>{d.close();spanel='edit';go('settings')}));
  if(!mineP)items.push(b('Block',()=>lst('blocked',name,['Blocked.','Unblocked.'],d)),b('Restrict',()=>lst('restricted',name,['Restricted.','Restriction removed.'],d)),b('Close friend',()=>lst('close',name,['Added to close friends.','Removed from close friends.'],d)),b('Mute',()=>lst('muted',name,['Muted.','Unmuted.'],d)));
  items.push(b('Share profile',async()=>{if(await shareLink(link,name+' on Bellygram'))ok.textContent='Link copied.'}),b('QR code',()=>{d.close();const m=modal([h('div',{className:'mt'},name),h('img',{src:'/api/qr?t='+encodeURIComponent(link),alt:'QR code',style:'width:240px;max-width:100%;margin:0 auto;border-radius:12px;background:#fff'}),h('div',{className:'mut sm',style:'text-align:center'},'Scan to open this profile.'),h('button',{className:'btn full',onclick:()=>m.close()},'Close')])}),
   b('About this account',()=>{d.close();const m=modal([h('div',{className:'mt'},'About this account'),h('div',{},h('b',{},'Date joined: '),fmtDate(x.created)),h('div',{},h('b',{},'Username changes: '),String(x.username_changes)),h('div',{},h('b',{},'Country: '),countryName(x.country)),h('button',{className:'btn full',onclick:()=>m.close()},'Close')])}));
