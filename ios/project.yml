@@ -1,0 +1,28 @@
+name: Bellygram
+options:
+  bundleIdPrefix: com.raghavgaur
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    PRODUCT_BUNDLE_IDENTIFIER: com.raghavgaur.bellygram
+    PRODUCT_NAME: Bellygram
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    GENERATE_INFOPLIST_FILE: YES
+    INFOPLIST_KEY_CFBundleDisplayName: Bellygram
+    INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.social-networking
+    INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+    INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads: NO
+targets:
+  Bellygram:
+    type: application
+    platform: iOS
+    sources:
+      - path: BellygramApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.raghavgaur.bellygram
+        INFOPLIST_KEY_UIStatusBarStyle: UIStatusBarStyleLightContent
+        INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance: NO
