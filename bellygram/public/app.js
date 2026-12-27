@@ -1049,7 +1049,7 @@ window.noteDlg = function noteDlg(cur,done){
  const t=h('textarea',{className:'note-editor',placeholder:'Share a thought…',maxLength:60,value:cur?.body||''}),
  song=h('input',{className:'inp',placeholder:'Spotify link or direct MP3/OGG URL (optional)',maxLength:500,value:cur?.song||''}),songSearch=h('input',{className:'inp',placeholder:'Search Spotify to add a song'}),songResults=h('div',{className:'spotify-results'}),audioPreview=h('audio',{controls:true,preload:'none',hidden:true,style:'width:100%'}),songPreview=h('div',{className:'spotify-preview'}),
  err=h('div',{className:'err'});let bg=cur?.bg||NOTE_BG[0],emoji='';
- const palette=h('div',{className:'note-palette',hidden:true}),prev=h('div',{className:'note-preview'});
+ const palette=h('div',{className:'note-palette'}),prev=h('div',{className:'note-preview'});
  const draw=()=>{prev.style.setProperty('background',bg,'important');prev.style.setProperty('--note-bg',bg);prev.replaceChildren(h('span',{className:'note-emoji'},emoji),h('span',{},t.value||'Your note'))};
  t.oninput=draw;
  const customColor=h('input',{type:'color',value:bg,title:'Choose custom note colour',className:'note-custom-color',oninput:e=>{bg=e.target.value;draw()}});
