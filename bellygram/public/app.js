@@ -1026,7 +1026,7 @@ function createDlg(kind){if(!kind){const opts=[['post','Post'],['reel','Reel'],[
  song.onchange=()=>{const meta=readSong(song.value.trim()),sp=spotifyEmbedUrl(meta.url);songPreview.replaceChildren(/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:[?#].*)?$/i.test(meta.url)?h('audio',{src:meta.url,controls:true,preload:'none',style:'width:100%'}):sp?h('iframe',{src:sp,title:'Story song player',allow:'autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture',allowFullscreen:true,loading:'eager'}):null,meta.title?h('div',{className:'mut sm'},'Selected: '+meta.title+(meta.artist?' · '+meta.artist:'')):null)};song.oninput=song.onchange;tpanel.hidden=!(kind=='reel'||kind=='story');pick(null);const d=modal([h('div',{className:'mt'},title),drop,prev,cap,songSearchRow,songResults,song,tpanel,songPreview,aud,sensitiveRow,cat,alsoRow,alsoReelRow,err,share,h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')],'wide')}
 
 /* notes in messages */
-const NOTE_BG=['#4a5df9','#e1306c','#1db954','#f5a623','#8e44ad','#2d3436'],EMOJI=['😀','😂','😍','🥳','😎','🔥','💯','🎶','❤️','😴','🙌','✨'];
+const NOTE_BG=['#4a5df9','#e1306c','#1db954','#f5a623','#8e44ad','#2d3436'],EMOJI=['😀','😂','😍','🥳','😎','🔥','💯','🎶','❤️','😴','🙌','✨','😊','🥰','😘','🤩','🤔','😇','😭','😡','🤯','🥹','😜','🤗','🫶','💖','💕','💫','⭐','🌈','☀️','🌙','🌸','🌷','🌻','🍀','🦋','🐱','🐶','🐼','🍓','🍒','🍕','☕','🎧','🎵','🎮','⚽','🏆','🎉','🎂','🎁','🚀','🌍','💻','📸','✈️','🏖️','🌊','💐','🧸','👑','💎','🪄','🧿','🕊️'];
 function noteView(n,done,own=false){
  const audioUrl=/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:[?#].*)?$/i.test(n.song||'');
  const sp=spotifyEmbedUrl(n.song);
@@ -1052,9 +1052,10 @@ window.noteDlg = function noteDlg(cur,done){
  const palette=h('div',{className:'note-palette',hidden:true}),prev=h('div',{className:'note-preview'});
  const draw=()=>{prev.style.setProperty('background',bg,'important');prev.style.setProperty('--note-bg',bg);prev.replaceChildren(h('span',{className:'note-emoji'},emoji),h('span',{},t.value||'Your note'))};
  t.oninput=draw;
- const colors=h('div',{className:'note-colors'},NOTE_BG.map(c=>h('button',{title:'Set background',style:'background:'+c,onclick:()=>{bg=c;draw()}})));
- palette.append(colors);
- const emojiBtn=h('button',{className:'note-emoji-btn',title:'Add emoji',onclick:()=>{const m=modal([h('div',{className:'mt'},'Choose an emoji'),h('div',{className:'emoji-grid note-emoji-picker'},EMOJI.map(e=>h('button',{className:'btn',onclick:()=>{emoji=e;draw();m.close()}},e)))],'note-emoji-picker');}});
+ const customColor=h('input',{type:'color',value:bg,title:'Choose custom note colour',className:'note-custom-color',oninput:e=>{bg=e.target.value;draw()}});
+ const colors=h('div',{className:'note-colors'},NOTE_BG.map(c=>h('button',{title:'Set background',style:'background:'+c,onclick:()=>{bg=c;customColor.value=c;draw()}})),h('label',{className:'note-custom-color-wrap',title:'Custom colour'},customColor,h('span',{},'＋')));
+ palette.append(h('div',{className:'note-palette-label'},'Choose a colour'),colors);
+ const emojiBtn=h('button',{className:'note-emoji-btn',title:'Choose emoji',onclick:()=>{let expanded=false,m;const grid=h('div',{className:'emoji-grid note-emoji-picker'});const render=()=>{grid.replaceChildren(...EMOJI.slice(0,expanded?EMOJI.length:24).map(e=>h('button',{className:'btn',onclick:()=>{emoji=e;draw();m.close()}},e)),h('button',{className:'btn emoji-more-btn',title:expanded?'Show fewer emojis':'More emojis',onclick:()=>{expanded=!expanded;render()}},expanded?'−':'＋'));};render();m=modal([h('div',{className:'mt'},'Choose an emoji'),grid],'note-emoji-picker');}});
  const colorBtn=h('button',{className:'note-color-btn',title:'Change note background',onclick:()=>palette.hidden=!palette.hidden},'Background colour');
  const d=modal([
   h('div',{className:'mt'},'New note'),
