@@ -2786,3 +2786,14 @@ html.chat-open body #sb.sb{
  html.chat-open body #sb.sb{display:none!important;visibility:hidden!important}
  html.chat-open main#view{margin:0!important;padding:0!important}
 }
+
+
+/* Use a clear text-presentation information glyph in the chat header. */
+.chat-thread-head .chat-head-icon{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+.chat-thread-head .chat-info-glyph{
+ display:block!important;font-family:"Segoe UI Symbol","Noto Sans Symbols 2",sans-serif!important;
+ font-size:22px!important;font-weight:600!important;line-height:1!important;
+ font-variant-emoji:text!important;color:var(--fg)!important;
+}
