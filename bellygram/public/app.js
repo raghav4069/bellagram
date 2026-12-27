@@ -1033,7 +1033,7 @@ function noteView(n,done,own=false){
  const audio=audioUrl?h('audio',{src:n.song,autoplay:true,preload:'auto',hidden:true}):null;
  // Spotify requires its own visible player; browsers may block hidden/cross-origin autoplay.
  const spotify=sp?h('iframe',{src:sp,title:'Play note music',allow:'autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture',allowFullscreen:true,loading:'eager',style:'display:block;width:100%;max-width:420px;height:152px;margin:14px auto 0;border:0;border-radius:12px'}):null;
- const preview=h('div',{className:'note-preview',style:'--note-bg:'+(n.bg||NOTE_BG[0])+';background:'+(n.bg||NOTE_BG[0])+' !important;min-height:220px;font-size:clamp(24px,5vw,34px);padding:28px;white-space:pre-wrap;overflow-wrap:anywhere;position:relative'},noteText(n.body),noteBadge(n.body));
+ const preview=h('div',{className:'note-preview note-view-preview',style:'--note-bg:'+(n.bg||NOTE_BG[0])+';background:'+(n.bg||NOTE_BG[0])+' !important;min-height:220px;font-size:clamp(24px,5vw,34px);padding:28px;white-space:pre-wrap;overflow-wrap:anywhere;position:relative'},noteText(n.body),noteBadge(n.body));
  const err=h('div',{className:'err'});
  let d;
  const remove=async()=>{try{await api('notes',null,'DELETE');d.close();done();window.noteDlg(null,done)}catch(e){err.textContent=e.error||'Could not delete note'}};
@@ -1054,7 +1054,7 @@ window.noteDlg = function noteDlg(cur,done){
  t.oninput=draw;
  const colors=h('div',{className:'note-colors'},NOTE_BG.map(c=>h('button',{title:'Set background',style:'background:'+c,onclick:()=>{bg=c;draw()}})));
  palette.append(colors);
- const emojiBtn=h('button',{className:'note-emoji-btn',title:'Add emoji',onclick:()=>{const m=modal([h('div',{className:'mt'},'Choose an emoji'),h('div',{className:'emoji-grid'},EMOJI.map(e=>h('button',{className:'btn',onclick:()=>{emoji=e;draw();m.close()}},e)))]);}});
+ const emojiBtn=h('button',{className:'note-emoji-btn',title:'Add emoji',onclick:()=>{const m=modal([h('div',{className:'mt'},'Choose an emoji'),h('div',{className:'emoji-grid note-emoji-picker'},EMOJI.map(e=>h('button',{className:'btn',onclick:()=>{emoji=e;draw();m.close()}},e)))],'note-emoji-picker');}});
  const colorBtn=h('button',{className:'note-color-btn',title:'Change note background',onclick:()=>palette.hidden=!palette.hidden},'Background colour');
  const d=modal([
   h('div',{className:'mt'},'New note'),
@@ -1064,7 +1064,7 @@ window.noteDlg = function noteDlg(cur,done){
   palette,h('div',{className:'spotify-search-row'},songSearch,h('button',{className:'btn',onclick:()=>spotifySearchInto(songSearch.value,songResults,x=>{song.value=x.url;song.onchange();songResults.replaceChildren()})},'Search')),songResults,song,audioPreview,songPreview,h('div',{className:'mut sm'},'Direct audio links can play automatically when your browser allows it. Spotify may require playback permission from its player.'),err,
   h('button',{className:'btn pri full',onclick:async()=>{try{await api('notes',{body:(emoji+' '+t.value).trim(),bg,song:song.value});d.close();done()}catch(e){err.textContent=e.error||'Could not share'}}},'Share note (24 hours)'),
   h('button',{className:'btn full',onclick:()=>d.close()},'Cancel')
- ]);
+ ],'note-create');
  song.onchange=()=>{const v=song.value.trim(),sp=spotifyEmbedUrl(v);if(/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(?:[?#].*)?$/i.test(v)){audioPreview.src=v;audioPreview.hidden=false}else{audioPreview.pause();audioPreview.removeAttribute('src');audioPreview.hidden=true}songPreview.replaceChildren(sp?h('iframe',{src:sp,title:'Spotify note player',allow:'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',loading:'lazy'}):null)};song.oninput=song.onchange;song.onchange();
  draw();
 }
