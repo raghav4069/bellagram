@@ -3106,3 +3106,33 @@ dialog.md.note-create::backdrop,dialog.md.note-emoji-picker::backdrop{
 @media(prefers-reduced-motion:reduce){
  .note-create .note-emoji,.note-create .note-toolbar button,.note-emoji-picker .emoji-grid button{animation:none!important;transition:none!important}
 }
+
+
+/* Compact centered note composer refinement */
+dialog.md.note-create{
+ position:fixed!important;inset:0!important;margin:auto!important;
+ width:min(420px,calc(100vw - 34px))!important;max-width:420px!important;
+ max-height:min(82dvh,660px)!important;height:auto!important;
+ border-radius:25px!important;
+}
+dialog.md.note-create>.mb{
+ max-height:min(82dvh,660px)!important;
+ padding:16px!important;gap:10px!important;
+}
+.note-create .mt{font-size:18px!important;letter-spacing:-.3px!important}
+.note-create .note-toolbar{padding:7px 9px!important;gap:8px!important;border-radius:15px!important}
+.note-create .note-emoji-btn,.note-create .note-color-btn{min-height:36px!important;padding:7px 11px!important}
+.note-create .note-emoji-btn{width:39px!important;font-size:18px!important}
+.note-create .note-preview{min-height:142px!important;padding:17px 15px!important;gap:8px!important;border-radius:20px!important}
+.note-create .note-preview .note-emoji{font-size:35px!important}
+.note-create .note-preview>span:last-child{font-size:clamp(18px,4.5vw,24px)!important}
+.note-create .note-editor{min-height:66px!important;max-height:112px!important;padding:11px 12px!important;font-size:14px!important}
+.note-create .note-palette{padding:9px!important;border-radius:15px!important}
+.note-create .note-colors{gap:9px!important}
+.note-create .note-colors button{width:29px!important;height:29px!important}
+.note-create .btn.full{min-height:42px!important}
+@media(max-width:767px){
+ dialog.md.note-create{width:min(390px,calc(100vw - 30px))!important;max-height:80dvh!important}
+ dialog.md.note-create>.mb{max-height:80dvh!important;padding:14px!important;gap:9px!important}
+ .note-create .note-preview{min-height:132px!important}
+}
