@@ -2630,3 +2630,74 @@ html.chat-open #sb{display:none!important}
 .chat-reel-preview iframe{display:block!important;width:100%!important;aspect-ratio:16/9!important;border:0!important}
 .chat-reel-preview small{display:block!important;padding:6px 9px!important;color:var(--mut)!important}
 dialog.md.chat-poll-dialog>.mb{display:flex;flex-direction:column;gap:10px}
+
+/* Fix: make the active one-to-one chat truly edge-to-edge and keep its call header visible. */
+@media(max-width:767px){
+ html.chat-open #mtop,
+ html.chat-open #sb{display:none!important;visibility:hidden!important}
+ html.chat-open body,
+ html.chat-open #app,
+ html.chat-open main#view{overflow:hidden!important}
+ html.chat-open main#view{
+  height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+  min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;border:0!important;
+ }
+ html.chat-open #view>.dm{
+  display:block!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;
+  outline:0!important;box-shadow:none!important;overflow:hidden!important;
+ }
+ html.chat-open #view>.dm>.dmr{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  position:relative!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;
+  outline:0!important;box-shadow:none!important;overflow:hidden!important;
+ }
+ html.chat-open .dm .dmr>.chat-thread-head{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;z-index:12!important;
+  flex:0 0 62px!important;width:100%!important;min-height:62px!important;
+  height:62px!important;max-height:62px!important;
+  align-items:center!important;gap:6px!important;
+  margin:0!important;padding:7px 9px!important;
+  border:0!important;border-bottom:1px solid var(--line)!important;
+  border-radius:0!important;overflow:visible!important;
+  background:color-mix(in srgb,var(--bg) 82%,transparent)!important;
+  backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important;
+ }
+ html.chat-open .dm .chat-thread-head .chat-head-profile{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;
+ }
+ html.chat-open .dm .chat-thread-head .grow{flex:0 1 4px!important;min-width:0!important}
+ html.chat-open .dm .chat-thread-head .call-btn,
+ html.chat-open .dm .chat-thread-head .chat-head-icon,
+ html.chat-open .dm .chat-thread-head .chat-back{
+  display:inline-flex!important;visibility:visible!important;opacity:1!important;
+  flex:0 0 38px!important;width:38px!important;min-width:38px!important;
+  height:38px!important;min-height:38px!important;padding:0!important;
+  align-items:center!important;justify-content:center!important;
+ }
+ html.chat-open .dm .dmr>.chat-message-search,
+ html.chat-open .dm .dmr>.chat-typing-label,
+ html.chat-open .dm .dmr>.thr,
+ html.chat-open .dm .dmr>.mf,
+ html.chat-open .dm .dmr>.chat-composer{display:flex!important;visibility:visible!important}
+ html.chat-open .dm .dmr>.thr{
+  flex:1 1 auto!important;width:100%!important;min-height:0!important;
+  margin:0!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;overflow-y:auto!important;
+ }
+ html.chat-open .dm .dmr>.mf,
+ html.chat-open .dm .dmr>.chat-composer{
+  flex:0 0 auto!important;width:100%!important;
+  margin:0!important;border:0!important;border-top:1px solid var(--line)!important;
+  border-radius:0!important;box-shadow:none!important;
+  padding-bottom:calc(9px + env(safe-area-inset-bottom,0px))!important;
+ }
+}
