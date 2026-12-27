@@ -2797,3 +2797,21 @@ html.chat-open body #sb.sb{
  font-size:22px!important;font-weight:600!important;line-height:1!important;
  font-variant-emoji:text!important;color:var(--fg)!important;
 }
+
+
+/* Information control: CSS-drawn text icon, never an emoji glyph. */
+.chat-thread-head .chat-info-glyph{
+ position:relative!important;display:inline-block!important;
+ width:19px!important;height:19px!important;flex:0 0 19px!important;
+ border:1.7px solid currentColor!important;border-radius:50%!important;
+ color:var(--fg)!important;font-size:0!important;line-height:0!important;
+ font-family:Arial,sans-serif!important;font-variant-emoji:text!important;
+}
+.chat-thread-head .chat-info-glyph:before{
+ content:""!important;position:absolute!important;left:7.7px!important;top:4px!important;
+ width:2px!important;height:2px!important;border-radius:50%!important;background:currentColor!important;
+}
+.chat-thread-head .chat-info-glyph:after{
+ content:""!important;position:absolute!important;left:7.7px!important;top:8px!important;
+ width:2px!important;height:6px!important;border-radius:1px!important;background:currentColor!important;
+}
