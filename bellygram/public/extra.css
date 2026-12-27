@@ -2701,3 +2701,34 @@ dialog.md.chat-poll-dialog>.mb{display:flex;flex-direction:column;gap:10px}
   padding-bottom:calc(9px + env(safe-area-inset-bottom,0px))!important;
  }
 }
+
+/* Compact, collision-safe chat typography and responsive message bubbles. */
+.dm .bub{
+ box-sizing:border-box!important;
+ max-width:min(82%,440px)!important;
+ min-width:0!important;
+ padding:10px 13px!important;
+ font-size:14px!important;
+ line-height:1.45!important;
+ letter-spacing:0!important;
+ white-space:pre-wrap!important;
+ overflow-wrap:anywhere!important;
+ word-break:normal!important;
+}
+.dm .bub *{
+ max-width:100%!important;
+ box-sizing:border-box!important;
+ font-size:inherit;
+ line-height:inherit;
+ overflow-wrap:anywhere!important;
+}
+.dm .bub a{overflow-wrap:anywhere!important;word-break:break-word!important}
+.dm .bub img,.dm .bub video{max-width:100%!important;height:auto!important}
+.dm .thr{min-width:0!important}
+.chat-reel-preview{width:min(72vw,340px)!important;max-width:100%!important;margin-top:2px!important}
+.chat-reel-preview iframe{width:100%!important;aspect-ratio:9/16!important;max-height:420px!important;border:0!important;border-radius:12px!important}
+@media(max-width:600px){
+ .dm .bub{max-width:84%!important;padding:9px 12px!important;font-size:13px!important;line-height:1.42!important}
+ .chat-reel-preview{width:min(68vw,290px)!important}
+ .chat-reel-preview iframe{max-height:380px!important}
+}
