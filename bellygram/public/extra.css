@@ -2937,3 +2937,64 @@ dialog.md.chat-details-modal{
 @media(prefers-reduced-motion:reduce){
  .chat-details-modal *{transition:none!important;animation:none!important}
 }
+
+
+/* Refresh redesign: floating glass capsule with a soft orbit animation */
+#bg-refresh{
+ position:fixed;z-index:999;top:calc(10px + env(safe-area-inset-top,0px));left:50%;
+ width:48px;height:48px;display:grid;place-items:center;
+ border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);border-radius:17px;
+ background:color-mix(in srgb,var(--sec) 72%,transparent);color:var(--fg);
+ box-shadow:0 10px 32px #0003,inset 0 1px 0 #ffffff30;
+ backdrop-filter:blur(22px) saturate(165%);-webkit-backdrop-filter:blur(22px) saturate(165%);
+ transform:translateX(-50%);transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1);
+ pointer-events:none;
+}
+#bg-refresh[hidden]{display:none}
+#bg-refresh .bg-refresh-spinner,.bg-offline-spinner{
+ position:relative;display:block;width:25px;height:25px;border-radius:50%;
+ border:2px solid color-mix(in srgb,var(--pri) 20%,transparent);
+ border-top-color:var(--pri);border-right-color:var(--pri);
+ animation:bg-orbit-spin .8s cubic-bezier(.55,.15,.35,.85) infinite;
+}
+#bg-refresh .bg-refresh-spinner:before,.bg-offline-spinner:before{
+ content:"";position:absolute;width:5px;height:5px;border-radius:50%;
+ background:var(--pri);left:50%;top:-3px;transform:translateX(-50%);
+ box-shadow:0 0 10px color-mix(in srgb,var(--pri) 70%,transparent);
+}
+#bg-refresh .bg-refresh-spinner:after,.bg-offline-spinner:after{
+ content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);border-radius:50%;
+}
+@keyframes bg-orbit-spin{to{transform:rotate(360deg)}}
+.bg-offline-spinner{width:34px;height:34px;margin:0 auto 14px}
+#bg-offline .bg-offline-card{
+ background:color-mix(in srgb,var(--sec) 78%,transparent)!important;
+ color:var(--fg)!important;border:1px solid color-mix(in srgb,var(--fg) 18%,transparent)!important;
+ border-radius:24px!important;backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);
+ box-shadow:0 18px 60px #0005,inset 0 1px 0 #ffffff24!important;
+}
+#bg-offline .bg-offline-card>div:first-child{color:var(--fg)!important}
+#bg-offline .bg-offline-message{color:var(--mut)!important}
+#bg-offline .bg-offline-card button{
+ min-height:46px!important;border-radius:15px!important;
+ background:linear-gradient(120deg,var(--pri),color-mix(in srgb,var(--pri) 65%,#9c8cff))!important;
+ box-shadow:0 7px 20px color-mix(in srgb,var(--pri) 28%,transparent);
+}
+.reel-refresh{
+ top:calc(12px + env(safe-area-inset-top,0px));gap:10px;padding:9px 15px;
+ border-color:color-mix(in srgb,var(--fg) 18%,transparent);
+ background:color-mix(in srgb,var(--sec) 68%,transparent);
+ box-shadow:0 12px 34px #0004,inset 0 1px 0 #ffffff30;
+ animation:refresh-capsule-in .28s cubic-bezier(.2,.8,.2,1) both;
+}
+.reel-refresh img{
+ width:20px;height:20px;animation:refresh-logo-orbit 1.25s cubic-bezier(.5,.1,.3,.9) infinite;
+ filter:drop-shadow(0 0 5px color-mix(in srgb,var(--pri) 45%,transparent));
+}
+.reel-refresh span{font-weight:650;letter-spacing:.15px}
+@keyframes refresh-logo-orbit{0%{transform:rotate(0) scale(.9)}50%{transform:rotate(180deg) scale(1.08)}100%{transform:rotate(360deg) scale(.9)}}
+@keyframes refresh-capsule-in{from{opacity:0;transform:translate(-50%,-10px) scale(.88)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(prefers-reduced-motion:reduce){
+ #bg-refresh .bg-refresh-spinner,.bg-offline-spinner,.reel-refresh img{animation:none!important}
+ .reel-refresh{animation:none!important}
+}
