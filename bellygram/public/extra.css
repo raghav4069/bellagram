@@ -2732,3 +2732,57 @@ dialog.md.chat-poll-dialog>.mb{display:flex;flex-direction:column;gap:10px}
  .chat-reel-preview{width:min(68vw,290px)!important}
  .chat-reel-preview iframe{max-height:380px!important}
 }
+
+/* Final mobile chat fit: reclaim hidden dock space and keep compact, evenly spaced bubbles. */
+html.chat-open #sb,
+html.chat-open body #sb.sb{
+ display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+@media(max-width:767px){
+ html.chat-open main#view{
+  position:fixed!important;inset:0!important;
+  width:100%!important;height:100dvh!important;
+  min-height:0!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;
+  box-shadow:none!important;overflow:hidden!important;
+ }
+ html.chat-open #view>.dm{
+  position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;
+  min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;
+ }
+ html.chat-open .dm .dmr{
+  height:100%!important;min-height:0!important;max-height:100%!important;
+ }
+ html.chat-open .dm .dmr>.thr{
+  display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;gap:12px!important;
+  padding:14px 12px 18px!important;
+ }
+ html.chat-open .dm .bub{
+  display:block!important;flex:0 1 auto!important;
+  width:fit-content!important;
+  max-width:min(76%,360px)!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:9px 12px!important;
+  border-radius:17px!important;
+  font-size:13px!important;line-height:1.42!important;
+  white-space:pre-wrap!important;
+  overflow-wrap:anywhere!important;word-break:normal!important;
+ }
+ html.chat-open .dm .bub.me{align-self:flex-end!important;margin-left:auto!important}
+ html.chat-open .dm .bub:not(.me){align-self:flex-start!important;margin-right:auto!important}
+ html.chat-open .dm .chat-unread-separator{
+  align-self:stretch!important;width:auto!important;margin:2px 0!important;
+ }
+ html.chat-open .dm .chat-reel-preview,
+ html.chat-open .dm .chat-shared-image,
+ html.chat-open .dm .chat-shared-video{max-width:100%!important}
+}
+@media(orientation:landscape){
+ html.chat-open body #sb.sb{display:none!important;visibility:hidden!important}
+ html.chat-open main#view{margin:0!important;padding:0!important}
+}
