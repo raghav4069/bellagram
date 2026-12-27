@@ -24,4 +24,28 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR})=>{
  app.post('/api/chat/:name/unread',auth,wrap(async(q,s)=>{await ensureChatUnreadSchema();const u=await peer(q.uid,q.params.name),id=Number(q.body.messageId);if(!u||!Number.isInteger(id)||id<1)return s.status(400).json({error:'Choose a message in this conversation'});const m=await db.query('select 1 from messages where id=$1 and ((sender=$2 and recipient=$3) or (sender=$3 and recipient=$2))',[id,q.uid,u.id]);if(!m.rowCount)return s.status(404).json({error:'Message not found'});await db.query('insert into chat_unread_marks(user_id,peer_id,message_id) values($1,$2,$3) on conflict(user_id,peer_id) do update set message_id=excluded.message_id,created=now()',[q.uid,u.id,id]);s.json({ok:true})}));
  app.get('/api/chat/:name/pin',auth,wrap(async(q,s)=>{await ensurePinnedSchema();const u=await peer(q.uid,q.params.name);if(!u)return s.status(404).json({error:'Conversation unavailable'});const r=await db.query(`select m.id,m.body,m.created,m.sender=$1 mine from pinned_messages p join messages m on m.id=p.message_id where p.user_low=least($1,$2) and p.user_high=greatest($1,$2) order by p.created desc limit 1`,[q.uid,u.id]);s.json(r.rows[0]||null)}));
  app.post('/api/chat/:name/pin',auth,wrap(async(q,s)=>{await ensurePinnedSchema();const u=await peer(q.uid,q.params.name),id=Number(q.body.messageId);if(!u)return s.status(404).json({error:'Conversation unavailable'});if(!id){await db.query('delete from pinned_messages where user_low=least($1,$2) and user_high=greatest($1,$2)',[q.uid,u.id]);return s.json({ok:true,pinned:false})}const m=await db.query('select id from messages where id=$1 and ((sender=$2 and recipient=$3) or (sender=$3 and recipient=$2))',[id,q.uid,u.id]);if(!m.rowCount)return s.status(404).json({error:'Message not found'});await db.query('delete from pinned_messages where user_low=least($1,$2) and user_high=greatest($1,$2)',[q.uid,u.id]);await db.query('insert into pinned_messages(user_low,user_high,message_id) values(least($1,$2),greatest($1,$2),$3)',[q.uid,u.id,id]);s.json({ok:true})}));
+ const chatMediaTypes={
+  'image/jpeg':['.jpg','image'],'image/png':['.png','image'],'image/webp':['.webp','image'],
+  'video/mp4':['.mp4','video'],'video/webm':['.webm','video'],
+  'application/pdf':['.pdf','document'],'text/plain':['.txt','document'],
+  'application/msword':['.doc','document'],
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document':['.docx','document'],
+  'application/vnd.ms-excel':['.xls','document'],
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx','document'],
+  'application/vnd.ms-powerpoint':['.ppt','document'],
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation':['.pptx','document']
+ };
+ const chatMediaUpload=multer({storage:multer.diskStorage({destination:UPLOAD_DIR,filename:(q,f,cb)=>cb(null,crypto.randomUUID()+chatMediaTypes[f.mimetype][0])}),limits:{fileSize:50e6},fileFilter:(q,f,cb)=>cb(null,!!chatMediaTypes[f.mimetype])});
+ app.post('/api/chat/:name/media',auth,chatMediaUpload.single('media'),wrap(async(q,s)=>{
+  const u=await peer(q.uid,q.params.name);
+  if(!u){if(q.file)fs.unlink(path.join(UPLOAD_DIR,q.file.filename),()=>{});return s.status(404).json({error:'Conversation unavailable'})}
+  if(!q.file)return s.status(400).json({error:'Choose a supported photo, video or document'});
+  const pref=(await db.query('select settings from users where id=$1',[u.id])).rows[0]?.settings||{};
+  if(pref.msgFrom==='following'&&!(await db.query('select 1 from user_follows where follower=$1 and followee=$2 and approved',[u.id,q.uid])).rowCount){fs.unlink(path.join(UPLOAD_DIR,q.file.filename),()=>{});return s.status(403).json({error:'This person is not accepting messages from you'})}
+  const [ext,type]=chatMediaTypes[q.file.mimetype],media='/uploads/'+q.file.filename,label=String(q.file.originalname||'Shared file').slice(0,180);
+  const body=type==='document'?label:(type==='video'?'Shared video':'Shared photo');
+  const r=await db.query('insert into messages(sender,recipient,body,message_type,media) values($1,$2,$3,$4,$5) returning id,media,message_type',[q.uid,u.id,body,type,media]);
+  s.status(201).json(r.rows[0]);
+ }));
+
 };
