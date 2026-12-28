@@ -476,6 +476,7 @@ async function acceptCall(from,media,description){if(activeCall)return;await unl
 window.bellygramHandleNativeIncomingCall=(raw,answerNow=false)=>{try{const m=typeof raw==='string'?JSON.parse(raw):raw;if(answerNow){stopCallTone();if(pendingIncomingDialog?.open)pendingIncomingDialog.close();acceptCall(m.from,m.media,m.description)}else handleCallSignal(m)}catch(e){console.error('[NATIVE INCOMING CALL]',e)}};
 async function handleCallSignal(m){
  if(m.action==='offer'){
+  if(pendingIncomingDialog?.open)return;
   if(!activeCall){try{window.BellygramNative?.setCallUiActive(true)}catch{}startIncomingCallTone()}
   if(activeCall){ws?.send(JSON.stringify({type:'call',action:'reject',to:m.from,media:m.media}));return}
   const answer=h('button',{className:'incoming-answer',type:'button','aria-label':'Answer call',onclick:()=>{stopCallTone();d.close();acceptCall(m.from,m.media,m.description)}},ic('phone',24)),
