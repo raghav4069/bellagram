@@ -29,6 +29,7 @@ class CallService : Service() {
     private var activeCall = false
     private var incomingPeer = ""
     private var incomingMedia = "audio"
+    private var socialNotificationId = 100
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -42,6 +43,10 @@ class CallService : Service() {
             calls.enableVibration(true)
             nm.createNotificationChannel(calls)
             nm.createNotificationChannel(NotificationChannel("active_call", "Active call", NotificationManager.IMPORTANCE_LOW))
+            val social = NotificationChannel("social", "Bellygram notifications", NotificationManager.IMPORTANCE_DEFAULT)
+            social.description = "Messages, stories and posts from people you follow"
+            social.enableVibration(true)
+            nm.createNotificationChannel(social)
         }
         startForeground(1, NotificationCompat.Builder(this, "bg").setSmallIcon(android.R.drawable.sym_action_call)
             .setContentTitle("Bellygram is ready for calls").setOngoing(true).build())
@@ -95,6 +100,10 @@ class CallService : Service() {
             override fun onOpen(webSocket: WebSocket, response: Response) { webSocket.send(token) }
             override fun onMessage(webSocket: WebSocket, text: String) {
                 val m = try { JSONObject(text) } catch (e: Exception) { return }
+                if (m.optString("type") == "notification") {
+                    showSocialNotification(m)
+                    return
+                }
                 when (m.optString("action")) {
                     "offer" -> if (!MainActivity.visible && !activeCall) { incomingPeer = m.optString("from"); incomingMedia = m.optString("media", "audio"); ring(incomingPeer, incomingMedia) }
                     "end", "reject", "handled" -> { nm.cancel(2); if (m.optString("from") == activePeer) { activeCall = false; activePeer = ""; nm.cancel(3); sendBroadcast(Intent(ACTION_CALL_ENDED).setPackage(packageName)) } }
@@ -103,6 +112,34 @@ class CallService : Service() {
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { retry(webSocket) }
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) { retry(webSocket) }
         })
+    }
+
+    private fun showSocialNotification(data: JSONObject) {
+        val kind = data.optString("kind", "activity")
+        val from = data.optString("from", "Someone")
+        val preview = data.optString("preview", "")
+        val title = when (kind) {
+            "message" -> "Message from $from"
+            "story" -> "$from added a story"
+            "post" -> "$from shared a post"
+            else -> "$from · Bellygram"
+        }
+        val body = if (kind == "message" && preview.isNotBlank()) preview else preview.ifBlank {
+            when (kind) { "story" -> "View their new story"; "post" -> "See their latest post"; else -> "You have a new update" }
+        }
+        val open = PendingIntent.getActivity(this, socialNotificationId,
+            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val n = NotificationCompat.Builder(this, "social")
+            .setSmallIcon(android.R.drawable.sym_action_chat)
+            .setContentTitle(title).setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setContentIntent(open).setAutoCancel(true).build()
+        nm.notify(socialNotificationId++, n)
+        if (socialNotificationId > 50000) socialNotificationId = 100
     }
 
     private fun retry(old: WebSocket) {
