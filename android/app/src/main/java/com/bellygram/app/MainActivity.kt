@@ -489,7 +489,7 @@ class MainActivity : Activity() {
     }
 
     override fun onBackPressed() {
-        if (callActive) { moveTaskToBack(true); return }
+        if (callActive) { if (videoCallActive && android.os.Build.VERSION.SDK_INT >= 26) enterCallPictureInPicture() else moveTaskToBack(true); return }
         if (!::webView.isInitialized) {
             super.onBackPressed()
             return
