@@ -424,7 +424,7 @@ function callPanel(name,media){
   stage.append(remoteWrap,localWrap);let hold=null,held=false;
   localWrap.addEventListener('pointerdown',()=>{held=false;hold=setTimeout(()=>{held=true;openSelfVideoSettings(localWrap,local)},520)});
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>localWrap.addEventListener(ev,()=>clearTimeout(hold)));
-  localWrap.addEventListener('click',e=>{if(held){e.preventDefault();e.stopPropagation();held=false;return}stage.classList.toggle('local-main')});
+  localWrap.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(held)held=false});
   remote.addEventListener('playing',()=>{remotePaused.hidden=true;status.textContent='Connected'});
   remote.addEventListener('pause',()=>{remotePaused.hidden=false});
   remote.addEventListener('waiting',()=>{status.textContent='Optimising video…'});
