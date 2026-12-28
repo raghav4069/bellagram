@@ -454,7 +454,7 @@ async function switchCallCamera(){
 function makePeer(){
  const a=activeCall;a.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
  a.pc.onicecandidate=e=>{if(e.candidate)callSignal('ice',{candidate:e.candidate})};
- a.pc.ontrack=e=>{a.remote=e.streams?.[0]||new MediaStream([e.track]);a.remoteEl.srcObject=a.remote;a.remoteEl.play?.().catch(()=>{});if(a.status)a.status.textContent='Connected';const t=e.track;if(t){t.onmute=()=>{if(a.remotePaused)a.remotePaused.hidden=false};t.onunmute=()=>{if(a.remotePaused)a.remotePaused.hidden=true};t.onended=()=>{if(a.remotePaused)a.remotePaused.hidden=false}}};
+ a.pc.ontrack=e=>{a.remote=e.streams?.[0]||new MediaStream([e.track]);a.remoteEl.srcObject=a.remote;a.remoteEl.play?.().catch(()=>{});if(a.status)a.status.textContent='Connected';try{window.BellygramNative?.setCallStatus('Connected')}catch{}const t=e.track;if(t){t.onmute=()=>{if(a.remotePaused)a.remotePaused.hidden=false};t.onunmute=()=>{if(a.remotePaused)a.remotePaused.hidden=true};t.onended=()=>{if(a.remotePaused)a.remotePaused.hidden=false}}};
  a.pc.onconnectionstatechange=()=>{if(a.status)a.status.textContent=a.pc.connectionState==='connected'?'Connected':a.pc.connectionState==='failed'?'Connection failed — retrying…':a.pc.connectionState};
  a.stream.getTracks().forEach(t=>{if(t.kind==='video')t.contentHint='motion';const sender=a.pc.addTrack(t,a.stream);if(t.kind==='video'){try{const p=sender.getParameters();p.encodings=p.encodings?.length?p.encodings:[{}];p.encodings[0].maxBitrate=2200000;p.degradationPreference='balanced';sender.setParameters(p).catch(()=>{})}catch{}}});
  if(a.localEl){a.localEl.srcObject=a.stream;a.localEl.play?.().catch(()=>{})}
