@@ -3159,3 +3159,28 @@ dialog.md.note-create>.mb{
  dialog.md.note-create>.mb{max-height:62dvh!important;padding:9px!important}
  .note-emoji-picker .emoji-grid button{min-height:40px!important;font-size:21px!important}
 }
+
+
+/* Native-style incoming call screen: centered glass panel and clear answer/decline actions. */
+dialog.md.incoming-call-notch{position:fixed;inset:0;margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;padding:0;border:0;border-radius:0;background:rgba(5,12,23,.56);color:#f7fbff;backdrop-filter:blur(26px) saturate(145%);-webkit-backdrop-filter:blur(26px) saturate(145%);animation:none}
+dialog.md.incoming-call-notch::backdrop{background:rgba(5,12,23,.62);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.incoming-call-notch .mb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;width:min(88vw,390px);min-height:420px;margin:auto;padding:34px 26px;border:1px solid rgba(255,255,255,.22);border-radius:34px;background:linear-gradient(145deg,rgba(255,255,255,.19),rgba(24,39,62,.62));box-shadow:0 30px 90px rgba(0,0,0,.46),inset 0 1px rgba(255,255,255,.2);backdrop-filter:blur(34px);-webkit-backdrop-filter:blur(34px)}
+.incoming-glass-top{display:flex;align-items:center;gap:9px;color:#bcebd3;font-size:11px;font-weight:800;letter-spacing:.2em}
+.incoming-call-pulse{width:9px;height:9px;border-radius:50%;background:#50e39a;box-shadow:0 0 0 6px rgba(80,227,154,.14),0 0 22px #50e39a}
+.incoming-notch-avatar .av{width:104px;height:104px;border:2px solid rgba(255,255,255,.7);box-shadow:0 12px 38px rgba(0,0,0,.3)}
+.incoming-notch-copy{align-items:center;text-align:center;gap:9px}
+.incoming-notch-copy b{font-size:clamp(22px,6vw,30px);font-weight:800;overflow-wrap:anywhere}
+.incoming-notch-copy span{font-size:15px;color:#d3dfed;text-transform:capitalize}
+.incoming-notch-actions{display:flex;justify-content:center;gap:42px;margin-top:18px}
+.incoming-notch-actions button{display:grid;place-items:center;width:76px;height:76px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:50%;color:#fff;box-shadow:0 12px 28px rgba(0,0,0,.28);transition:transform .15s ease}
+.incoming-notch-actions button:active{transform:scale(.92)}
+.incoming-notch-actions .incoming-answer{background:linear-gradient(145deg,#35d98b,#07874d);border-color:#a2ffd0}
+.incoming-notch-actions .incoming-decline{background:linear-gradient(145deg,#ff6278,#c51f42);border-color:#ffb0bd}
+.incoming-notch-actions button svg{width:27px;height:27px;stroke:currentColor;stroke-width:2.5}
+.call-control.end-call-round{width:72px;min-width:72px;height:72px;min-height:72px;padding:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ff6278,#c51f42);border:1px solid #ffb0bd;box-shadow:0 10px 28px rgba(197,31,66,.35)}
+.call-control.end-call-round small{display:none}
+.call-control.end-call-round .call-control-icon{font-size:0}
+.call-control.end-call-round .call-control-icon svg{width:27px;height:27px;stroke:#fff;stroke-width:2.6}
+.call-live{color:#62e9a5}
+.call-head{background:rgba(18,34,49,.45);border-color:rgba(90,235,158,.24)}
+@media(max-width:520px){.incoming-call-notch .mb{min-height:390px;padding:28px 20px}.incoming-notch-actions{gap:34px}.incoming-notch-actions button{width:70px;height:70px}}
