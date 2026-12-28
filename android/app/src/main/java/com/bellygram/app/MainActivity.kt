@@ -53,6 +53,9 @@ class MainActivity : Activity() {
     private var fileCallback: android.webkit.ValueCallback<Array<android.net.Uri>>? = null
     private val callEndedReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
+            callActive = false
+            videoCallActive = false
+            callPeer = ""
             if (::webView.isInitialized) webView.post {
                 webView.evaluateJavascript("window.bellygramHangupCall && window.bellygramHangupCall()", null)
             }
@@ -208,7 +211,12 @@ class MainActivity : Activity() {
                 return JSONObject().put("active", callActive).put("peer", callPeer).put("media", callMedia).put("status", if (callActive) "Call in progress" else "").toString()
             }
             @android.webkit.JavascriptInterface fun endActiveCall() {
-                val i = Intent(this@MainActivity, CallService::class.java).setAction(CallService.ACTION_END_CALL).putExtra("peer", callPeer).putExtra("media", callMedia)
+                val peer = callPeer
+                val media = callMedia
+                callActive = false
+                videoCallActive = false
+                callPeer = ""
+                val i = Intent(this@MainActivity, CallService::class.java).setAction(CallService.ACTION_END_CALL).putExtra("peer", peer).putExtra("media", media)
                 startService(i)
             }
             @android.webkit.JavascriptInterface fun setCallState(active: Boolean, video: Boolean, peer: String) {
