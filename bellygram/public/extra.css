@@ -3184,3 +3184,5 @@ dialog.md.incoming-call-notch::backdrop{background:rgba(5,12,23,.62);backdrop-fi
 .call-live{color:#62e9a5}
 .call-head{background:rgba(18,34,49,.45);border-color:rgba(90,235,158,.24)}
 @media(max-width:520px){.incoming-call-notch .mb{min-height:390px;padding:28px 20px}.incoming-notch-actions{gap:34px}.incoming-notch-actions button{width:70px;height:70px}}
+
+.incoming-notch-actions .incoming-decline svg,.call-control.end-call-round .call-control-icon svg{transform:rotate(135deg)}
