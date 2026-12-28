@@ -24,7 +24,7 @@ module.exports=(app,db,auth,wrap)=>{
  app.post('/api/me/bio',auth,wrap(async(q,s)=>{await db.query('update users set bio=$1 where id=$2',[String(q.body.bio||'').slice(0,150),q.uid]);s.json({})}));
  app.get('/api/notifications',auth,wrap(async(q,s)=>{const st=(await db.query('select settings from users where id=$1',[q.uid])).rows[0].settings,hide=[];
   if(st.notifLikes===false)hide.push('like','comment');if(st.notifFollows===false)hide.push('follow','request');
-  s.json((await db.query('select u.username,n.kind,n.created from notifications n join users u on u.id=n.actor where n.user_id=$1 and n.kind<>all($2::text[]) order by n.id desc limit 40',[q.uid,hide])).rows)}));
+  await db.query('alter table notifications add column if not exists preview text');s.json((await db.query('select u.username,n.kind,n.preview,n.created from notifications n join users u on u.id=n.actor where n.user_id=$1 and n.kind<>all($2::text[]) order by n.id desc limit 40',[q.uid,hide])).rows)}));
  app.get('/api/explore',auth,wrap(async(q,s)=>{
   const a=(await db.query(`select p.id,u.username,p.body,p.media from posts p join users u on u.id=p.user_id where p.media is not null and ${VIS} order by p.id desc limit 30`,[q.uid])).rows.map(r=>({kind:'post',...r}));
   const b=(await db.query("select ref,creator,title from reels where platform='youtube' order by random() limit 30")).rows.map(r=>({kind:'yt',...r})),out=[];
