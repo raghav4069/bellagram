@@ -61,6 +61,9 @@ class MainActivity : Activity() {
     @Volatile private var videoCallActive = false
     @Volatile private var callPeer = ""
     @Volatile private var callMedia = "audio"
+    private val callToneHandler = Handler(Looper.getMainLooper())
+    private var callToneGenerator: android.media.ToneGenerator? = null
+    private var callToneRunnable: Runnable? = null
     private val appHost by lazy { getString(R.string.app_host) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -149,6 +152,28 @@ class MainActivity : Activity() {
         if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(callEndedReceiver, callEndedFilter, Context.RECEIVER_NOT_EXPORTED)
         else registerReceiver(callEndedReceiver, callEndedFilter)
         webView.addJavascriptInterface(object {
+            @android.webkit.JavascriptInterface fun startCallTone(): Boolean {
+                return try {
+                    runOnUiThread {
+                        stopCallToneInternal()
+                        val generator = android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 85)
+                        callToneGenerator = generator
+                        val pulse = object : Runnable {
+                            override fun run() {
+                                if (callToneGenerator !== generator) return
+                                try { generator.startTone(android.media.ToneGenerator.TONE_SUP_RINGTONE, 1600) } catch (_: Exception) {}
+                                callToneHandler.postDelayed(this, 4000L)
+                            }
+                        }
+                        callToneRunnable = pulse
+                        pulse.run()
+                    }
+                    true
+                } catch (_: Exception) { false }
+            }
+            @android.webkit.JavascriptInterface fun stopCallTone() {
+                runOnUiThread { stopCallToneInternal() }
+            }
             @android.webkit.JavascriptInterface fun setSpeaker(on: Boolean) {
                 val am = getSystemService(android.media.AudioManager::class.java)
                 am.mode = android.media.AudioManager.MODE_IN_COMMUNICATION
@@ -205,6 +230,16 @@ class MainActivity : Activity() {
             if (android.os.Build.VERSION.SDK_INT >= 29) getSystemService(android.app.DownloadManager::class.java).enqueue(r)
         }
         webView.loadUrl("https://$appHost/")
+    }
+
+    private fun stopCallToneInternal() {
+        callToneRunnable?.let { callToneHandler.removeCallbacks(it) }
+        callToneRunnable = null
+        callToneGenerator?.let { tone ->
+            try { tone.stopTone() } catch (_: Exception) {}
+            try { tone.release() } catch (_: Exception) {}
+        }
+        callToneGenerator = null
     }
 
     private fun enterCallPictureInPicture() {
@@ -433,6 +468,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        stopCallToneInternal()
         try { unregisterReceiver(callEndedReceiver) } catch (_: Exception) {}
         if (callActive && callPeer.isNotEmpty()) {
             val end = Intent(this, CallService::class.java)
