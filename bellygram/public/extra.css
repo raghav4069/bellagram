@@ -3225,3 +3225,16 @@ dialog.md.incoming-call-notch::backdrop{background:rgba(5,12,23,.62);backdrop-fi
  html.bg-callbar-active body>#app main#view.flush{padding-top:calc(126px + env(safe-area-inset-top,0px))!important}
 }
 @media(min-width:768px){.bg-home-callbar{left:50%!important;right:auto!important;width:min(94vw,440px)!important;transform:translateX(-50%)!important}}
+
+
+/* Hard visibility safeguards for the active-call mobile shell. */
+@media(max-width:767px){
+ html.bg-callbar-active body #app{display:block!important}
+ html.bg-callbar-active body #app #mtop.mtop{display:flex!important;position:fixed!important;top:calc(78px + env(safe-area-inset-top,0px))!important;left:0!important;right:0!important;height:48px!important;z-index:70!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+ html.bg-callbar-active body #app #view{padding-top:calc(138px + env(safe-area-inset-top,0px))!important}
+ html.bg-callbar-active body #app #view.flush{padding-top:calc(126px + env(safe-area-inset-top,0px))!important}
+ html.bg-callbar-active body #app #sb.sb{display:flex!important;position:fixed!important;top:auto!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;height:50px!important;z-index:80!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+ html.bg-callbar-active body #app #sb.sb nav{display:flex!important;flex-direction:row!important;justify-content:space-around!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+ html.bg-callbar-active body #app #sb.sb nav .ni{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+ html.bg-callbar-active body #bg-home-callbar{z-index:60!important;pointer-events:auto!important}
+}
