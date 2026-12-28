@@ -38,6 +38,7 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import org.json.JSONObject
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -61,6 +62,8 @@ class MainActivity : Activity() {
     @Volatile private var videoCallActive = false
     @Volatile private var callPeer = ""
     @Volatile private var callMedia = "audio"
+    private var pendingIncomingCallJson: String? = null
+    private var pendingIncomingAnswer = false
     private val callToneHandler = Handler(Looper.getMainLooper())
     private var callToneGenerator: android.media.ToneGenerator? = null
     private var callToneRunnable: Runnable? = null
@@ -69,6 +72,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         splashShownAt = System.currentTimeMillis()
+        receiveIncomingCallIntent(intent)
         webView = WebView(this)
         val root = FrameLayout(this)
         root.setBackgroundColor(Color.rgb(3, 23, 12))
@@ -90,7 +94,7 @@ class MainActivity : Activity() {
         webView.settings.allowFileAccess = false
         webView.settings.allowContentAccess = true
         webView.webViewClient = object : WebViewClient() {
-            override fun onPageFinished(view: WebView, url: String) { hideSplash() }
+            override fun onPageFinished(view: WebView, url: String) { hideSplash(); dispatchPendingIncomingCall() }
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
                 if (!request.isForMainFrame) return
                 hideSplash()
@@ -191,6 +195,15 @@ class MainActivity : Activity() {
                 val i = Intent(this@MainActivity, CallService::class.java).setAction(CallService.ACTION_MUTE_RING)
                 startService(i)
             }
+            @android.webkit.JavascriptInterface fun setCallUiActive(active: Boolean) {
+                runOnUiThread { window.statusBarColor = if (active) Color.rgb(20, 145, 83) else Color.rgb(3, 23, 12) }
+            }
+            @android.webkit.JavascriptInterface fun setCallStatus(status: String) {
+                val i = Intent(this@MainActivity, CallService::class.java).setAction(CallService.ACTION_CALL_STATE)
+                    .putExtra("active", callActive).putExtra("video", videoCallActive)
+                    .putExtra("peer", callPeer).putExtra("media", callMedia).putExtra("status", status)
+                if (callActive) ContextCompat.startForegroundService(this@MainActivity, i)
+            }
             @android.webkit.JavascriptInterface fun setCallState(active: Boolean, video: Boolean, peer: String) {
                 callActive = active
                 videoCallActive = active && video
@@ -202,6 +215,8 @@ class MainActivity : Activity() {
                     .putExtra("video", video)
                     .putExtra("peer", callPeer)
                     .putExtra("media", callMedia)
+                    .putExtra("status", if (active) "Calling…" else "")
+                window.statusBarColor = if (active) Color.rgb(20, 145, 83) else Color.rgb(3, 23, 12)
                 if (active) ContextCompat.startForegroundService(this@MainActivity, i)
                 else startService(i)
             }
@@ -448,7 +463,33 @@ class MainActivity : Activity() {
     override fun onPause() { visible = false; super.onPause() }
     companion object { @Volatile var visible = false }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        receiveIncomingCallIntent(intent)
+    }
+
+    private fun receiveIncomingCallIntent(intent: Intent?) {
+        val raw = intent?.getStringExtra("incoming_call") ?: return
+        pendingIncomingCallJson = raw
+        pendingIncomingAnswer = intent.getBooleanExtra("answer_now", false)
+        window.statusBarColor = Color.rgb(20, 145, 83)
+        dispatchPendingIncomingCall()
+    }
+
+    private fun dispatchPendingIncomingCall() {
+        val raw = pendingIncomingCallJson ?: return
+        if (!::webView.isInitialized) return
+        val answerNow = pendingIncomingAnswer
+        pendingIncomingCallJson = null
+        pendingIncomingAnswer = false
+        webView.post {
+            webView.evaluateJavascript("window.bellygramHandleNativeIncomingCall && window.bellygramHandleNativeIncomingCall(${JSONObject.quote(raw)}, $answerNow)", null)
+        }
+    }
+
     override fun onBackPressed() {
+        if (callActive) { moveTaskToBack(true); return }
         if (!::webView.isInitialized) {
             super.onBackPressed()
             return
