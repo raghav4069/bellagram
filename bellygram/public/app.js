@@ -418,7 +418,7 @@ function syncHomeCallBar(){
  const details=h('div',{className:'bg-home-call-details'},av(a.name),h('span',{className:'bg-home-call-copy'},h('b',{},a.name),h('small',{},(a.media==='video'?'Video':'Voice')+' call · '+(a.status?.textContent||'Connecting…'))));
  const settings=h('button',{className:'bg-home-call-settings',type:'button',title:'Call panel appearance','aria-label':'Call panel appearance',onclick:callGlassSettings},ic('settings',18));
  const end=h('button',{className:'bg-home-call-end',type:'button',title:'Hang up','aria-label':'Hang up call',onclick:()=>callCleanup(true)},ic('phone',20));
- bar.append(details,settings,end);$('#app')?.append(bar);
+ bar.append(details,settings,end);document.body.append(bar);
 }
 applyCallGlassSettings(localStorage.bgCallGlassAlpha||'.72',localStorage.bgCallGlassBlur||'20');
 
