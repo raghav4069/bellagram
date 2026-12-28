@@ -456,10 +456,10 @@ function makePeer(){
  a.pc.onicecandidate=e=>{if(e.candidate)callSignal('ice',{candidate:e.candidate})};
  a.pc.ontrack=e=>{a.remote=e.streams?.[0]||new MediaStream([e.track]);a.remoteEl.srcObject=a.remote;a.remoteEl.play?.().catch(()=>{});if(a.status)a.status.textContent='Connected';try{window.BellygramNative?.setCallStatus('Connected')}catch{}const t=e.track;if(t){t.onmute=()=>{if(a.remotePaused)a.remotePaused.hidden=false};t.onunmute=()=>{if(a.remotePaused)a.remotePaused.hidden=true};t.onended=()=>{if(a.remotePaused)a.remotePaused.hidden=false}}};
  a.pc.onconnectionstatechange=()=>{if(a.status)a.status.textContent=a.pc.connectionState==='connected'?'Connected':a.pc.connectionState==='failed'?'Connection failed — retrying…':a.pc.connectionState};
- a.stream.getTracks().forEach(t=>{if(t.kind==='video')t.contentHint='motion';const sender=a.pc.addTrack(t,a.stream);if(t.kind==='video'){try{const p=sender.getParameters();p.encodings=p.encodings?.length?p.encodings:[{}];p.encodings[0].maxBitrate=2200000;p.degradationPreference='balanced';sender.setParameters(p).catch(()=>{})}catch{}}});
+ a.stream.getTracks().forEach(t=>{if(t.kind==='video')t.contentHint='motion';const sender=a.pc.addTrack(t,a.stream);if(t.kind==='video'){try{const p=sender.getParameters();p.encodings=p.encodings?.length?p.encodings:[{}];p.encodings[0].maxBitrate=1200000;p.degradationPreference='balanced';sender.setParameters(p).catch(()=>{})}catch{}}});
  if(a.localEl){a.localEl.srcObject=a.stream;a.localEl.play?.().catch(()=>{})}
 }
-async function callMediaStream(media){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:media==='video'?{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30},facingMode:'user'}:false})}
+async function callMediaStream(media){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:media==='video'?{width:{ideal:960,max:1280},height:{ideal:540,max:720},frameRate:{ideal:24,max:30},facingMode:'user'}:false})}
 let callToneCtx=null,callToneTimer=null;
 function unlockCallAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return Promise.resolve();if(!callToneCtx)callToneCtx=new C();if(callToneCtx.state==='suspended'||callToneCtx.state==='interrupted')return callToneCtx.resume().catch(()=>{});return Promise.resolve()}catch{return Promise.resolve()}}
 document.addEventListener('pointerdown',()=>{unlockCallAudio()},{capture:true});
