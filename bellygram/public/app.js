@@ -412,6 +412,7 @@ function callGlassSettings(){
 }
 function syncHomeCallBar(){
  const old=document.getElementById('bg-home-callbar');if(old)old.remove();
+ if(!activeCall&&window.BellygramNative?.getActiveCallInfo){try{const raw=window.BellygramNative.getActiveCallInfo(),info=JSON.parse(raw||'{}');if(info.active&&info.peer){activeCall={name:info.peer,media:info.media||'audio',nativeRestored:true,status:{textContent:info.status||'Call in progress'}}}}catch(e){console.warn('[CALL RESTORE]',e?.message||e)}}
  if(!activeCall||view!=='home'||activeCall.dialog?.open)return;
  const a=activeCall,bar=h('div',{id:'bg-home-callbar',className:'bg-home-callbar',role:'region','aria-label':'Ongoing Bellygram call'});
  const details=h('div',{className:'bg-home-call-details'},av(a.name),h('span',{className:'bg-home-call-copy'},h('b',{},a.name),h('small',{},(a.media==='video'?'Video':'Voice')+' call · '+(a.status?.textContent||'Connecting…'))));
@@ -423,7 +424,7 @@ applyCallGlassSettings(localStorage.bgCallGlassAlpha||'.72',localStorage.bgCallG
 
 let refreshChatList=()=>{};
 const callSignal=(action,extra={})=>{if(!ws||ws.readyState!==1||!wsAuthenticated||!activeCall)return false;ws.send(JSON.stringify({type:'call',action,to:activeCall.name,media:activeCall.media,...extra}));return true};
-function callCleanup(send=true){stopCallTone();if(!activeCall)return;const a=activeCall;if(send)callSignal('end');try{a.pc?.close()}catch{};a.stream?.getTracks().forEach(t=>t.stop());a.remote?.getTracks().forEach(t=>t.stop());a.dialog?.close();a.mini?.remove();try{window.BellygramNative?.endCallAudio();window.BellygramNative?.setCallState(false,false,'');window.BellygramNative?.setCallUiActive(false)}catch{}activeCall=null;syncHomeCallBar()}
+function callCleanup(send=true){stopCallTone();if(!activeCall)return;const a=activeCall;if(a.nativeRestored){try{window.BellygramNative?.endActiveCall()}catch{}activeCall=null;syncHomeCallBar();return}if(send)callSignal('end');try{a.pc?.close()}catch{};a.stream?.getTracks().forEach(t=>t.stop());a.remote?.getTracks().forEach(t=>t.stop());a.dialog?.close();a.mini?.remove();try{window.BellygramNative?.endCallAudio();window.BellygramNative?.setCallState(false,false,'');window.BellygramNative?.setCallUiActive(false)}catch{}activeCall=null;syncHomeCallBar()}
 window.bellygramHangupCall=()=>callCleanup(true);
 function openSelfVideoSettings(frame,video){
  const shapes=[['rounded','Rounded'],['circle','Circle'],['square','Square'],['star','Star'],['arch','Arch'],['hex','Hexagon']];
