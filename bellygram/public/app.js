@@ -69,8 +69,10 @@ window.bellygramHandleBack=function(){
  const stack=window.__bgRouteStack||[];
  if(stack.length){restoreNavState(stack.pop());return true}
  if(view!=='home'){go('home',true);return true}
- return false
+ return true
 };
+function armBellygramBackTrap(){try{history.pushState({bellygramApp:true},'',location.href)}catch{}}
+if(!window.__bgBackTrapInstalled){window.__bgBackTrapInstalled=true;addEventListener('popstate',()=>{if(window.__bgBackTrapBusy)return;window.__bgBackTrapBusy=true;if(tok){if(view==='chat'&&peer){peer='';document.querySelector('.dm')?.classList.remove('mobile-thread');document.documentElement.classList.remove('chat-open');draw()}else window.bellygramHandleBack?.();armBellygramBackTrap()}setTimeout(()=>{window.__bgBackTrapBusy=false},0)});if(tok)armBellygramBackTrap()}
 
 /* ---------- auth screen ---------- */
 function dobPicker(){const yr=new Date().getFullYear(),
@@ -118,9 +120,9 @@ applyAppLogo();
 const NAV=[['home','Home'],['search','Search'],['reels','Reels'],['chat','Messages'],['me','Profile']];
 function buildShell(){
  $('#sb').replaceChildren(h('div',{className:'logo',onclick:()=>{pu='';go('home')}},h('img',{className:'lg-s',src:'/logo.svg?v=greenmark-20261222',alt:'Bellygram logo'}),h('span',{className:'lg-f'},'Bellygram')),
-  h('nav',{},...NAV.map(([v,t])=>h('button',{className:'ni n-'+v,dataset:{v},title:t,'aria-label':t,onclick:()=>{pu='';go(v)}},ic(v),h('span',{className:'lb'},t))),h('button',{className:'ni n-notif',title:'Notifications','aria-label':'Notifications',onclick:()=>{pu='';go('notif')}},ic('heart'),h('span',{className:'lb'},'Notifications'))),
+  h('nav',{},...NAV.map(([v,t])=>h('button',{className:'ni n-'+v,dataset:{v},title:t,'aria-label':t,onclick:()=>{pu='';go(v)}},ic(v),h('span',{className:'lb'},t)))),
   h('button',{className:'ni nmore',title:'More','aria-label':'More',onclick:toggleMore},ic('menu'),h('span',{className:'lb'},'More')));
- $('#mtop').replaceChildren(h('div',{className:'logo-t',onclick:()=>go('home')},'Bellygram'),h('div',{},h('button',{className:'ib',title:'Create',onclick:()=>go('create')},ic('create')),h('button',{className:'ib',title:'Notifications',onclick:()=>go('notif')},ic('heart')),h('button',{className:'ib',title:'More',onclick:toggleMore},ic('menu'))));
+ $('#mtop').replaceChildren(h('div',{className:'logo-t',onclick:()=>go('home')},'Bellygram'),h('div',{},h('button',{className:'ib',title:'Create',onclick:()=>go('create')},ic('create')),h('button',{className:'ib',title:'More',onclick:toggleMore},ic('menu'))));
  let navToggle=document.getElementById('landscape-nav-toggle');
  if(!navToggle){navToggle=h('button',{id:'landscape-nav-toggle',type:'button',title:'Hide navigation','aria-label':'Hide navigation',onclick:e=>{e.stopPropagation();if(view==='reels'){const hidden=document.documentElement.classList.toggle('reels-actions-hidden');document.querySelectorAll('.reels-page .reel .rail').forEach(rail=>{rail.style.setProperty('display',hidden?'none':'flex','important');rail.style.setProperty('visibility',hidden?'hidden':'visible','important');rail.style.setProperty('opacity',hidden?'0':'1','important');rail.style.setProperty('pointer-events',hidden?'none':'auto','important')});navToggle.textContent=hidden?'‹':'›';navToggle.title=hidden?'Show reel actions':'Hide reel actions';navToggle.setAttribute('aria-label',navToggle.title)}else{const hidden=document.documentElement.classList.toggle('landscape-nav-hidden');navToggle.textContent=hidden?'‹':'›';navToggle.title=hidden?'Show navigation':'Hide navigation';navToggle.setAttribute('aria-label',navToggle.title)}}} ,'›');document.body.append(navToggle)}
  applyAppLogo()}
@@ -303,7 +305,7 @@ async function search(){
 async function notifs(){const l=await api('notifications'),rq_=await api('requests'),T={follow:'started following you.',like:'liked your post.',comment:'commented on your post.',request:'requested to follow you.',message:'sent you a message.',post:'shared a new post.',story:'added a story.',report_received:'submitted a report about your profile. You can review your profile status and appeal if needed.'};
  const reqs=rq_.map(u=>{const r=h('div',{className:'srow',style:'padding:10px 0'},av(u.username,'md'),h('div',{className:'grow'},nameLink(u.username),' wants to follow you'),
   h('button',{className:'btn pri',onclick:async()=>{await api(`requests/${u.username}/approve`,{});r.remove()}},'Confirm'),h('button',{className:'btn',onclick:async()=>{await api(`requests/${u.username}/decline`,{});r.remove()}},'Ignore'));return r});
- $('#view').append(h('div',{style:'max-width:600px;margin:0 auto;padding:0 12px'},h('div',{className:'bar'},h('h2',{},'Notifications')),reqs.length?[h('b',{},'Follow requests'),...reqs,h('hr',{style:'margin:12px 0'})]:null,...(l.length?l.map(n=>h('div',{className:'srow',style:'padding:10px 0'},av(n.username,'md'),h('div',{},nameLink(n.username),' '+(T[n.kind]||''),n.preview?h('div',{className:'mut sm notif-preview'},n.preview):null,h('div',{className:'mut sm'},ago(n.created))))):[h('div',{className:'empty'},'No notifications yet.')])))}
+ $('#view').append(h('div',{style:'max-width:600px;margin:0 auto;padding:0 12px'},h('div',{className:'bar'},h('button',{className:'ib notif-back',type:'button',title:'Back','aria-label':'Back',onclick:()=>window.bellygramHandleBack?.()},ic('back',20)),h('h2',{},'Notifications')),reqs.length?[h('b',{},'Follow requests'),...reqs,h('hr',{style:'margin:12px 0'})]:null,...(l.length?l.map(n=>h('div',{className:'srow',style:'padding:10px 0'},av(n.username,'md'),h('div',{},nameLink(n.username),' '+(T[n.kind]||''),n.preview?h('div',{className:'mut sm notif-preview'},n.preview):null,h('div',{className:'mut sm'},ago(n.created))))):[h('div',{className:'empty'},'No notifications yet.')])))}
 
 /* ---------- reels ---------- */
 function spotifyEmbedUrl(value){
@@ -413,7 +415,7 @@ function callGlassSettings(){
 function syncHomeCallBar(){
  const old=document.getElementById('bg-home-callbar');if(old)old.remove();
  if(!activeCall&&window.BellygramNative?.getActiveCallInfo){try{const raw=window.BellygramNative.getActiveCallInfo(),info=JSON.parse(raw||'{}');if(info.active&&info.peer){activeCall={name:info.peer,media:info.media||'audio',nativeRestored:true,status:{textContent:info.status||'Call in progress'}}}}catch(e){console.warn('[CALL RESTORE]',e?.message||e)}}
- const visible=!!activeCall&&view==='home'&&!activeCall.dialog?.open;
+ const visible=!!activeCall&&view!=='reels'&&!activeCall.dialog?.open;
  document.documentElement.classList.toggle('bg-callbar-active',visible);
  if(!visible)return;
  const a=activeCall,bar=h('div',{id:'bg-home-callbar',className:'bg-home-callbar',role:'region','aria-label':'Ongoing Bellygram call'});
