@@ -110,7 +110,7 @@ class CallService : Service() {
                 }
                 when (m.optString("action")) {
                     "offer" -> if (!MainActivity.visible && !activeCall) { incomingPeer = m.optString("from"); incomingMedia = m.optString("media", "audio"); incomingOfferJson = m.toString(); ring(incomingPeer, incomingMedia, incomingOfferJson) }
-                    "end", "reject", "handled" -> { nm.cancel(2); if (m.optString("from") == activePeer) { activeCall = false; activePeer = ""; nm.cancel(3); sendBroadcast(Intent(ACTION_CALL_ENDED).setPackage(packageName)) } }
+                    "end", "reject", "handled" -> { nm.cancel(2); if (m.optString("from") == incomingPeer) { incomingPeer = ""; incomingMedia = "audio"; incomingOfferJson = "" }; if (m.optString("from") == activePeer) { activeCall = false; activePeer = ""; nm.cancel(3); sendBroadcast(Intent(ACTION_CALL_ENDED).setPackage(packageName)) } }
                 }
             }
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { retry(webSocket) }
