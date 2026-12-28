@@ -3215,3 +3215,13 @@ dialog.md.incoming-call-notch::backdrop{background:rgba(5,12,23,.62);backdrop-fi
 /* Ongoing call bar: keep it clear of the mobile header and bottom navigation. */
 .bg-home-callbar{position:fixed!important;top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:50%!important;right:auto!important;z-index:9999!important;transform:translateX(-50%)!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important}
 @media(max-width:767px){.bg-home-callbar{top:calc(56px + env(safe-area-inset-top,0px))!important;left:10px!important;right:10px!important;width:auto!important;transform:none!important;max-width:none!important}}
+
+
+/* Active-call layout: keep the call strip above the mobile header, not over it. */
+.bg-home-callbar{position:fixed!important;top:env(safe-area-inset-top,0px)!important;left:10px!important;right:10px!important;bottom:auto!important;width:auto!important;max-width:560px!important;min-height:68px!important;margin:0 auto!important;transform:none!important;z-index:40!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important;box-sizing:border-box!important}
+@media(max-width:767px){
+ html.bg-callbar-active body>#app header#mtop.mtop{top:calc(78px + env(safe-area-inset-top,0px))!important;z-index:30!important}
+ html.bg-callbar-active body>#app main#view{padding-top:calc(138px + env(safe-area-inset-top,0px))!important}
+ html.bg-callbar-active body>#app main#view.flush{padding-top:calc(126px + env(safe-area-inset-top,0px))!important}
+}
+@media(min-width:768px){.bg-home-callbar{left:50%!important;right:auto!important;width:min(94vw,440px)!important;transform:translateX(-50%)!important}}
