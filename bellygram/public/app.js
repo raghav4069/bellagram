@@ -423,7 +423,7 @@ applyCallGlassSettings(localStorage.bgCallGlassAlpha||'.72',localStorage.bgCallG
 
 let refreshChatList=()=>{};
 const callSignal=(action,extra={})=>{if(!ws||ws.readyState!==1||!wsAuthenticated||!activeCall)return false;ws.send(JSON.stringify({type:'call',action,to:activeCall.name,media:activeCall.media,...extra}));return true};
-function callCleanup(send=true){stopCallTone();if(!activeCall)return;const a=activeCall;if(send)callSignal('end');try{a.pc?.close()}catch{};a.stream?.getTracks().forEach(t=>t.stop());a.remote?.getTracks().forEach(t=>t.stop());a.dialog?.close();a.mini?.remove();try{window.BellygramNative?.endCallAudio();window.BellygramNative?.setCallState(false,false,'');window.BellygramNative?.setCallUiActive(false)}catch{}activeCall=null}
+function callCleanup(send=true){stopCallTone();if(!activeCall)return;const a=activeCall;if(send)callSignal('end');try{a.pc?.close()}catch{};a.stream?.getTracks().forEach(t=>t.stop());a.remote?.getTracks().forEach(t=>t.stop());a.dialog?.close();a.mini?.remove();try{window.BellygramNative?.endCallAudio();window.BellygramNative?.setCallState(false,false,'');window.BellygramNative?.setCallUiActive(false)}catch{}activeCall=null;syncHomeCallBar()}
 window.bellygramHangupCall=()=>callCleanup(true);
 function openSelfVideoSettings(frame,video){
  const shapes=[['rounded','Rounded'],['circle','Circle'],['square','Square'],['star','Star'],['arch','Arch'],['hex','Hexagon']];
