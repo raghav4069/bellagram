@@ -29,6 +29,8 @@ class CallService : Service() {
     private var activeCall = false
     private var incomingPeer = ""
     private var incomingMedia = "audio"
+    private var incomingOfferJson = ""
+    private var activeStatus = "Calling…"
     private var socialNotificationId = 100
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -58,6 +60,7 @@ class CallService : Service() {
                 activeCall = intent.getBooleanExtra("active", false)
                 activePeer = intent.getStringExtra("peer") ?: ""
                 activeMedia = intent.getStringExtra("media") ?: "audio"
+                activeStatus = intent.getStringExtra("status") ?: "Calling…"
                 if (activeCall) {
                     if (socket == null) connect()
                     showActiveCall()
@@ -71,6 +74,7 @@ class CallService : Service() {
                     .put("to", incomingPeer).put("media", incomingMedia).toString())
                 incomingPeer = ""
                 incomingMedia = "audio"
+                incomingOfferJson = ""
                 nm.cancel(2)
             }
             ACTION_MUTE_RING -> nm.cancel(2)
@@ -105,7 +109,7 @@ class CallService : Service() {
                     return
                 }
                 when (m.optString("action")) {
-                    "offer" -> if (!MainActivity.visible && !activeCall) { incomingPeer = m.optString("from"); incomingMedia = m.optString("media", "audio"); ring(incomingPeer, incomingMedia) }
+                    "offer" -> if (!MainActivity.visible && !activeCall) { incomingPeer = m.optString("from"); incomingMedia = m.optString("media", "audio"); incomingOfferJson = m.toString(); ring(incomingPeer, incomingMedia, incomingOfferJson) }
                     "end", "reject", "handled" -> { nm.cancel(2); if (m.optString("from") == activePeer) { activeCall = false; activePeer = ""; nm.cancel(3); sendBroadcast(Intent(ACTION_CALL_ENDED).setPackage(packageName)) } }
                 }
             }
@@ -146,6 +150,8 @@ class CallService : Service() {
         handler.postDelayed({ if (old === socket) connect() }, 5000)
     }
 
+    fun updateActiveStatus(status: String) { activeStatus = status; if (activeCall) showActiveCall() }
+
     private fun showActiveCall() {
         if (!activeCall || activePeer.isEmpty()) return
         val open = PendingIntent.getActivity(this, 4, Intent(this, MainActivity::class.java)
@@ -157,7 +163,7 @@ class CallService : Service() {
         val notification = NotificationCompat.Builder(this, "active_call")
             .setSmallIcon(android.R.drawable.sym_action_call)
             .setContentTitle((if (activeMedia == "video") "Video call with " else "Voice call with ") + activePeer)
-            .setContentText("Tap to return to your call")
+            .setContentText(activeStatus)
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -169,22 +175,26 @@ class CallService : Service() {
         nm.notify(3, notification)
     }
 
-    private fun ring(from: String, media: String) {
-        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+    private fun ring(from: String, media: String, offerJson: String) {
+        val openIntent = Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra("incoming_call", offerJson)
+        val open = PendingIntent.getActivity(this, 0, openIntent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val answerIntent = Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra("incoming_call", offerJson).putExtra("answer_now", true)
+        val answer = PendingIntent.getActivity(this, 13, answerIntent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val decline = PendingIntent.getService(this, 11, Intent(this, CallService::class.java)
             .setAction(ACTION_DECLINE_INCOMING), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val mute = PendingIntent.getService(this, 12, Intent(this, CallService::class.java)
-            .setAction(ACTION_MUTE_RING), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = NotificationCompat.Builder(this, "calls").setSmallIcon(android.R.drawable.sym_action_call)
-            .setContentTitle(if (media == "video") "Incoming video call" else "Incoming voice call")
-            .setContentText("$from is calling you")
+            .setContentTitle(from)
+            .setContentText("Incoming " + if (media == "video") "video call" else "voice call")
             .setCategory(NotificationCompat.CATEGORY_CALL).setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open)
             .setFullScreenIntent(open, true).setTimeoutAfter(300000).setAutoCancel(true)
-            .addAction(android.R.drawable.sym_action_call, "Answer", open)
-            .addAction(android.R.drawable.ic_lock_silent_mode, "Mute", mute)
+            .addAction(android.R.drawable.sym_action_call, "Answer", answer)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Decline", decline).build()
         n.flags = n.flags or Notification.FLAG_INSISTENT
         nm.notify(2, n)
