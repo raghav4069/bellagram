@@ -3186,3 +3186,27 @@ dialog.md.incoming-call-notch::backdrop{background:rgba(5,12,23,.62);backdrop-fi
 @media(max-width:520px){.incoming-call-notch .mb{min-height:390px;padding:28px 20px}.incoming-notch-actions{gap:34px}.incoming-notch-actions button{width:70px;height:70px}}
 
 .incoming-notch-actions .incoming-decline svg,.call-control.end-call-round .call-control-icon svg{transform:rotate(135deg)}
+
+
+/* Home-screen ongoing call pill and adjustable glass call surfaces */
+:root{--call-glass-alpha:.72;--call-glass-blur:20px}
+.bg-home-callbar{position:fixed;z-index:80;left:50%;bottom:calc(66px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(94vw,440px);min-height:68px;display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid #ffffff35;border-radius:22px;background:rgba(20,25,36,var(--call-glass-alpha));backdrop-filter:blur(var(--call-glass-blur));-webkit-backdrop-filter:blur(var(--call-glass-blur));box-shadow:0 12px 42px #0007;color:#fff}
+.bg-home-call-details{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left;color:inherit}
+.bg-home-call-details .av{width:42px;height:42px;border:1px solid #ffffff55}
+.bg-home-call-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.bg-home-call-copy b,.bg-home-call-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bg-home-call-copy small{font-size:11px;color:#cbd3e0}
+.bg-home-call-settings,.bg-home-call-end{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;color:#fff;border:1px solid #ffffff35;background:#ffffff16;flex:none}
+.bg-home-call-end{background:#c92f45;border-color:#ff7183}
+.incoming-call-notch{background:rgba(20,25,36,var(--call-glass-alpha))!important;backdrop-filter:blur(var(--call-glass-blur))!important;-webkit-backdrop-filter:blur(var(--call-glass-blur))!important}
+.incoming-call-notch .mb{position:relative}
+.incoming-glass-top{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:1px;font-weight:800;color:#dce5f3}
+.incoming-call-settings{margin-left:auto;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#ffffff18;border:1px solid #ffffff30;color:#fff}
+.incoming-notch-actions{grid-template-columns:1fr 1fr!important}
+.incoming-notch-actions .incoming-answer,.incoming-notch-actions .incoming-decline{display:grid;place-items:center;min-height:48px}
+.call-glass-settings{width:min(92vw,380px);background:rgba(20,25,36,.96);color:#fff;border:1px solid #ffffff35;backdrop-filter:blur(18px)}
+.call-glass-settings .mb{gap:14px}
+.call-glass-label{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:650}
+.call-glass-range{width:100%;accent-color:#79aaff}
+.call-glass-preview{padding:20px;text-align:center;border:1px solid #ffffff45;border-radius:18px;background:rgba(20,25,36,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+@media(max-width:767px){.bg-home-callbar{bottom:calc(58px + env(safe-area-inset-bottom,0px));width:calc(100vw - 20px)}}
