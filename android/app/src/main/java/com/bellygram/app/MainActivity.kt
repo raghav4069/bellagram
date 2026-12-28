@@ -204,6 +204,13 @@ class MainActivity : Activity() {
                     .putExtra("peer", callPeer).putExtra("media", callMedia).putExtra("status", status)
                 if (callActive) ContextCompat.startForegroundService(this@MainActivity, i)
             }
+            @android.webkit.JavascriptInterface fun getActiveCallInfo(): String {
+                return JSONObject().put("active", callActive).put("peer", callPeer).put("media", callMedia).put("status", if (callActive) "Call in progress" else "").toString()
+            }
+            @android.webkit.JavascriptInterface fun endActiveCall() {
+                val i = Intent(this@MainActivity, CallService::class.java).setAction(CallService.ACTION_END_CALL).putExtra("peer", callPeer).putExtra("media", callMedia)
+                startService(i)
+            }
             @android.webkit.JavascriptInterface fun setCallState(active: Boolean, video: Boolean, peer: String) {
                 callActive = active
                 videoCallActive = active && video
