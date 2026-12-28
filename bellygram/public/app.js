@@ -128,7 +128,7 @@ function buildShell(){
  applyAppLogo()}
 function toggleMore(e){e?.stopPropagation();if($('#mm')){closeMore();return}
  const dark=document.documentElement.dataset.a=='dark',item=(i,t,fn)=>h('button',{className:'mi',onclick:()=>{closeMore();fn()}},ic(i,20),t);
- document.body.append(h('div',{id:'mm',className:'mm',onclick:e=>e.stopPropagation()},item('settings','Settings',()=>{spanel=null;go('settings')}),item('activity','Your activity',()=>go('activity')),item('bookmark','Saved',()=>go('saved')),
+ document.body.append(h('div',{id:'mm',className:'mm',onclick:e=>e.stopPropagation()},item('settings','Settings',()=>{spanel=null;go('settings')}),item('heart','Notifications',()=>go('notif')),item('activity','Your activity',()=>go('activity')),item('bookmark','Saved',()=>go('saved')),
   item(dark?'sun':'moon','Switch appearance',toggleAppearance),...(ME.is_admin?[item('settings','Admin panel',()=>{adminTab='users';go('admin')})]:[]),item('report','Report a problem',reportDlg),h('hr'),item('switch','Switch accounts',switchDlg),item('logout','Log out',logout)));$('#sb').classList.add('open')}
 function closeMore(){$('#mm')?.remove();$('#sb')?.classList.remove('open')}
 document.addEventListener('click',e=>{if($('#mm')&&!e.target.closest('#mm'))closeMore()});
