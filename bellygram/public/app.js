@@ -413,7 +413,9 @@ function callGlassSettings(){
 function syncHomeCallBar(){
  const old=document.getElementById('bg-home-callbar');if(old)old.remove();
  if(!activeCall&&window.BellygramNative?.getActiveCallInfo){try{const raw=window.BellygramNative.getActiveCallInfo(),info=JSON.parse(raw||'{}');if(info.active&&info.peer){activeCall={name:info.peer,media:info.media||'audio',nativeRestored:true,status:{textContent:info.status||'Call in progress'}}}}catch(e){console.warn('[CALL RESTORE]',e?.message||e)}}
- if(!activeCall||view!=='home'||activeCall.dialog?.open)return;
+ const visible=!!activeCall&&view==='home'&&!activeCall.dialog?.open;
+ document.documentElement.classList.toggle('bg-callbar-active',visible);
+ if(!visible)return;
  const a=activeCall,bar=h('div',{id:'bg-home-callbar',className:'bg-home-callbar',role:'region','aria-label':'Ongoing Bellygram call'});
  const details=h('div',{className:'bg-home-call-details'},av(a.name),h('span',{className:'bg-home-call-copy'},h('b',{},a.name),h('small',{},(a.media==='video'?'Video':'Voice')+' call · '+(a.status?.textContent||'Connecting…'))));
  const settings=h('button',{className:'bg-home-call-settings',type:'button',title:'Call panel appearance','aria-label':'Call panel appearance',onclick:callGlassSettings},ic('settings',18));
