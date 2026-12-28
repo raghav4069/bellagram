@@ -397,7 +397,7 @@ function addReelDlg(){const f=n=>h('input',{className:'inp',placeholder:n}),url=
 let activeCall=null,pendingIncomingDialog=null,pendingIncomingIce=[];
 let refreshChatList=()=>{};
 const callSignal=(action,extra={})=>{if(!ws||ws.readyState!==1||!wsAuthenticated||!activeCall)return false;ws.send(JSON.stringify({type:'call',action,to:activeCall.name,media:activeCall.media,...extra}));return true};
-function callCleanup(send=true){stopCallTone();if(!activeCall)return;const a=activeCall;if(send)callSignal('end');try{a.pc?.close()}catch{};a.stream?.getTracks().forEach(t=>t.stop());a.remote?.getTracks().forEach(t=>t.stop());a.dialog?.close();a.mini?.remove();try{window.BellygramNative?.endCallAudio();window.BellygramNative?.setCallState(false,false,'')}catch{}activeCall=null}
+function callCleanup(send=true){stopCallTone();if(!activeCall)return;const a=activeCall;if(send)callSignal('end');try{a.pc?.close()}catch{};a.stream?.getTracks().forEach(t=>t.stop());a.remote?.getTracks().forEach(t=>t.stop());a.dialog?.close();a.mini?.remove();try{window.BellygramNative?.endCallAudio();window.BellygramNative?.setCallState(false,false,'');window.BellygramNative?.setCallUiActive(false)}catch{}activeCall=null}
 window.bellygramHangupCall=()=>callCleanup(true);
 function openSelfVideoSettings(frame,video){
  const shapes=[['rounded','Rounded'],['circle','Circle'],['square','Square'],['star','Star'],['arch','Arch'],['hex','Hexagon']];
@@ -432,11 +432,11 @@ function callPanel(name,media){
   remote.addEventListener('click',()=>stage.classList.remove('local-main'));
   local.addEventListener('playing',()=>{localPaused.hidden=true});local.addEventListener('pause',()=>{localPaused.hidden=false});
  }else stage.append(h('div',{className:'call-audio-avatar'},av(name),h('b',{},name),h('span',{},'Secure voice call')));
- const glyph={Mute:'◉',Camera:'▣',Flip:'↻',Swap:'⇄',Speaker:'◖',Minimise:'⌄',End:'×'},control=(label,cls,fn)=>h('button',{className:'call-control '+(cls||''),type:'button',onclick:fn},h('span',{className:'call-control-icon'},glyph[label]||'•'),h('small',{},label));
+ const glyph={Mute:'◉',Camera:'▣',Flip:'↻',Swap:'⇄',Speaker:'◖',End:ic('phone-off',22)},control=(label,cls,fn)=>h('button',{className:'call-control '+(cls||''),type:'button',onclick:fn},h('span',{className:'call-control-icon'},glyph[label]||'•'),h('small',{},label));
  const mute=control('Mute','',()=>{const t=activeCall?.stream?.getAudioTracks()||[];if(!t.length)return;const on=!t[0].enabled;t.forEach(x=>x.enabled=on);mute.classList.toggle('is-off',!on);mute.lastChild.textContent=on?'Mute':'Unmute'});controls.append(mute);
  if(media==='video'){const cam=control('Camera','',()=>{const t=activeCall?.stream?.getVideoTracks()||[];if(!t.length)return;const on=!t[0].enabled;t.forEach(x=>x.enabled=on);localPaused.hidden=on;cam.classList.toggle('is-off',!on);cam.lastChild.textContent=on?'Camera':'Camera off'}),flip=control('Flip','',()=>switchCallCamera()),swap=control('Swap','',()=>stage.classList.toggle('local-main'));controls.append(cam,flip,swap)}
  const speaker=control('Speaker','',()=>{activeCall.speaker=!activeCall.speaker;try{window.BellygramNative?.setSpeaker(!!activeCall.speaker)}catch{}speaker.classList.toggle('is-on',!!activeCall.speaker)});
- const end=control('End','end-call',()=>callCleanup());controls.append(speaker,end);
+ const end=control('End','end-call end-call-round',()=>callCleanup());controls.append(speaker,end);
  activeCall.dialog=d;activeCall.remoteEl=remote;activeCall.localEl=local;activeCall.status=status;activeCall.remotePaused=remotePaused;activeCall.localPaused=localPaused;
  try{window.BellygramNative?.setCallState(true,media==='video',name)}catch{}return status;
 }
@@ -475,10 +475,10 @@ async function acceptCall(from,media,description){if(activeCall)return;await unl
 window.bellygramHandleNativeIncomingCall=(raw,answerNow=false)=>{try{const m=typeof raw==='string'?JSON.parse(raw):raw;if(answerNow){stopCallTone();acceptCall(m.from,m.media,m.description)}else handleCallSignal(m)}catch(e){console.error('[NATIVE INCOMING CALL]',e)}};
 async function handleCallSignal(m){
  if(m.action==='offer'){
-  if(!activeCall)startIncomingCallTone();
+  if(!activeCall){try{window.BellygramNative?.setCallUiActive(true)}catch{}startIncomingCallTone()}
   if(activeCall){ws?.send(JSON.stringify({type:'call',action:'reject',to:m.from,media:m.media}));return}
   const answer=h('button',{className:'incoming-answer',type:'button','aria-label':'Answer call',onclick:()=>{stopCallTone();d.close();acceptCall(m.from,m.media,m.description)}},ic('phone',24)),
-   decline=h('button',{className:'incoming-decline',type:'button','aria-label':'Decline call',onclick:()=>{stopCallTone();playDeclineTone();ws?.send(JSON.stringify({type:'call',action:'reject',to:m.from,media:m.media}));d.close()}},ic('phone-off',24));
+   decline=h('button',{className:'incoming-decline',type:'button','aria-label':'Decline call',onclick:()=>{stopCallTone();playDeclineTone();try{window.BellygramNative?.setCallUiActive(false)}catch{}ws?.send(JSON.stringify({type:'call',action:'reject',to:m.from,media:m.media}));d.close()}},ic('phone-off',24));
   const d=modal([h('div',{className:'incoming-glass-top'},h('span',{className:'incoming-call-pulse'}),h('span',{},'BELLYGRAM CALL')),h('div',{className:'incoming-notch-avatar'},av(m.from)),h('div',{className:'incoming-notch-copy'},h('b',{},m.from),h('span',{},'Incoming '+(m.media==='video'?'video':'voice')+' call')),h('div',{className:'incoming-notch-actions'},answer,decline)],'incoming-call-notch');
   d.dataset.caller=m.from;pendingIncomingIce=[];pendingIncomingDialog=d;d.addEventListener('close',()=>{if(pendingIncomingDialog===d)pendingIncomingDialog=null});return;
  }
