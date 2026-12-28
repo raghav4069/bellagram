@@ -65,7 +65,7 @@ function confirmDlg(title,text,okLabel,fn){const d=modal([h('div',{className:'mt
 window.bellygramHandleBack=function(){
  const dialogs=[...document.querySelectorAll('dialog[open]')];
  if(dialogs.length){dialogs[dialogs.length-1].close();return true}
- if(view==='chat'&&peer){peer='';document.querySelector('.dm')?.classList.remove('mobile-thread');draw();return true}
+ if(view==='chat'&&peer){peer='';document.querySelector('.dm')?.classList.remove('mobile-thread');document.documentElement.classList.remove('chat-open');draw();return true}
  const stack=window.__bgRouteStack||[];
  if(stack.length){restoreNavState(stack.pop());return true}
  if(view!=='home'){go('home',true);return true}
