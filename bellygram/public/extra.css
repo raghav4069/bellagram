@@ -3210,3 +3210,8 @@ dialog.md.incoming-call-notch::backdrop{background:rgba(5,12,23,.62);backdrop-fi
 .call-glass-range{width:100%;accent-color:#79aaff}
 .call-glass-preview{padding:20px;text-align:center;border:1px solid #ffffff45;border-radius:18px;background:rgba(20,25,36,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 @media(max-width:767px){.bg-home-callbar{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;width:calc(100vw - 20px)}}
+
+
+/* Ongoing call bar: keep it clear of the mobile header and bottom navigation. */
+.bg-home-callbar{position:fixed!important;top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:50%!important;right:auto!important;z-index:9999!important;transform:translateX(-50%)!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important}
+@media(max-width:767px){.bg-home-callbar{top:calc(56px + env(safe-area-inset-top,0px))!important;left:10px!important;right:10px!important;width:auto!important;transform:none!important;max-width:none!important}}
