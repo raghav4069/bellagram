@@ -48,8 +48,17 @@ app.get('/api/posts',auth,wrap(async(q,s)=>s.json((await db.query(`select p.id,u
  from posts p join users u on u.id=p.user_id where ${VIS} and not exists(select 1 from user_lists m where m.kind='muted' and m.user_id=$1 and m.target=p.user_id) order by p.id desc limit 50`,[q.uid])).rows)));
 app.post('/api/posts',auth,upload.single('media'),wrap(async(q,s)=>{const body=String(q.body?.body||'').slice(0,2000),media=q.file?'/uploads/'+q.file.filename:null;
  if(!body&&!media)return s.status(400).json({error:'Add text, a photo or a video'});
- await db.query('insert into posts(user_id,body,media,close_only) values($1,$2,$3,$4)',[q.uid,body,media,q.body?.close==='1']);s.status(201).json({media})}));
+ await db.query('insert into posts(user_id,body,media,close_only) values($1,$2,$3,$4)',[q.uid,body,media,q.body?.close==='1']);
+ if(q.body?.close!=='1')await notifyFollowers(q.uid,'post',body||'Shared a new post');s.status(201).json({media})}));
 const sockets=new Map(),ringing=new Map();
+let notificationSchema;
+const ensureNotificationSchema=()=>notificationSchema||(notificationSchema=db.query('alter table notifications add column if not exists preview text').catch(e=>{notificationSchema=null;throw e}));
+const notifyFollowers=async(actor,kind,preview,closeOnly=false)=>{
+ await ensureNotificationSchema();
+ const rows=(await db.query("insert into notifications(user_id,actor,kind,preview) select f.followee,$1,$2,$3 from user_follows f join users u on u.id=f.followee where f.follower=$1 and f.approved and not u.deactivated and ($4::boolean=false or exists(select 1 from user_lists l where l.user_id=f.followee and l.kind='close_friend' and l.target=$1)) returning user_id",[actor,kind,String(preview||'').slice(0,180),closeOnly])).rows;
+ const username=(await db.query('select username from users where id=$1',[actor])).rows[0]?.username||'Someone';
+ for(const r of rows){const packet=JSON.stringify({type:'notification',kind,from:username,preview:String(preview||'').slice(0,180)});sockets.get(r.user_id)?.forEach(w=>{if(w.readyState===1)w.send(packet)})}
+};
 app.get('/api/messages/:name',auth,wrap(async(q,s)=>{const other=(await db.query('select id from users where username=$1',[q.params.name])).rows[0];if(!other)return s.status(404).json({error:'User not found'});
  await db.query('update messages set read_at=now() where recipient=$1 and sender=$2 and read_at is null',[q.uid,other.id]);
  await db.query("update call_events set seen_at=now() where recipient=$1 and caller=$2 and status='missed' and seen_at is null",[q.uid,other.id]);
@@ -62,8 +71,13 @@ app.post('/api/messages/:name',auth,wrap(async(q,s)=>{const body=String(q.body.b
  if(pref.msgFrom==='following'&&!(await db.query('select 1 from user_follows where follower=$1 and followee=$2 and approved',[to.id,q.uid])).rowCount)return s.status(403).json({error:'This person is not accepting messages from you'});
  const replyTo=Number(q.body.replyTo)||null;if(replyTo){const valid=await db.query('select 1 from messages where id=$1 and ((sender=$2 and recipient=$3) or (sender=$3 and recipient=$2))',[replyTo,q.uid,to.id]);if(!valid.rowCount)return s.status(400).json({error:'Reply target is unavailable'})}
  const sent=await db.query('insert into messages(sender,recipient,body,reply_to) values($1,$2,$3,$4) returning id',[q.uid,to.id,body,replyTo]);
+ await ensureNotificationSchema();
+ const sender=(await db.query('select username from users where id=$1',[q.uid])).rows[0]?.username||'Someone';
+ await db.query("insert into notifications(user_id,actor,kind,preview) values($1,$2,'message',$3)",[to.id,q.uid,body.slice(0,180)]);
+ const packet=JSON.stringify({type:'notification',kind:'message',from:sender,preview:body.slice(0,180)});
+ sockets.get(to.id)?.forEach(w=>{if(w.readyState===1)w.send(packet)});
  sockets.get(to.id)?.forEach(w=>w.send('message'));s.status(201).json({ok:true,id:sent.rows[0].id})}));
-require('./messaging')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./discover')(app,db,auth,wrap,sockets);require('./social')(app,db,auth,wrap);require('./account')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./growth')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./story_features')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});
+require('./messaging')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./discover')(app,db,auth,wrap,sockets);require('./social')(app,db,auth,wrap);require('./account')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});require('./growth')(app,db,auth,wrap,{UPLOAD_DIR,fs,path,notifyFollowers});require('./story_features')(app,db,auth,wrap,{UPLOAD_DIR,fs,path});
 app.use((e,q,s,n)=>{console.error(e.message);s.status(e.status||500).json({error:'Request failed'})});
 new WebSocketServer({server,path:'/ws',maxPayload:65536}).on('connection',w=>{const t=setTimeout(()=>w.close(),5000);let uid=null;
  w.once('message',async m=>{try{const claims=await verifySession(String(m));if(!claims.sid)throw new Error('Managed session required');uid=claims.id;clearTimeout(t);if(!sockets.has(uid))sockets.set(uid,new Set());sockets.get(uid).add(w);db.query('select username from users where id=$1',[uid]).then(r=>{const username=r.rows[0]?.username;if(username){w.username=username;const packet=JSON.stringify({type:'presence',username,online:true});for(const set of sockets.values())for(const peer of set)if(peer!==w&&peer.readyState===1)peer.send(packet)}}).catch(()=>{});w.on('close',()=>{const set=sockets.get(uid);set?.delete(w);if(set&&!set.size){sockets.delete(uid);db.query('select username from users where id=$1',[uid]).then(r=>{const username=r.rows[0]?.username;if(username){const packet=JSON.stringify({type:'presence',username,online:false});for(const peers of sockets.values())for(const peer of peers)if(peer.readyState===1)peer.send(packet)}}).catch(()=>{})}});w.send('ready');const c=ringing.get(uid);if(c&&Date.now()-c.at<300000)c.packets.forEach(p=>w.send(p))}catch{w.close()}});
