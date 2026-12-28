@@ -3276,59 +3276,54 @@ dialog.md.incoming-call-notch::backdrop{background:rgba(5,12,23,.62);backdrop-fi
 }
 
 
-/* Incoming-call dialog: deterministic centered card on Android WebView and mobile browsers. */
+/* Incoming-call dialog: center the card independently of WebView dialog flex sizing. */
 dialog.md.incoming-call-notch{
- position:fixed!important;inset:0!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
- box-sizing:border-box!important;
- width:100vw!important;height:100vh!important;height:100dvh!important;
+ position:fixed!important;inset:0!important;display:block!important;
+ box-sizing:border-box!important;width:100vw!important;height:100vh!important;height:100dvh!important;
  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
- margin:0!important;padding:calc(env(safe-area-inset-top,0px) + 16px) 14px calc(env(safe-area-inset-bottom,0px) + 16px)!important;
- border:0!important;border-radius:0!important;overflow-y:auto!important;overflow-x:hidden!important;
- background:rgba(5,12,23,.72)!important;color:#f7fbff!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ overflow:hidden!important;background:rgba(5,12,23,.72)!important;color:#f7fbff!important;
 }
 dialog.md.incoming-call-notch::backdrop{
  background:rgba(5,12,23,.68)!important;
  backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
 }
 dialog.md.incoming-call-notch>.mb{
- position:relative!important;display:flex!important;flex:0 0 auto!important;
- flex-direction:column!important;align-items:center!important;justify-content:center!important;
- box-sizing:border-box!important;width:min(100%,390px)!important;max-width:390px!important;
- min-width:0!important;min-height:0!important;height:auto!important;max-height:calc(100dvh - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
- margin:auto!important;padding:26px 22px!important;gap:18px!important;
+ position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:min(390px,calc(100vw - 40px))!important;max-width:calc(100vw - 40px)!important;
+ min-width:0!important;min-height:0!important;height:auto!important;
+ max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+ margin:0!important;padding:24px 20px!important;gap:16px!important;
  overflow-y:auto!important;overflow-x:hidden!important;
- border:1px solid rgba(255,255,255,.24)!important;border-radius:28px!important;
+ border:1px solid rgba(255,255,255,.24)!important;border-radius:26px!important;
  background:linear-gradient(145deg,rgba(35,49,70,.97),rgba(12,21,36,.98))!important;
  box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.16)!important;
 }
 dialog.md.incoming-call-notch .incoming-glass-top{
  display:flex!important;align-items:center!important;justify-content:flex-start!important;
- width:100%!important;min-width:0!important;gap:9px!important;
- font-size:11px!important;letter-spacing:.12em!important;
+ width:100%!important;min-width:0!important;gap:9px!important;font-size:11px!important;letter-spacing:.12em!important;
 }
 dialog.md.incoming-call-notch .incoming-call-settings{margin-left:auto!important;flex:0 0 34px!important}
 dialog.md.incoming-call-notch .incoming-notch-avatar{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important}
-dialog.md.incoming-call-notch .incoming-notch-avatar .av{width:88px!important;height:88px!important;flex:0 0 88px!important}
+dialog.md.incoming-call-notch .incoming-notch-avatar .av{width:80px!important;height:80px!important;flex:0 0 80px!important}
 dialog.md.incoming-call-notch .incoming-notch-copy{
- display:flex!important;flex-direction:column!important;align-items:center!important;
- justify-content:center!important;gap:7px!important;width:100%!important;min-width:0!important;
- text-align:center!important;overflow-wrap:anywhere!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;width:100%!important;min-width:0!important;text-align:center!important;overflow-wrap:anywhere!important;
 }
 dialog.md.incoming-call-notch .incoming-notch-copy b{max-width:100%!important;font-size:clamp(20px,6vw,27px)!important;overflow-wrap:anywhere!important}
 dialog.md.incoming-call-notch .incoming-notch-copy span{max-width:100%!important;font-size:13px!important;line-height:1.45!important;overflow-wrap:anywhere!important}
 dialog.md.incoming-call-notch .incoming-notch-actions{
  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
- align-items:center!important;justify-content:stretch!important;
- width:100%!important;gap:12px!important;margin:6px 0 0!important;
+ align-items:center!important;justify-content:stretch!important;width:100%!important;gap:12px!important;margin:6px 0 0!important;
 }
 dialog.md.incoming-call-notch .incoming-notch-actions button{
  display:grid!important;place-items:center!important;box-sizing:border-box!important;
- width:100%!important;min-width:0!important;height:58px!important;min-height:58px!important;
- padding:0!important;border-radius:17px!important;
+ width:100%!important;min-width:0!important;height:56px!important;min-height:56px!important;
+ padding:0!important;border-radius:16px!important;
 }
 @media(max-height:520px){
- dialog.md.incoming-call-notch>.mb{gap:12px!important;padding:16px!important}
- dialog.md.incoming-call-notch .incoming-notch-avatar .av{width:64px!important;height:64px!important;flex-basis:64px!important}
- dialog.md.incoming-call-notch .incoming-notch-actions button{height:50px!important;min-height:50px!important}
+ dialog.md.incoming-call-notch>.mb{gap:10px!important;padding:14px!important}
+ dialog.md.incoming-call-notch .incoming-notch-avatar .av{width:60px!important;height:60px!important;flex-basis:60px!important}
+ dialog.md.incoming-call-notch .incoming-notch-actions button{height:48px!important;min-height:48px!important}
 }
