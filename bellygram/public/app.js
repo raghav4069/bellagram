@@ -480,7 +480,7 @@ async function handleCallSignal(m){
   if(!activeCall){try{window.BellygramNative?.setCallUiActive(true)}catch{}startIncomingCallTone()}
   if(activeCall){ws?.send(JSON.stringify({type:'call',action:'reject',to:m.from,media:m.media}));return}
   const answer=h('button',{className:'incoming-answer',type:'button','aria-label':'Answer call',onclick:()=>{stopCallTone();d.close();acceptCall(m.from,m.media,m.description)}},ic('phone',24)),
-   decline=h('button',{className:'incoming-decline',type:'button','aria-label':'Decline call',onclick:()=>{stopCallTone();playDeclineTone();try{window.BellygramNative?.setCallUiActive(false)}catch{}ws?.send(JSON.stringify({type:'call',action:'reject',to:m.from,media:m.media}));d.close()}},ic('phone-off',24));
+   decline=h('button',{className:'incoming-decline',type:'button','aria-label':'Decline call',onclick:()=>{stopCallTone();playDeclineTone();try{window.BellygramNative?.setCallUiActive(false)}catch{}ws?.send(JSON.stringify({type:'call',action:'reject',to:m.from,media:m.media}));d.close()}},ic('phone',24));
   const d=modal([h('div',{className:'incoming-glass-top'},h('span',{className:'incoming-call-pulse'}),h('span',{},'BELLYGRAM CALL')),h('div',{className:'incoming-notch-avatar'},av(m.from)),h('div',{className:'incoming-notch-copy'},h('b',{},m.from),h('span',{},'Incoming '+(m.media==='video'?'video':'voice')+' call')),h('div',{className:'incoming-notch-actions'},answer,decline)],'incoming-call-notch');
   d.dataset.caller=m.from;pendingIncomingIce=[];pendingIncomingDialog=d;d.addEventListener('close',()=>{if(pendingIncomingDialog===d)pendingIncomingDialog=null;if(!activeCall){try{window.BellygramNative?.setCallUiActive(false)}catch{}}});return;
  }
