@@ -360,11 +360,13 @@ function warmNextReel(s){
 }
 const orig=r=>r.platform=='youtube'?'https://www.youtube.com/watch?v='+r.ref:r.platform=='instagram'?`https://www.instagram.com/reel/${r.ref}/`:r.ref;
 addEventListener('keydown',e=>{if(view=='reels'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&(e.key=='ArrowDown'||e.key=='ArrowUp')){e.preventDefault();$('#rv')?.scrollBy({top:(e.key=='ArrowDown'?1:-1)*$('#rv').clientHeight,behavior:reduce()?'auto':'smooth'})}});
-function reels(){let page=0,busy=0,done=0,active=null;const visible=new Map(),feed=h('div',{id:'rv'}),
+function reels(){let page=0,busy=0,done=0,active=null;rq.tab=['friends','categories'].includes(rq.tab)?rq.tab:'categories';const visible=new Map(),feed=h('div',{id:'rv'}),
  refresh=h('div',{className:'reel-refresh',hidden:true},h('img',{src:'/logo.svg?v=greenmark-20261222',alt:''}),h('span',{},'Refreshing…')),
- filterBar=h('div',{className:'reel-category-filter'});
- const paintCategoryFilters=()=>filterBar.replaceChildren(...[['','All'],...Object.keys(CATS).map(c=>[c,c[0].toUpperCase()+c.slice(1)])].map(([value,label])=>h('button',{className:'reel-category-chip'+((rq.category||'')===value?' on':''),onclick:()=>{if((rq.category||'')===value)return;rq.category=value;paintCategoryFilters();reload()}},label)));
- paintCategoryFilters();
+ sectionTitle=h('div',{className:'reel-section-current'},rq.tab==='friends'?'Friends':'Categories'),
+ sectionTabs=h('div',{className:'reel-section-tabs'},
+  h('button',{className:'reel-section-tab'+(rq.tab==='categories'?' active':''),onclick:()=>switchSection('categories')},'Categories'),
+  h('button',{className:'reel-section-tab'+(rq.tab==='friends'?' active':''),onclick:()=>switchSection('friends')},'Friends'));
+ const switchSection=async tab=>{if(rq.tab===tab)return;rq.tab=tab;sectionTitle.textContent=tab==='friends'?'Friends':'Categories';sectionTabs.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===(tab==='friends'?1:0)));await reload()};
  let pullStart=0,pullDistance=0;
  feed.addEventListener('touchstart',e=>{pullStart=feed.scrollTop<=2?e.touches[0].clientY:0;pullDistance=0},{passive:true});
  feed.addEventListener('touchmove',e=>{if(pullStart)pullDistance=Math.max(0,e.touches[0].clientY-pullStart)},{passive:true});
@@ -382,8 +384,8 @@ function reels(){let page=0,busy=0,done=0,active=null;const visible=new Map(),fe
  };
  const reload=async()=>{if(busy)return;seed=Date.now();feed.scrollTop=0;page=0;busy=0;done=0;visible.clear();stop(active);active=null;feed.replaceChildren();await more()};
  const seen=new IntersectionObserver(es=>{es.forEach(e=>{visible.set(e.target,e.isIntersecting?e.intersectionRatio:0)});syncActive()},{root:feed,rootMargin:'0px',threshold:[0,.15,.25,.5,.55,.7,.85,1]});
- $('#view').append(h('div',{className:'reels-page'},h('button',{className:'reel-exit',title:'Back', 'aria-label':'Back to home',onclick:()=>go('home')},ic('back',22)),filterBar,h('div',{className:'rw'},refresh,feed)));
- async function more(){if(busy||done)return;busy=1;try{const l=await api('reels?'+new URLSearchParams({tab:rq.tab||'foryou',platform:rq.platform||'',category:rq.category||'',search:rq.search||'',page,seed}));page++;done=l.length<8;
+ $('#view').append(h('div',{className:'reels-page'},h('button',{className:'reel-exit',title:'Back', 'aria-label':'Back to home',onclick:()=>go('home')},ic('back',22)),h('div',{className:'reel-top-switcher'},sectionTitle,sectionTabs),h('div',{className:'rw'},refresh,feed)));
+ async function more(){if(busy||done)return;busy=1;try{const l=await api('reels?'+new URLSearchParams({tab:rq.tab||'categories',platform:rq.platform||'',category:'',search:rq.search||'',page,seed}));page++;done=l.length<8;
   if(page==1&&!l.length)feed.append(h('div',{className:'empty'},'No reels yet. Share a reel to get started.'));
   l.forEach(r=>{const lk=h('button',{className:'rb',onclick:async()=>{await api(`reels/${r.id}/like`,{});r.liked=!r.liked;r.likes+=r.liked?1:-1;paint()}}),sv=h('button',{className:'rb sv',onclick:async()=>{r.saved=(await api(`saved/reel/${r.id}`,{})).saved;paint()}}),rp=h('button',{className:'rb rp',title:'Repost',onclick:async()=>{const x=await api(`reels/${r.id}/repost`,{});r.reposted=x.reposted;r.reposts=Math.max(0,(r.reposts||0)+(r.reposted?1:-1));paint()}}),
    paint=()=>{lk.className='rb'+(r.liked?' on':'');lk.replaceChildren(ic('heart'),h('small',{},String(cnt(r.likes)??'')));sv.className='rb sv'+(r.saved?' on':'');sv.replaceChildren(ic('bookmark'),h('small',{},r.saved?'Saved':r.platform==='spotify'?'Save music':'Save'));rp.className='rb rp'+(r.reposted?' on':'');rp.replaceChildren(ic('share'),h('small',{},r.reposted?'Reposted':'Repost'))};paint();
