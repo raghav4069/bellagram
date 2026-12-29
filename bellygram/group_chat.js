@@ -1,6 +1,6 @@
 const multer=require('multer'),crypto=require('crypto'),path=require('path');
 module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,sockets})=>{
- const ready=db.query('create table if not exists group_chats(id bigserial primary key,name text not null check(length(name) between 1 and 60),avatar text,created_by int not null references users on delete cascade,created timestamptz not null default now(),deleted_at timestamptz);create table if not exists group_members(group_id bigint not null references group_chats on delete cascade,user_id int not null references users on delete cascade,role text not null default ''member'' check(role in (''admin'',''member'')),joined timestamptz not null default now(),primary key(group_id,user_id));create index if not exists group_members_user_idx on group_members(user_id,group_id);create table if not exists group_messages(id bigserial primary key,group_id bigint not null references group_chats on delete cascade,sender int not null references users on delete cascade,body text not null,created timestamptz not null default now());create index if not exists group_messages_order_idx on group_messages(group_id,id desc)');
+ const ready=db.query("create table if not exists group_chats(id bigserial primary key,name text not null check(length(name) between 1 and 60),avatar text,created_by int not null references users on delete cascade,created timestamptz not null default now(),deleted_at timestamptz);create table if not exists group_members(group_id bigint not null references group_chats on delete cascade,user_id int not null references users on delete cascade,role text not null default 'member' check(role in ('admin','member')),joined timestamptz not null default now(),primary key(group_id,user_id));create index if not exists group_members_user_idx on group_members(user_id,group_id);create table if not exists group_messages(id bigserial primary key,group_id bigint not null references group_chats on delete cascade,sender int not null references users on delete cascade,body text not null,created timestamptz not null default now());create index if not exists group_messages_order_idx on group_messages(group_id,id desc)");
  const run=async fn=>{await ready;return fn()};
  const member=async(id,uid)=>db.query('select g.id,g.name,g.avatar,g.created_by,m.role from group_chats g join group_members m on m.group_id=g.id where g.id=$1 and m.user_id=$2 and g.deleted_at is null',[id,uid]);
  const emit=async(id,packet)=>{const r=await db.query('select user_id from group_members where group_id=$1',[id]);const data=JSON.stringify(packet);for(const x of r.rows)sockets?.get(x.user_id)?.forEach(w=>{if(w.readyState===1)w.send(data)})};
@@ -19,7 +19,7 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,sockets})=>{
  })));
  app.get('/api/groups/:id',auth,wrap(async(q,s)=>run(async()=>{
   const g=await member(q.params.id,q.uid);if(!g.rowCount)return s.status(404).json({error:'Group unavailable'});
-  const users=await db.query('select u.id,u.username,u.avatar,m.role,m.joined from group_members m join users u on u.id=m.user_id where m.group_id=$1 and not u.deactivated order by case when m.role=''admin'' then 0 else 1 end,m.joined,u.username',[q.params.id]);
+  const users=await db.query("select u.id,u.username,u.avatar,m.role,m.joined from group_members m join users u on u.id=m.user_id where m.group_id=$1 and not u.deactivated order by case when m.role='admin' then 0 else 1 end,m.joined,u.username",[q.params.id]);
   s.json({...g.rows[0],members:users.rows});
  })));
  app.patch('/api/groups/:id',auth,wrap(async(q,s)=>run(async()=>{
@@ -43,12 +43,12 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,sockets})=>{
  app.delete('/api/groups/:id/members/:userId',auth,wrap(async(q,s)=>run(async()=>{
   const g=await member(q.params.id,q.uid);if(!g.rowCount||g.rows[0].role!=='admin')return s.status(403).json({error:'Only a group admin can remove members'});
   const target=Number(q.params.userId);if(target===q.uid)return s.status(400).json({error:'Use Leave group to leave'});
-  const r=await db.query('delete from group_members where group_id=$1 and user_id=$2 and role<>''admin'' returning user_id',[q.params.id,target]);if(!r.rowCount)return s.status(404).json({error:'Member not found or cannot be removed'});
+  const r=await db.query("delete from group_members where group_id=$1 and user_id=$2 and role<>'admin' returning user_id",[q.params.id,target]);if(!r.rowCount)return s.status(404).json({error:'Member not found or cannot be removed'});
   await emit(q.params.id,{type:'group-update',groupId:Number(q.params.id),action:'members'});s.json({ok:true});
  })));
  app.post('/api/groups/:id/leave',auth,wrap(async(q,s)=>run(async()=>{
   const g=await member(q.params.id,q.uid);if(!g.rowCount)return s.status(404).json({error:'Group unavailable'});
-  if(g.rows[0].role==='admin'){const other=await db.query('select 1 from group_members where group_id=$1 and role=''admin'' and user_id<>$2',[q.params.id,q.uid]);if(!other.rowCount)return s.status(400).json({error:'Make another member an admin before leaving this group'})}
+  if(g.rows[0].role==='admin'){const other=await db.query("select 1 from group_members where group_id=$1 and role='admin' and user_id<>$2",[q.params.id,q.uid]);if(!other.rowCount)return s.status(400).json({error:'Make another member an admin before leaving this group'})}
   await db.query('delete from group_members where group_id=$1 and user_id=$2',[q.params.id,q.uid]);await emit(q.params.id,{type:'group-update',groupId:Number(q.params.id),action:'members'});s.json({ok:true});
  })));
  app.delete('/api/groups/:id',auth,wrap(async(q,s)=>run(async()=>{
