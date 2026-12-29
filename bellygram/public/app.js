@@ -239,7 +239,7 @@ function post(p){
 
 /* ---------- lightbox / tiles / explore ---------- */
 function lightbox(it){const yt=it.kind=='yt',rl=it.kind=='reel';
- const frameStyle=it.isShort?'display:block;width:auto;height:min(70dvh,680px);max-width:calc(100vw - 48px);aspect-ratio:9/16;border:0;border-radius:14px;background:#000;margin:0 auto':'display:block;width:100%;aspect-ratio:16/9;min-height:220px;border:0;border-radius:14px;background:#000';
+ const frameStyle=it.isShort?'display:block;width:auto;height:min(82dvh,760px);min-height:50dvh;max-width:calc(100vw - 24px);aspect-ratio:9/16;border:0;border-radius:14px;background:#000;margin:0 auto':'display:block;width:100%;height:auto;max-height:82dvh;aspect-ratio:16/9;min-height:50dvh;border:0;border-radius:14px;background:#000';
  const frame=yt?h('iframe',{src:'https://www.youtube-nocookie.com/embed/'+it.ref+'?playsinline=1&autoplay=1&rel=0&modestbranding=1',style:frameStyle,referrerPolicy:'strict-origin-when-cross-origin',allow:'autoplay; encrypted-media; fullscreen; picture-in-picture',allowFullscreen:true,title:it.title||'YouTube video'}):null;
  const body=yt?h('div',{style:'width:100%;display:flex;justify-content:center;align-items:center;background:#000;border-radius:14px;overflow:hidden'},frame):rl?h('div',{className:'pl'},player(it)):it.media?h(isVid(it.media)?'video':'img',{src:it.media,controls:true,autoplay:true,playsInline:true}):h('p',{className:'tx'},it.body);
  const d=modal([body,h('div',{className:'tx'},h('b',{},(it.username||it.creator)+' '),(yt||rl?it.title:it.media?it.body:'')||''),h('button',{className:'btn full',onclick:()=>d.close()},'Close')],'wide');window.instgrm?.Embeds.process()}
