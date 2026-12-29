@@ -3559,3 +3559,14 @@ html.reels-active .reels-page .reel-top-switcher{
 .reel-category-option.active{background:rgba(255,255,255,.2)!important;border-color:rgba(255,255,255,.25)!important;color:#fff!important}
 html.reels-active .reels-page .reel-exit{position:fixed!important;z-index:10045!important;top:calc(env(safe-area-inset-top,0px) + 12px)!important;left:10px!important}
 html.reels-active .reel-category-filter{display:none!important}
+
+
+/* Premium interaction polish: subtle, responsive, and reduced-motion aware */
+.btn,.ib,.cv,.post,.tile,.ni,.theme-choice,.chat-reaction,.voice-wave-play,.voice-speed-btn{transition:transform .18s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+.btn:active,.ib:active,.ni:active,.chat-reaction:active,.voice-wave-play:active,.voice-speed-btn:active{transform:scale(.96)}
+@media(hover:hover){.cv:hover,.post:hover,.tile:hover{border-color:color-mix(in srgb,var(--pri) 36%,var(--line));box-shadow:0 12px 30px #0002}.btn:hover,.ib:hover{filter:brightness(1.07)}}
+.btn:focus-visible,.ib:focus-visible,.chat-reaction:focus-visible,.voice-speed-btn:focus-visible{outline:2px solid var(--pri);outline-offset:3px}
+.voice-speed-btn{flex:none;min-width:38px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:999px;background:var(--sec);color:var(--fg);font-size:11px;font-weight:800;cursor:pointer}
+.chat-seen-indicator{display:block;margin-top:4px;text-align:right;color:var(--link);font-size:10px;font-weight:700;letter-spacing:.02em}
+.profile-mutuals-action{white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.btn,.ib,.cv,.post,.tile,.ni,.theme-choice,.chat-reaction,.voice-wave-play,.voice-speed-btn{transition:none!important}}
