@@ -51,6 +51,8 @@ app.post('/api/posts',auth,upload.single('media'),wrap(async(q,s)=>{const body=S
  await db.query('insert into posts(user_id,body,media,close_only) values($1,$2,$3,$4)',[q.uid,body,media,q.body?.close==='1']);
  if(q.body?.close!=='1')await notifyFollowers(q.uid,'post',body||'Shared a new post');s.status(201).json({media})}));
 const sockets=new Map(),ringing=new Map(),groupCalls=new Map();
+let groupCallIceServers;try{groupCallIceServers=JSON.parse(process.env.GROUP_CALL_ICE_SERVERS||'[]');if(!Array.isArray(groupCallIceServers))groupCallIceServers=[]}catch{groupCallIceServers=[]}
+if(!groupCallIceServers.length)groupCallIceServers=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
 const groupCallBroadcast=(room,packet,except)=>{const data=JSON.stringify(packet);for(const id of room.participants.keys())if(id!==except)sockets.get(id)?.forEach(peer=>{if(peer.readyState===1)peer.send(data)})};
 let notificationSchema;
 const ensureNotificationSchema=()=>notificationSchema||(notificationSchema=db.query('alter table notifications add column if not exists preview text').catch(e=>{notificationSchema=null;throw e}));
@@ -91,13 +93,13 @@ new WebSocketServer({server,path:'/ws',maxPayload:65536}).on('connection',w=>{co
   if(msg.action==='status'){w.send(JSON.stringify({type:'group-call',action:'status',groupId,groupName,active:!!room,callId:room?.callId||null,participants:room?[...room.participants.values()]:[]}));return}
   if(msg.action==='start'){
    if(room){
-    if(!room.participants.has(uid)){if(room.participants.size>=6){w.send(JSON.stringify({type:'group-call',action:'full',groupId,groupName}));return}room.participants.set(uid,sender);w.send(JSON.stringify({type:'group-call',action:'joined',groupId,groupName,callId:room.callId,participants:[...room.participants.values()]}));groupCallBroadcast(room,{type:'group-call',action:'participant-joined',groupId,username:sender},uid)}
+    if(!room.participants.has(uid)){if(room.participants.size>=6){w.send(JSON.stringify({type:'group-call',action:'full',groupId,groupName}));return}room.participants.set(uid,sender);w.send(JSON.stringify({type:'group-call',action:'joined',groupId,groupName,callId:room.callId,participants:[...room.participants.values()],iceServers:groupCallIceServers}));groupCallBroadcast(room,{type:'group-call',action:'participant-joined',groupId,username:sender},uid)}
     else w.send(JSON.stringify({type:'group-call',action:'joined',groupId,groupName,callId:room.callId,participants:[...room.participants.values()]}));return;
    }
    await ensureGroupCallHistory();const history=(await db.query("insert into group_messages(group_id,sender,body,message_type,call_status) values($1,$2,'Voice call started','call','ongoing') returning id",[groupId,uid])).rows[0];
    room={groupId,groupName,callId:crypto.randomUUID(),creator:uid,participants:new Map([[uid,sender]]),startedAt:Date.now(),timer:null,historyId:history.id};groupCalls.set(groupId,room);
    room.timer=setTimeout(async()=>{if(groupCalls.get(groupId)!==room)return;groupCallBroadcast(room,{type:'group-call',action:'ended',groupId,reason:'expired'});groupCalls.delete(groupId);await updateGroupCallHistory(room,'ended')},30*60*1000);room.timer.unref?.();
-   w.send(JSON.stringify({type:'group-call',action:'started',groupId,groupName,callId:room.callId,participants:[sender]}));
+   w.send(JSON.stringify({type:'group-call',action:'started',groupId,groupName,callId:room.callId,participants:[sender],iceServers:groupCallIceServers}));
    const data=JSON.stringify({type:'group-update',groupId:Number(groupId),action:'message'});const memberRows=await db.query('select user_id from group_members where group_id=$1',[groupId]);for(const m of memberRows.rows)sockets.get(m.user_id)?.forEach(peer=>{if(peer.readyState===1)peer.send(data)});
    await ensureNotificationSchema();const invited=await db.query("insert into notifications(user_id,actor,kind,preview) select user_id,$2,'group_call',$3 from group_members where group_id=$1 and user_id<>$2 returning user_id",[groupId,uid,groupName]);for(const m of invited.rows){const invite={type:'group-call',action:'invite',groupId,groupName,callId:room.callId,from:sender};sockets.get(m.user_id)?.forEach(peer=>{if(peer.readyState===1)peer.send(JSON.stringify(invite))});sockets.get(m.user_id)?.forEach(peer=>{if(peer.readyState===1)peer.send(JSON.stringify({type:'notification',kind:'group_call',from:sender,preview:groupName}))})}return;
   }
@@ -142,7 +144,7 @@ new WebSocketServer({server,path:'/ws',maxPayload:65536}).on('connection',w=>{co
   if(['answer','reject','end'].includes(msg.action))sockets.get(uid)?.forEach(o=>o!==w&&o.send(JSON.stringify({type:'call',action:'handled',from:sender})));
   sockets.get(target.id)?.forEach(peer=>{if(peer.readyState===1)peer.send(packet)});
   sockets.get(uid)?.forEach(peer=>peer.send('chat-status'));sockets.get(target.id)?.forEach(peer=>peer.send('chat-status'));
- }catch{}});
+ }catch(e){console.error('[WS MESSAGE]',e?.message||e)}});
 });
 db.query(fs.readFileSync(__dirname+'/schema.sql','utf8')).then(()=>server.listen(PORT,()=>console.log('listening',PORT))).catch(e=>{console.error(e);process.exit(1)});
 process.on('SIGTERM',()=>process.exit(0));
