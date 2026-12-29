@@ -3644,3 +3644,68 @@ html.chat-open #landscape-nav-toggle{
  visibility:hidden!important;
  pointer-events:none!important;
 }
+
+
+/* Group conversation mirrors the existing one-to-one chat thread.
+   All selectors stay scoped to the group dialog; direct-chat UI is untouched. */
+.group-chat-dialog{
+ background:var(--bg)!important;border:0!important;border-radius:0!important;
+ color:var(--fg)!important;box-shadow:none!important;
+}
+.group-chat-dialog>.mb{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ gap:0!important;background:var(--bg)!important;
+}
+.group-chat-dialog .group-chat-top{
+ flex:none!important;min-height:58px!important;padding:10px 12px!important;
+ border-bottom:1px solid var(--line)!important;background:var(--bg)!important;
+}
+.group-chat-dialog .group-chat-head{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ min-width:0!important;flex:0 1 auto!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ color:var(--fg)!important;text-align:left!important;
+}
+.group-chat-dialog .group-chat-head>.av,
+.group-chat-dialog .group-chat-head>img{
+ width:38px!important;height:38px!important;min-width:38px!important;
+ object-fit:cover!important;border-radius:50%!important;
+}
+.group-chat-dialog .group-chat-feed{
+ box-sizing:border-box!important;flex:1 1 auto!important;min-height:0!important;
+ width:100%!important;display:flex!important;flex-direction:column!important;
+ gap:4px!important;overflow:auto!important;overscroll-behavior:contain!important;
+ padding:12px 16px!important;border:0!important;border-radius:0!important;
+ background:transparent!important;
+}
+.group-chat-dialog .bub{
+ max-width:70%!important;width:fit-content!important;margin:4px 0!important;
+ padding:10px 14px!important;border-radius:20px!important;
+ background:var(--sec)!important;color:var(--fg)!important;
+ overflow-wrap:anywhere!important;line-height:1.45!important;
+}
+.group-chat-dialog .bub.me{
+ align-self:flex-end!important;margin-left:auto!important;
+ background:var(--pri)!important;color:#fff!important;
+}
+.group-chat-dialog .bub>small,
+.group-chat-dialog .bub>time{display:block!important;font-size:10px!important;color:var(--mut)!important}
+.group-chat-dialog .bub>time{text-align:right!important;margin-top:4px!important}
+.group-chat-dialog .group-chat-compose{
+ flex:none!important;display:flex!important;align-items:center!important;gap:8px!important;
+ padding:12px 16px!important;border-top:1px solid var(--line)!important;
+ background:var(--bg)!important;
+}
+.group-chat-dialog .group-chat-compose .inp{
+ flex:1!important;min-width:0!important;border-radius:999px!important;
+ padding:11px 15px!important;font-size:16px!important;
+}
+.group-chat-dialog .group-chat-compose .btn{
+ flex:none!important;border-radius:999px!important;padding-inline:20px!important;
+}
+@media(max-width:767px){
+ .group-chat-dialog .group-chat-top{padding:10px 12px!important}
+ .group-chat-dialog .group-chat-feed{padding:12px!important}
+ .group-chat-dialog .group-chat-compose{padding:12px!important}
+ .group-chat-dialog .bub{max-width:84%!important}
+}
