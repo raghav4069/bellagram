@@ -18,7 +18,7 @@ module.exports=(app,db,auth,wrap,sockets)=>{
   await db.query(`insert into reels(platform,ref,creator,title,category,owner) select 'bellygram',p.media,u.username,left(p.body,150),'general',p.user_id from posts p join users u on u.id=p.user_id where not u.private and not u.deactivated and not p.close_only and p.media ~* '(mp4|webm)$' on conflict(platform,ref) do update set owner=excluded.owner where reels.owner is null`);
   // YouTube data may not be kept stale: drop anything not re-fetched in 29 days
   await db.query("delete from reels where platform='youtube' and fetched<now()-interval '29 days'");
-  if(!key||process.env.ENABLE_YOUTUBE_REEL_SYNC==='false')return;
+  if(!key||process.env.ENABLE_YOUTUBE_REEL_SYNC!=='true')return;
   for(const c of CATS){try{
    const found=await yt('search',{part:'id',q:c+' #shorts',type:'video',videoDuration:'short',videoEmbeddable:'true',safeSearch:'strict',maxResults:50});
    const ids=found.items.map(i=>i.id.videoId).join(',');if(!ids)continue;
@@ -28,7 +28,7 @@ module.exports=(app,db,auth,wrap,sockets)=>{
      [v.id,v.snippet.channelTitle,v.snippet.title,c,(v.snippet.tags||[]).slice(0,10).map(t=>t.toLowerCase()),v.snippet.thumbnails?.high?.url||v.snippet.thumbnails?.medium?.url||('https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg')]);}
   }catch(e){console.error('sync',c,e.message)}}
  }
- if(key&&process.env.ENABLE_YOUTUBE_REEL_SYNC!=='false'){setTimeout(()=>sync().catch(console.error),1000);setInterval(()=>sync().catch(console.error),6*60*60e3).unref()}else{setTimeout(()=>sync().catch(console.error),1000);if(!key)console.warn('YouTube Shorts auto-sync is waiting for YOUTUBE_API_KEY; Bellygram user video posts will still sync into Reels.')} // YouTube sync runs automatically when an API key is configured; set ENABLE_YOUTUBE_REEL_SYNC=false to disable
+ if(process.env.ENABLE_YOUTUBE_REEL_SYNC==='true'){setTimeout(()=>sync().catch(console.error),1000);setInterval(()=>sync().catch(console.error),6*60*60e3).unref()}else{setTimeout(()=>sync().catch(console.error),1000)} // YouTube sync is opt-in to avoid quota/rate-limit bursts
  app.get('/api/discover/search',auth,wrap(async(q,s)=>{
   const term=String(q.query.q||'').trim().slice(0,120);
   if(!term)return s.json({web:[],videos:[],otherVideos:[],errors:[]});
