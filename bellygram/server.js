@@ -94,7 +94,7 @@ new WebSocketServer({server,path:'/ws',maxPayload:65536}).on('connection',w=>{co
   if(msg.action==='start'){
    if(room){
     if(!room.participants.has(uid)){if(room.participants.size>=6){w.send(JSON.stringify({type:'group-call',action:'full',groupId,groupName}));return}room.participants.set(uid,sender);w.send(JSON.stringify({type:'group-call',action:'joined',groupId,groupName,callId:room.callId,participants:[...room.participants.values()],iceServers:groupCallIceServers}));groupCallBroadcast(room,{type:'group-call',action:'participant-joined',groupId,username:sender},uid)}
-    else w.send(JSON.stringify({type:'group-call',action:'joined',groupId,groupName,callId:room.callId,participants:[...room.participants.values()]}));return;
+    else w.send(JSON.stringify({type:'group-call',action:'joined',groupId,groupName,callId:room.callId,participants:[...room.participants.values()],iceServers:groupCallIceServers}));return;
    }
    await ensureGroupCallHistory();const history=(await db.query("insert into group_messages(group_id,sender,body,message_type,call_status) values($1,$2,'Voice call started','call','ongoing') returning id",[groupId,uid])).rows[0];
    room={groupId,groupName,callId:crypto.randomUUID(),creator:uid,participants:new Map([[uid,sender]]),startedAt:Date.now(),timer:null,historyId:history.id};groupCalls.set(groupId,room);
@@ -106,9 +106,9 @@ new WebSocketServer({server,path:'/ws',maxPayload:65536}).on('connection',w=>{co
   if(msg.action==='decline'&&room){await ensureGroupCallHistory();await db.query("insert into group_messages(group_id,sender,body,message_type,call_status) values($1,$2,'Declined a group call invitation','call','declined')",[groupId,uid]);const data=JSON.stringify({type:'group-update',groupId:Number(groupId),action:'message'}),packet=JSON.stringify({type:'group-call',action:'invite-declined',groupId,username:sender});const members=await db.query('select user_id from group_members where group_id=$1',[groupId]);for(const m of members.rows)sockets.get(m.user_id)?.forEach(peer=>{if(peer.readyState===1){peer.send(data);peer.send(packet)}});return}
   if(msg.action==='join'){
    if(!room){w.send(JSON.stringify({type:'group-call',action:'ended',groupId,reason:'not-active'}));return}
-   if(room.participants.has(uid)){w.send(JSON.stringify({type:'group-call',action:'joined',groupId,groupName,callId:room.callId,participants:[...room.participants.values()]}));return}
+   if(room.participants.has(uid)){w.send(JSON.stringify({type:'group-call',action:'joined',groupId,groupName,callId:room.callId,participants:[...room.participants.values()],iceServers:groupCallIceServers}));return}
    if(room.participants.size>=6){w.send(JSON.stringify({type:'group-call',action:'full',groupId,groupName}));return}
-   room.participants.set(uid,sender);w.send(JSON.stringify({type:'group-call',action:'joined',groupId,groupName,callId:room.callId,participants:[...room.participants.values()]}));groupCallBroadcast(room,{type:'group-call',action:'participant-joined',groupId,username:sender},uid);return;
+   room.participants.set(uid,sender);w.send(JSON.stringify({type:'group-call',action:'joined',groupId,groupName,callId:room.callId,participants:[...room.participants.values()],iceServers:groupCallIceServers}));groupCallBroadcast(room,{type:'group-call',action:'participant-joined',groupId,username:sender},uid);return;
   }
   if(!room||!room.participants.has(uid))return;
   if(['offer','answer','ice'].includes(msg.action)){const target=[...room.participants.entries()].find(([,username])=>username===msg.to);if(!target||target[0]===uid)return;const packet={type:'group-call',action:msg.action,groupId,from:sender,description:msg.description||null,candidate:msg.candidate||null};sockets.get(target[0])?.forEach(peer=>{if(peer.readyState===1)peer.send(JSON.stringify(packet))});return}
