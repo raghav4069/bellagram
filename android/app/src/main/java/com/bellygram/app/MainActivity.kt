@@ -67,6 +67,8 @@ class MainActivity : Activity() {
     @Volatile private var callMedia = "audio"
     private var pendingIncomingCallJson: String? = null
     private var pendingIncomingAnswer = false
+    private var pendingIncomingGroupCallJson: String? = null
+    private var pendingIncomingGroupCallAnswer = false
     private val callToneHandler = Handler(Looper.getMainLooper())
     private var callToneGenerator: android.media.ToneGenerator? = null
     private var callToneRunnable: Runnable? = null
@@ -218,6 +220,11 @@ class MainActivity : Activity() {
                 callPeer = ""
                 val i = Intent(this@MainActivity, CallService::class.java).setAction(CallService.ACTION_END_CALL).putExtra("peer", peer).putExtra("media", media)
                 startService(i)
+            }
+            @android.webkit.JavascriptInterface fun setGroupCallState(active: Boolean, groupId: String, groupName: String) {
+                val i = Intent(this@MainActivity, CallService::class.java).setAction(CallService.ACTION_GROUP_CALL_STATE)
+                    .putExtra("active", active).putExtra("group_id", groupId).putExtra("group_name", groupName)
+                if (active) ContextCompat.startForegroundService(this@MainActivity, i) else startService(i)
             }
             @android.webkit.JavascriptInterface fun setCallState(active: Boolean, video: Boolean, peer: String) {
                 callActive = active
@@ -474,7 +481,7 @@ class MainActivity : Activity() {
         }
     }
 
-    override fun onResume() { super.onResume(); visible = true; getSystemService(android.app.NotificationManager::class.java).cancel(2) }
+    override fun onResume() { super.onResume(); visible = true; getSystemService(android.app.NotificationManager::class.java).apply { cancel(2); cancel(CallService.GROUP_CALL_NOTIFICATION_ID) } }
     override fun onPause() { visible = false; super.onPause() }
     companion object { @Volatile var visible = false }
 
@@ -485,21 +492,28 @@ class MainActivity : Activity() {
     }
 
     private fun receiveIncomingCallIntent(intent: Intent?) {
-        val raw = intent?.getStringExtra("incoming_call") ?: return
-        pendingIncomingCallJson = raw
-        pendingIncomingAnswer = intent.getBooleanExtra("answer_now", false)
+        val raw = intent?.getStringExtra("incoming_call")
+        val groupRaw = intent?.getStringExtra("incoming_group_call")
+        if (raw == null && groupRaw == null) return
+        if (raw != null) { pendingIncomingCallJson = raw; pendingIncomingAnswer = intent?.getBooleanExtra("answer_now", false) ?: false }
+        if (groupRaw != null) { pendingIncomingGroupCallJson = groupRaw; pendingIncomingGroupCallAnswer = intent?.getBooleanExtra("answer_group_call", false) ?: false }
+        if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
+        else window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         window.statusBarColor = Color.rgb(20, 145, 83)
         dispatchPendingIncomingCall()
     }
 
     private fun dispatchPendingIncomingCall() {
-        val raw = pendingIncomingCallJson ?: return
         if (!::webView.isInitialized) return
-        val answerNow = pendingIncomingAnswer
-        pendingIncomingCallJson = null
-        pendingIncomingAnswer = false
-        webView.post {
-            webView.evaluateJavascript("window.bellygramHandleNativeIncomingCall && window.bellygramHandleNativeIncomingCall(${JSONObject.quote(raw)}, $answerNow)", null)
+        val raw = pendingIncomingCallJson
+        if (raw != null) {
+            val answerNow = pendingIncomingAnswer; pendingIncomingCallJson = null; pendingIncomingAnswer = false
+            webView.post { webView.evaluateJavascript("window.bellygramHandleNativeIncomingCall && window.bellygramHandleNativeIncomingCall(${JSONObject.quote(raw)}, $answerNow)", null) }
+        }
+        val groupRaw = pendingIncomingGroupCallJson
+        if (groupRaw != null) {
+            val answerNow = pendingIncomingGroupCallAnswer; pendingIncomingGroupCallJson = null; pendingIncomingGroupCallAnswer = false
+            webView.post { webView.evaluateJavascript("window.bellygramHandleNativeGroupCallInvite && window.bellygramHandleNativeGroupCallInvite(${JSONObject.quote(groupRaw)}, $answerNow)", null) }
         }
     }
 
