@@ -3479,3 +3479,12 @@ dialog.md.chat-group-coming-soon .mb{gap:14px!important}
 @media(max-width:767px){.group-create-dialog,.group-add-dialog,.group-details-dialog{width:calc(100vw - 12px);max-height:86dvh;margin:auto auto max(6px,env(safe-area-inset-bottom,0px))}.group-chat-dialog{width:calc(100vw - 10px);height:86dvh;max-height:86dvh;margin:auto auto max(5px,env(safe-area-inset-bottom,0px))}.group-chat-dialog .mb{max-height:86dvh;padding:12px}.group-member-row .btn{padding:6px 7px}.group-chat-compose .btn{padding:10px 12px}}
 
 .group-details-shortcut{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;flex:none;padding:9px 10px!important;white-space:nowrap;font-size:12px!important;border-radius:12px!important;background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.16)!important;color:var(--fg)!important}
+
+/* Group chat fullscreen layout and navigation */
+.group-chat-dialog{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;}
+.group-chat-dialog .mb{height:100dvh!important;max-height:100dvh!important;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)!important;gap:10px!important;}
+.group-chat-top{width:100%;}
+.group-chat-head{flex:1;}
+.group-back-button{display:inline-flex!important;align-items:center;gap:5px;flex:none;padding:9px 10px!important;white-space:nowrap;}
+.group-chat-feed{width:100%;min-height:0;}
+@media(max-width:767px){.group-chat-dialog .mb{padding-left:10px!important;padding-right:10px!important}.group-chat-compose .inp{font-size:16px}}
