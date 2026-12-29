@@ -3585,3 +3585,53 @@ html.reels-active .reel-category-filter{display:none!important}
  }
  body #app .cv:hover,body #app .post:hover,body #app .tile:hover{box-shadow:none!important}
 }
+
+
+/* Hide both Bellygram navigation bars while a direct conversation is open. */
+html.chat-open body #app aside#sb,
+html.chat-open body #app header#mtop,
+html.chat-open body #landscape-nav-toggle{
+ display:none!important;
+}
+html.chat-open body #app main#view{
+ position:fixed!important;
+ inset:0!important;
+ width:100vw!important;
+ height:100dvh!important;
+ min-height:0!important;
+ max-height:100dvh!important;
+ margin:0!important;
+ padding:0!important;
+ overflow:hidden!important;
+}
+html.chat-open body #app .dm{
+ box-sizing:border-box!important;
+ width:100vw!important;
+ height:100dvh!important;
+ min-height:0!important;
+ max-height:100dvh!important;
+ margin:0!important;
+ border-radius:0!important;
+}
+@media(max-width:767px){
+ html.chat-open body #app .dm.mobile-thread{
+  position:fixed!important;
+  inset:0!important;
+  z-index:10020!important;
+  display:block!important;
+  width:100vw!important;
+  height:100dvh!important;
+  min-height:0!important;
+  max-height:100dvh!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:var(--bg)!important;
+ }
+ html.chat-open body #app .dm.mobile-thread .dmr{
+  display:flex!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  padding:0!important;
+ }
+}
