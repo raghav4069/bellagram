@@ -3570,3 +3570,18 @@ html.reels-active .reel-category-filter{display:none!important}
 .chat-seen-indicator{display:block;margin-top:4px;text-align:right;color:var(--link);font-size:10px;font-weight:700;letter-spacing:.02em}
 .profile-mutuals-action{white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.btn,.ib,.cv,.post,.tile,.ni,.theme-choice,.chat-reaction,.voice-wave-play,.voice-speed-btn{transition:none!important}}
+
+
+/* Android/mobile rendering performance: keep translucent surfaces, avoid expensive full-screen backdrop blur. */
+@media(max-width:767px){
+ body #app *,body #app *::before,body #app *::after{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+ }
+ body #app .btn,body #app .ib,body #app .cv,body #app .post,body #app .tile,
+ body #app .ni,body #app .theme-choice,body #app .chat-reaction,
+ body #app .voice-wave-play,body #app .voice-speed-btn{
+  transition:none!important;
+ }
+ body #app .cv:hover,body #app .post:hover,body #app .tile:hover{box-shadow:none!important}
+}
