@@ -11,8 +11,8 @@ module.exports=(app,db,auth,wrap,{UPLOAD_DIR,fs,sockets})=>{
   if(!name)return s.status(400).json({error:'Enter a group name'});
   const unique=[...new Set(names.map(x=>String(x).trim().toLowerCase()).filter(Boolean))].filter(x=>x!==String(q.body.creator||'').toLowerCase());
   if(unique.length>39)return s.status(400).json({error:'A group can have up to 40 members, including you'});
-  const users=unique.length?(await db.query('select id,username from users where username=any($1::text[]) and not deactivated',[unique])).rows:[];
-  if(users.length!==unique.length)return s.status(400).json({error:'One or more selected accounts are unavailable'});
+  const found=unique.length?(await db.query('select id,username from users where username=any($1::text[]) and not deactivated',[unique])).rows:[];
+  if(found.length!==unique.length)return s.status(400).json({error:'One or more selected accounts are unavailable'});const users=found.filter(u=>u.id!==q.uid);
   const client=await db.connect();let id;
   try{await client.query('begin');const g=(await client.query('insert into group_chats(name,created_by) values($1,$2) returning id',[name,q.uid])).rows[0];id=g.id;await client.query('insert into group_members(group_id,user_id,role) values($1,$2,$3)',[id,q.uid,'admin']);for(const u of users)await client.query('insert into group_members(group_id,user_id) values($1,$2)',[id,u.id]);await client.query('commit')}catch(e){await client.query('rollback');throw e}finally{client.release()}
   await emit(id,{type:'group-update',groupId:Number(id),action:'created'});s.status(201).json({id});
