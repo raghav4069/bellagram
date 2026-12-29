@@ -17,6 +17,9 @@ class CallService : Service() {
         const val ACTION_END_CALL = "com.bellygram.app.END_CALL"
         const val ACTION_CALL_ENDED = "com.bellygram.app.CALL_ENDED"
         const val ACTION_DECLINE_INCOMING = "com.bellygram.app.DECLINE_INCOMING"
+        const val ACTION_DECLINE_GROUP_CALL = "com.bellygram.app.DECLINE_GROUP_CALL"
+        const val ACTION_GROUP_CALL_STATE = "com.bellygram.app.GROUP_CALL_STATE"
+        const val GROUP_CALL_NOTIFICATION_ID = 20
         const val ACTION_MUTE_RING = "com.bellygram.app.MUTE_RING"
     }
 
@@ -30,6 +33,10 @@ class CallService : Service() {
     private var incomingPeer = ""
     private var incomingMedia = "audio"
     private var incomingOfferJson = ""
+    private var incomingGroupId = ""
+    private var incomingGroupName = ""
+    private var activeGroupId = ""
+    private var activeGroupName = ""
     private var activeStatus = "Calling…"
     private var socialNotificationId = 100
 
@@ -44,6 +51,10 @@ class CallService : Service() {
                 AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).build())
             calls.enableVibration(true)
             nm.createNotificationChannel(calls)
+            val groupCalls = NotificationChannel("group_calls", "Group calls", NotificationManager.IMPORTANCE_HIGH)
+            groupCalls.setSound(null, null)
+            groupCalls.enableVibration(true)
+            nm.createNotificationChannel(groupCalls)
             nm.createNotificationChannel(NotificationChannel("active_call", "Active call", NotificationManager.IMPORTANCE_LOW))
             val social = NotificationChannel("social", "Bellygram notifications", NotificationManager.IMPORTANCE_DEFAULT)
             social.description = "Messages, stories and posts from people you follow"
@@ -78,6 +89,19 @@ class CallService : Service() {
                 nm.cancel(2)
             }
             ACTION_MUTE_RING -> nm.cancel(2)
+            ACTION_GROUP_CALL_STATE -> {
+                val active = intent.getBooleanExtra("active", false)
+                val id = intent.getStringExtra("group_id") ?: ""
+                activeGroupId = if (active) id else if (activeGroupId == id) "" else activeGroupId
+                activeGroupName = if (active) (intent.getStringExtra("group_name") ?: "Group call") else if (activeGroupId.isEmpty()) "" else activeGroupName
+                if (active) { nm.cancel(GROUP_CALL_NOTIFICATION_ID); incomingGroupId = ""; incomingGroupName = "" }
+            }
+            ACTION_DECLINE_GROUP_CALL -> {
+                val id = intent.getStringExtra("group_id") ?: incomingGroupId
+                if (id.isNotEmpty()) socket?.send(JSONObject().put("type", "group-call").put("action", "decline").put("groupId", id).toString())
+                if (incomingGroupId == id) { incomingGroupId = ""; incomingGroupName = "" }
+                nm.cancel(GROUP_CALL_NOTIFICATION_ID)
+            }
             ACTION_END_CALL -> {
                 val peer = intent.getStringExtra("peer") ?: activePeer
                 val media = intent.getStringExtra("media") ?: activeMedia
@@ -105,7 +129,14 @@ class CallService : Service() {
             override fun onMessage(webSocket: WebSocket, text: String) {
                 val m = try { JSONObject(text) } catch (e: Exception) { return }
                 if (m.optString("type") == "notification") {
-                    showSocialNotification(m)
+                    if (m.optString("kind") != "group_call") showSocialNotification(m)
+                    return
+                }
+                if (m.optString("type") == "group-call") {
+                    when (m.optString("action")) {
+                        "invite" -> if (!MainActivity.visible && !activeCall && activeGroupId.isEmpty()) ringGroupCall(m)
+                        "ended" -> if (m.optString("groupId") == incomingGroupId) { incomingGroupId = ""; incomingGroupName = ""; nm.cancel(GROUP_CALL_NOTIFICATION_ID) }
+                    }
                     return
                 }
                 when (m.optString("action")) {
@@ -173,6 +204,28 @@ class CallService : Service() {
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "End call", end)
             .build()
         nm.notify(3, notification)
+    }
+
+    private fun ringGroupCall(data: JSONObject) {
+        val groupId = data.optString("groupId")
+        if (groupId.isBlank()) return
+        val groupName = data.optString("groupName", "Group call")
+        val from = data.optString("from", "A group member")
+        incomingGroupId = groupId
+        incomingGroupName = groupName
+        val raw = data.toString()
+        val openIntent = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("incoming_group_call", raw)
+        val open = PendingIntent.getActivity(this, 21, openIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val answerIntent = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("incoming_group_call", raw).putExtra("answer_group_call", true)
+        val answer = PendingIntent.getActivity(this, 22, answerIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val decline = PendingIntent.getService(this, 23, Intent(this, CallService::class.java).setAction(ACTION_DECLINE_GROUP_CALL).putExtra("group_id", groupId), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val n = NotificationCompat.Builder(this, "group_calls").setSmallIcon(android.R.drawable.sym_action_call)
+            .setContentTitle(groupName).setContentText("Voice call from $from").setCategory(NotificationCompat.CATEGORY_CALL)
+            .setPriority(NotificationCompat.PRIORITY_MAX).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(open).setFullScreenIntent(open, true).setTimeoutAfter(300000).setAutoCancel(true)
+            .addAction(android.R.drawable.sym_action_call, "Answer", answer)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Decline", decline).build()
+        nm.notify(GROUP_CALL_NOTIFICATION_ID, n)
     }
 
     private fun ring(from: String, media: String, offerJson: String) {
