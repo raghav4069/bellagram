@@ -3635,3 +3635,12 @@ html.chat-open body #app .dm{
   padding:0!important;
  }
 }
+
+/* Strong fallback: direct-chat chrome is hidden by exact shell IDs. */
+html.chat-open #sb,
+html.chat-open #mtop,
+html.chat-open #landscape-nav-toggle{
+ display:none!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
