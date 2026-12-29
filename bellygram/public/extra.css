@@ -3709,3 +3709,55 @@ html.chat-open #landscape-nav-toggle{
  .group-chat-dialog .group-chat-compose{padding:12px!important}
  .group-chat-dialog .bub{max-width:84%!important}
 }
+
+
+/* Dark blurred glass finish for the group conversation only. */
+.group-chat-dialog{
+ position:fixed!important;inset:0!important;margin:auto!important;
+ width:min(600px,calc(100vw - 24px))!important;
+ height:min(760px,88dvh)!important;max-height:88dvh!important;
+ border:1px solid rgba(255,255,255,.18)!important;
+ border-radius:28px!important;
+ background:rgba(5,7,12,.78)!important;color:#f4f6fb!important;
+ backdrop-filter:blur(38px) saturate(145%)!important;
+ -webkit-backdrop-filter:blur(38px) saturate(145%)!important;
+ box-shadow:0 28px 90px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.08)!important;
+ overflow:hidden!important;
+}
+.group-chat-dialog::backdrop{
+ background:rgba(0,0,0,.58)!important;
+ backdrop-filter:blur(5px)!important;-webkit-backdrop-filter:blur(5px)!important;
+}
+.group-chat-dialog>.mb{
+ height:100%!important;max-height:100%!important;
+ padding:12px!important;gap:10px!important;
+ background:rgba(7,9,15,.42)!important;color:#f4f6fb!important;
+}
+.group-chat-dialog .group-chat-top,
+.group-chat-dialog .group-chat-compose{
+ background:rgba(8,10,16,.52)!important;
+ border-color:rgba(255,255,255,.12)!important;
+}
+.group-chat-dialog .group-chat-feed{
+ background:rgba(0,0,0,.24)!important;
+ border:1px solid rgba(255,255,255,.09)!important;
+ border-radius:20px!important;
+}
+.group-chat-dialog .group-chat-compose .inp{
+ background:rgba(255,255,255,.09)!important;
+ border:1px solid rgba(255,255,255,.16)!important;
+ color:#f4f6fb!important;
+}
+.group-chat-dialog .group-chat-compose .inp::placeholder{color:rgba(235,240,250,.58)!important}
+.group-chat-dialog .group-chat-head,
+.group-chat-dialog .group-chat-top .ib{color:#f4f6fb!important}
+@media(max-width:767px){
+ .group-chat-dialog{
+  width:calc(100vw - 20px)!important;
+  height: min(86dvh,760px)!important;max-height:86dvh!important;
+  border-radius:26px!important;
+ }
+ .group-chat-dialog>.mb{
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)!important;
+ }
+}
