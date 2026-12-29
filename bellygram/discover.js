@@ -88,7 +88,7 @@ module.exports=(app,db,auth,wrap,sockets)=>{
  }));
  app.get('/api/reels',auth,wrap(async(q,s)=>{
   
-  const{tab='foryou',category='',search=''}=q.query,page=Math.max(0,parseInt(q.query.page)||0),term=String(search).trim().replace(/^#/,'').slice(0,100).toLowerCase(),args=[q.uid,String(category),term,String(q.query.platform||'')],prefs=(await db.query('select settings from users where id=$1',[q.uid])).rows[0]?.settings||{},topics=Array.isArray(prefs.topics)?prefs.topics:[];
+  const{tab='foryou',category='',search=''}=q.query,page=Math.max(0,parseInt(q.query.page)||0),term=String(search).trim().replace(/^#/,'').slice(0,100).toLowerCase(),args=[q.uid,String(category),term,String(q.query.platform||'')],prefs=(await db.query('select settings from users where id=$1',[q.uid])).rows[0]?.settings||{},topics=Array.isArray(prefs.topics)?prefs.topics.map(t=>{const v=String(t||'').trim().toLowerCase();return v==='technology'?'tech':v}).filter(Boolean):[];
   if(term&&key&&q.query.liveYoutube==='1'){
    const cached=ytSearchCache.get(term);
    if(!cached||Date.now()-cached.at>180000){
