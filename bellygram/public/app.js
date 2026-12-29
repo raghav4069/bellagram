@@ -552,6 +552,7 @@ async function handleGroupCallSignal(m){if(m.action==='invite'||m.action==='acti
  if(m.action==='answer'&&m.description){const p=a.peers.get(m.from);if(p)try{await p.pc.setRemoteDescription(m.description);for(const c of p.pending)await p.pc.addIceCandidate(c);p.pending=[]}catch(e){console.warn('[GROUP CALL REMOTE ANSWER]',e?.message||e)}return}
  if(m.action==='ice'&&m.candidate){const p=a.peers.get(m.from);if(p)try{if(p.pc.remoteDescription)await p.pc.addIceCandidate(m.candidate);else p.pending.push(m.candidate)}catch{}return}
  if(m.action==='participant-left'){const p=a.peers.get(m.username);if(p){try{p.pc.close()}catch{}a.peers.delete(m.username)}a.remoteAudios.get(m.username)?.remove();a.remoteAudios.delete(m.username);a.participants.delete(m.username);groupCallRoster();return}
+ if(m.action==='removed'){callCleanup(false);alert('You were removed from the group call.');return}
  if(m.action==='ended'){callCleanup(false);alert(m.reason==='group-deleted'?'This group was deleted.':'The group call has ended.');return}
  if(m.action==='full'){callCleanup(false);alert('This group call already has 6 participants.');return}
 }
