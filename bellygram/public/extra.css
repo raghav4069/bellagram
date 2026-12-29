@@ -3428,3 +3428,23 @@ dialog.md.incoming-call-notch .incoming-notch-actions .incoming-decline{order:1!
 .chat-list-more-item:active{background:rgba(255,255,255,.13)!important}
 dialog.md.chat-group-coming-soon{max-width:min(330px,calc(100vw - 32px))!important}
 dialog.md.chat-group-coming-soon .mb{gap:14px!important}
+
+
+/* Refined Messages action: visible three-dot control and rounded glass menu. */
+.chat-list-more-wrap{margin-right:2px!important}
+.chat-list-more{
+ width:36px!important;height:36px!important;min-width:36px!important;flex:0 0 36px!important;
+ border-radius:50%!important;padding:0!important;background:rgba(255,255,255,.12)!important;
+ border-color:rgba(255,255,255,.24)!important;color:var(--text,#f7f9ff)!important;
+ box-shadow:0 3px 12px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.16)!important;
+}
+.chat-list-more svg{display:block!important;width:20px!important;height:20px!important;opacity:1!important}
+.chat-list-more-menu{
+ left:7px!important;top:calc(100% + 8px)!important;min-width:160px!important;
+ padding:6px!important;border-radius:19px!important;
+ background:rgba(25,32,48,.62)!important;border:1px solid rgba(255,255,255,.25)!important;
+ box-shadow:0 16px 38px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.18)!important;
+ backdrop-filter:blur(30px) saturate(175%)!important;
+ -webkit-backdrop-filter:blur(30px) saturate(175%)!important;
+}
+.chat-list-more-item{border-radius:14px!important;padding:11px 12px!important}
