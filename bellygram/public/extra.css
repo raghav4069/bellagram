@@ -3896,3 +3896,23 @@ html.chat-open #landscape-nav-toggle{
 #view .pf.profile-redesign .profile-actions .btn{
  box-shadow:none!important;
 }
+
+
+/* New Year seasonal theme: lightweight CSS-only snowfall and festive glass accents. */
+.accessibility-size-bar{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:7px!important;padding:7px!important;overflow-x:auto!important;border:1px solid var(--line)!important;border-radius:16px!important;background:color-mix(in srgb,var(--sec) 72%,transparent)!important;scrollbar-width:none!important}
+.accessibility-size-bar::-webkit-scrollbar{display:none!important}
+.accessibility-size-bar>.rd{flex:1 0 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:10px 5px!important;margin:0!important;border:1px solid transparent!important;border-radius:11px!important;text-align:center!important;background:transparent!important}
+.accessibility-size-bar>.rd:has(input:checked){border-color:color-mix(in srgb,var(--pri) 62%,var(--line))!important;background:color-mix(in srgb,var(--pri) 14%,transparent)!important}
+.accessibility-size-bar>.rd>div{min-width:0!important}
+.accessibility-size-bar>.rd .st{font-size:12px!important;white-space:nowrap!important}
+.accessibility-size-bar>.rd .ss{display:none!important}
+.accessibility-size-bar>.rd input{margin:0!important;accent-color:var(--pri)!important}
+@media(max-width:420px){.accessibility-size-bar{gap:4px!important;padding:5px!important}.accessibility-size-bar>.rd{padding:9px 3px!important}.accessibility-size-bar>.rd .st{font-size:11px!important}}
+html[data-new-year="on"] body{background-image:radial-gradient(ellipse at 12% 0%,rgba(80,145,210,.16),transparent 42%),radial-gradient(ellipse at 88% 8%,rgba(226,181,91,.13),transparent 38%)!important}
+html[data-new-year="on"] body::before,html[data-new-year="on"] body::after{content:""!important;display:block!important;position:fixed!important;inset:-24px 0 0!important;z-index:9998!important;pointer-events:none!important;opacity:.62!important;background-image:radial-gradient(2px 2px at 22px 34px,#fff 98%,transparent),radial-gradient(2px 2px at 88px 126px,#d9efff 98%,transparent),radial-gradient(1.5px 1.5px at 144px 72px,#fff 98%,transparent),radial-gradient(2px 2px at 208px 168px,#e8f4ff 98%,transparent),radial-gradient(1.5px 1.5px at 276px 48px,#fff 98%,transparent),radial-gradient(2px 2px at 332px 138px,#d9efff 98%,transparent);background-size:360px 220px!important;animation:belly-newyear-snow 17s linear infinite!important}
+html[data-new-year="on"] body::after{opacity:.34!important;filter:blur(1px)!important;background-size:280px 190px!important;animation:belly-newyear-snow 25s linear infinite reverse!important}
+html[data-new-year="on"] #app .btn.pr{box-shadow:0 0 0 1px rgba(236,199,121,.16),0 5px 22px rgba(222,180,91,.12)!important}
+html[data-new-year="on"] #app .card,html[data-new-year="on"] #app .post,html[data-new-year="on"] #app .tile{border-color:color-mix(in srgb,var(--line) 78%,rgba(222,190,125,.3))!important}
+@keyframes belly-newyear-snow{from{transform:translate3d(0,-170px,0)}to{transform:translate3d(24px,calc(100vh + 170px),0)}}
+@media(prefers-reduced-motion:reduce){html[data-new-year="on"] body::before,html[data-new-year="on"] body::after{animation:none!important;opacity:.18!important}}
+html[data-new-year="off"] body::before,html[data-new-year="off"] body::after{content:none!important;display:none!important}
