@@ -4518,3 +4518,14 @@ html[data-theme="spidey"] #app .ni:focus-visible{outline-color:#79baff!important
   overflow-y:auto!important;overscroll-behavior:contain!important;z-index:10002!important;
  }
 }
+
+
+/* Keep the logo beside the left menu control; reserve the right side for Create. */
+@media(max-width:767px){
+ html:not(.chat-open):not(.reels-active) body #app header#mtop .newyear-header-brand{
+  position:absolute!important;left:60px!important;right:auto!important;top:50%!important;
+  transform:translateY(-50%)!important;margin:0!important;
+  width:max-content!important;max-width:calc(100% - 116px)!important;
+  min-width:0!important;justify-content:center!important;text-align:left!important;
+ }
+}
