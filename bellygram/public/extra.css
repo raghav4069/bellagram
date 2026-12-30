@@ -4588,3 +4588,6 @@ html.reels-active body #app header#mtop.mtop{
 .btn:active,.ib:active,.ni:active,.mi:active{transform:scale(.96)}
 .btn,.inp{border-radius:14px}
 html.rm .btn,html.rm .ib,html.rm .ni,html.rm .mi{transition:none}
+
+html:not(.chat-open):not(.reels-active) #view .stories{margin-top:12px!important}
+.bub{touch-action:pan-y}
