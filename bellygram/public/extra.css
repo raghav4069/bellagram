@@ -4608,3 +4608,12 @@ dialog:has(.group-members-heading),.chat-context-menu{background:var(--sec)!impo
 html:not(.rm) .post,html:not(.rm) .profile-hero{border:1px solid #ffffff22}
 html.rm .profile-hero{animation:none}
 .reels-page .reel .rail .rb small{font-size:11px}
+
+.message-reaction-picker{position:fixed!important;margin:0!important;right:auto!important;bottom:auto!important;display:flex!important;justify-content:space-around;gap:2px;padding:6px!important;box-sizing:border-box;overflow:hidden;border-radius:999px!important;border:1px solid #ffffff33!important;background:#1c2230b3!important;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 8px 24px #0006!important;animation:pop .18s ease-out}
+.message-reaction-choice{flex:1;min-width:0;background:none!important;border:0!important;padding:4px 0!important;font-size:24px!important;transition:transform .12s ease}
+.message-reaction-choice:active{transform:scale(1.35)}
+.chat-context-menu{background:color-mix(in srgb,var(--sec) 78%,transparent)!important;-webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;border:1px solid #ffffff2b!important;animation:pop .18s ease-out}
+.chat-reaction{animation:pop .18s ease-out}
+.group-chat-top,.group-chat-compose{background:#ffffff0d!important;border:1px solid #ffffff1f;border-radius:20px}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+html.rm .message-reaction-picker,html.rm .chat-context-menu,html.rm .chat-reaction{animation:none}

@@ -642,7 +642,7 @@ function showMessageReactionBar(anchor,onSelect){
  const emojis=['👍','❤️','😂','😮','😢','👏','🔥'];
  const bar=h('div',{className:'message-reaction-picker',role:'group','aria-label':'Choose a reaction'});
  emojis.forEach(emoji=>bar.append(h('button',{type:'button',className:'message-reaction-choice','aria-label':'React '+emoji,onclick:async e=>{e.preventDefault();e.stopPropagation();bar.remove();await onSelect(emoji)}},emoji)));
- document.body.append(bar);
+ (anchor.closest('dialog[open]')||document.body).append(bar);bar.popover='manual';bar.showPopover?.();
  const rect=anchor.getBoundingClientRect(),width=Math.min(324,window.innerWidth-24);
  bar.style.width=width+'px';
  bar.style.left=Math.max(12,Math.min(window.innerWidth-width-12,rect.left+(rect.width-width)/2))+'px';
