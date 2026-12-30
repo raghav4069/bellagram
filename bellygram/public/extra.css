@@ -3974,3 +3974,9 @@ html[data-new-year="on"] .newyear-hanging-sign{display:block}
 @media(prefers-reduced-motion:reduce){
  html[data-new-year="off"] #mtop,html[data-new-year="off"] #mtop *{transition:none!important}
 }
+
+
+/* New Year header uses the centred wordmark and hanging sign without the app icon. */
+@media(max-width:767px){
+ html[data-new-year="on"] #mtop .newyear-header-logo{display:none!important}
+}
