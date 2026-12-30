@@ -124,7 +124,7 @@ function buildShell(){
  $('#sb').replaceChildren(h('div',{className:'logo',onclick:()=>{pu='';go('home')}},h('img',{className:'lg-s',src:'/logo.svg?v=greenmark-20261222',alt:'Bellygram logo'}),h('span',{className:'lg-f'},'Bellygram')),
   h('nav',{},...NAV.map(([v,t])=>h('button',{className:'ni n-'+v,dataset:{v},title:t,'aria-label':t,onclick:()=>{pu='';go(v)}},ic(v),h('span',{className:'lb'},t)))),
   h('button',{className:'ni nmore',title:'More','aria-label':'More',onclick:toggleMore},ic('menu'),h('span',{className:'lb'},'More')));
- $('#mtop').replaceChildren(h('div',{className:'logo-t',onclick:()=>go('home')},'Bellygram'),h('div',{},h('button',{className:'ib',title:'Create',onclick:()=>go('create')},ic('create')),h('button',{className:'ib',title:'More',onclick:toggleMore},ic('menu'))));
+ $('#mtop').replaceChildren(h('div',{className:'logo-t newyear-header-brand',onclick:()=>go('home')},h('span',{className:'newyear-brand-name'},'Bellygram'),h('span',{className:'newyear-hanging-sign','aria-label':'Happy New Year'},'HAPPY NEW YEAR')),h('div',{},h('button',{className:'ib',title:'Create',onclick:()=>go('create')},ic('create')),h('button',{className:'ib',title:'More',onclick:toggleMore},ic('menu'))));
  let navToggle=document.getElementById('landscape-nav-toggle');
  if(!navToggle){navToggle=h('button',{id:'landscape-nav-toggle',type:'button',title:'Hide navigation','aria-label':'Hide navigation',onclick:e=>{e.stopPropagation();if(view==='reels'){const hidden=document.documentElement.classList.toggle('reels-actions-hidden');document.querySelectorAll('.reels-page .reel .rail').forEach(rail=>{rail.style.setProperty('display',hidden?'none':'flex','important');rail.style.setProperty('visibility',hidden?'hidden':'visible','important');rail.style.setProperty('opacity',hidden?'0':'1','important');rail.style.setProperty('pointer-events',hidden?'none':'auto','important')});navToggle.textContent=hidden?'‹':'›';navToggle.title=hidden?'Show reel actions':'Hide reel actions';navToggle.setAttribute('aria-label',navToggle.title)}else{const hidden=document.documentElement.classList.toggle('landscape-nav-hidden');navToggle.textContent=hidden?'‹':'›';navToggle.title=hidden?'Show navigation':'Hide navigation';navToggle.setAttribute('aria-label',navToggle.title)}}} ,'›');document.body.append(navToggle)}
  applyAppLogo()}
@@ -871,12 +871,14 @@ const PANEL={
    paint();applyBellyWallpaper();status.textContent='Custom background removed.';
   }},'Remove');
   draw();drawColors();paint();setBlur();
+  const sizeLabels={small:'Small',medium:'Medium',large:'Large','extra-large':'Extra large'};
+  const sizeCurrent=h('div',{className:'accessibility-size-current'},'Selected size: '+(sizeLabels[localStorage.bellyUiScale||'medium']||'Medium'));
   return h('div',{},
    h('h3',{},'Accessibility'),
    h('div',{className:'sbox'},
     srow('Reduce motion','Turn off decorative transitions and smooth scrolling.',toggle(!!S.reduceMotion,v=>save('reduceMotion',v))),
     srow('New Year theme','Snowfall, soft sparkles and festive glass highlights. Turn it off to restore the default theme.',toggle(localStorage.bellyNewYearTheme==='on',v=>{localStorage.bellyNewYearTheme=v?'on':'off';applyNewYearTheme();return Promise.resolve()})),
-    srow('Text and interface size','Adjust text, buttons, pages and content across Bellygram.',radios('belly-ui-scale',[['small','Small',''],['medium','Medium','Default'],['large','Large',''],['extra-large','Extra large','']],localStorage.bellyUiScale||'medium',v=>{localStorage.bellyUiScale=v;document.documentElement.style.setProperty('--belly-ui-scale',({small:'.9',medium:'1',large:'1.1','extra-large':'1.2'})[v]||'1');return Promise.resolve()},'accessibility-size-bar'))
+    srow('Text and interface size','Adjust text, buttons, pages and content across Bellygram.',h('div',{className:'accessibility-size-wrap'},sizeCurrent,radios('belly-ui-scale',[['small','Small',''],['medium','Medium',''],['large','Large',''],['extra-large','Extra large','']],localStorage.bellyUiScale||'medium',v=>{localStorage.bellyUiScale=v;sizeCurrent.textContent='Selected size: '+(sizeLabels[v]||'Medium');document.documentElement.style.setProperty('--belly-ui-scale',({small:'.9',medium:'1',large:'1.1','extra-large':'1.2'})[v]||'1');return Promise.resolve()},'accessibility-size-bar')))
    ),
    h('h3',{style:'margin-top:24px'},'App background'),
    h('p',{className:'mut'},'Choose a photo, adjust its crop and save it as your app background. This setting is stored on this device.'),
