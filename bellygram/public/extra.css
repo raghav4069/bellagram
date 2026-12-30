@@ -3939,3 +3939,38 @@ html[data-new-year="on"] .newyear-hanging-sign{display:block}
 #mtop .newyear-brand-name{font-size:17px!important;font-weight:850!important;letter-spacing:.01em!important}
 #mtop .newyear-hanging-sign{margin-top:11px!important}
 @media(max-width:767px){#mtop{min-height:76px!important}#mtop .newyear-header-logo{width:36px!important;height:36px!important}#mtop .newyear-brand-name{font-size:18px!important}#mtop .newyear-header-brand{max-width:calc(100% - 112px)!important}}
+
+
+/* Restore the compact original mobile header when New Year theme is off. */
+@media(max-width:767px){
+ html[data-new-year="off"] #mtop{
+  min-height:48px!important;height:48px!important;
+  transition:height .42s cubic-bezier(.2,.75,.25,1),min-height .42s cubic-bezier(.2,.75,.25,1),padding .42s ease!important;
+ }
+ html[data-new-year="off"] #mtop .newyear-header-brand{
+  position:relative!important;left:auto!important;top:auto!important;
+  transform:none!important;margin:0 auto 0 0!important;
+  width:auto!important;max-width:calc(100% - 104px)!important;
+  flex-direction:row!important;justify-content:flex-start!important;
+  align-items:center!important;gap:7px!important;padding:0!important;
+  transition:transform .42s cubic-bezier(.2,.75,.25,1),gap .42s ease!important;
+ }
+ html[data-new-year="off"] #mtop .newyear-header-logo{
+  width:27px!important;height:27px!important;
+  transition:width .42s ease,height .42s ease!important;
+ }
+ html[data-new-year="off"] #mtop .newyear-brand-name{font-size:20px!important;transition:font-size .42s ease!important}
+ html[data-new-year="off"] #mtop .newyear-hanging-sign{
+  display:none!important;opacity:0!important;transform:translateY(-8px) scale(.85)!important;
+ }
+ #mtop .newyear-header-actions{
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  gap:5px!important;margin-left:auto!important;flex:none!important;
+  transition:transform .42s cubic-bezier(.2,.75,.25,1),gap .42s ease!important;
+ }
+ #mtop .newyear-header-actions .ib{width:34px;height:34px;transition:transform .35s ease,opacity .25s ease!important}
+ html[data-new-year="on"] #mtop .newyear-header-actions .ib{transform:scale(1.04)}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-new-year="off"] #mtop,html[data-new-year="off"] #mtop *{transition:none!important}
+}
