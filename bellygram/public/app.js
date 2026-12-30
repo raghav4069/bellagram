@@ -873,7 +873,7 @@ const PANEL={
    h('h3',{},'Accessibility'),
    h('div',{className:'sbox'},
     srow('Reduce motion','Turn off decorative transitions and smooth scrolling.',toggle(!!S.reduceMotion,v=>save('reduceMotion',v))),
-    srow('Use device text scaling','Bellygram follows your device or browser text-size settings.',h('span',{className:'mut sm'},'Device setting'))
+    srow('Text and interface size','Adjust text, buttons, pages and content across Bellygram.',radios('belly-ui-scale',[['small','Small','Compact interface'],['medium','Medium','Default size'],['large','Large','Larger text and controls'],['extra-large','Extra large','Maximum comfortable size']],localStorage.bellyUiScale||'medium',v=>{localStorage.bellyUiScale=v;document.documentElement.style.setProperty('--belly-ui-scale',({small:'.9',medium:'1',large:'1.1','extra-large':'1.2'})[v]||'1');return Promise.resolve()}))
    ),
    h('h3',{style:'margin-top:24px'},'App background'),
    h('p',{className:'mut'},'Choose a photo, adjust its crop and save it as your app background. This setting is stored on this device.'),
