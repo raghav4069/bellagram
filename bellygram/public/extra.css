@@ -4431,3 +4431,72 @@ html[data-theme="spidey"] #app .ni:focus-visible{outline-color:#79baff!important
 @keyframes spidey-wordmark-in{from{opacity:0;transform:translateY(7px) skew(-5deg) scale(.94);filter:blur(3px)}to{opacity:1;transform:translateY(0) skew(-5deg) scale(1);filter:blur(0)}}
 @keyframes spidey-header-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){html[data-theme="spidey"] #mtop,html[data-theme="spidey"] #mtop .newyear-brand-name{animation:none!important}}
+
+
+/* Mobile header and story-row spacing refinement.
+   Final cascade override intentionally follows the earlier header, Spidey,
+   home-feed and responsive rules so no earlier media query can re-expand it. */
+@media(max-width:767px){
+ html:not(.chat-open):not(.reels-active) body #app header#mtop.mtop{
+  position:fixed!important;top:0!important;left:0!important;right:0!important;
+  box-sizing:border-box!important;
+  height:calc(56px + env(safe-area-inset-top,0px))!important;
+  min-height:calc(56px + env(safe-area-inset-top,0px))!important;
+  max-height:calc(56px + env(safe-area-inset-top,0px))!important;
+  padding:env(safe-area-inset-top,0px) 12px 0!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  z-index:70!important;overflow:hidden!important;
+ }
+ html:not(.chat-open):not(.reels-active) body #app header#mtop .newyear-header-brand{
+  position:absolute!important;left:50%!important;top:calc(50% + env(safe-area-inset-top,0px)/2)!important;
+  transform:translate(-50%,-50%)!important;margin:0!important;
+  width:max-content!important;max-width:calc(100% - 104px)!important;
+  min-width:0!important;gap:5px!important;padding:0!important;
+ }
+ html:not(.chat-open):not(.reels-active) body #app header#mtop .newyear-header-logo{
+  width:27px!important;height:27px!important;max-width:27px!important;max-height:27px!important;
+  padding:0!important;flex:0 0 27px!important;object-fit:contain!important;
+ }
+ html:not(.chat-open):not(.reels-active) body #app header#mtop .newyear-brand-name{
+  font-size:19px!important;line-height:1!important;letter-spacing:.4px!important;
+  white-space:nowrap!important;
+ }
+ html:not(.chat-open):not(.reels-active) body #app header#mtop .newyear-header-actions{
+  position:relative!important;z-index:3!important;display:flex!important;
+  align-items:center!important;justify-content:flex-end!important;gap:6px!important;
+  margin-left:auto!important;flex:0 0 auto!important;
+ }
+ html:not(.chat-open):not(.reels-active) body #app header#mtop .newyear-header-actions .ib{
+  box-sizing:border-box!important;width:40px!important;height:40px!important;
+  min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+ }
+ html:not(.chat-open):not(.reels-active) body #app header#mtop .newyear-header-actions .ib svg{
+  width:19px!important;height:19px!important;
+ }
+ html:not(.chat-open):not(.reels-active) body #app main#view{
+  margin-top:calc(56px + env(safe-area-inset-top,0px))!important;
+  padding-top:8px!important;
+ }
+ html:not(.chat-open):not(.reels-active) body #app main#view.flush{padding-top:8px!important}
+ html:not(.chat-open):not(.reels-active) body #app main#view .hm{margin-top:0!important;padding-top:0!important}
+ html:not(.chat-open):not(.reels-active) body #app main#view .hm>div:first-child{margin-top:0!important;padding-top:0!important}
+ html:not(.chat-open):not(.reels-active) body #app main#view .hm .stories{
+  margin-top:0!important;padding:8px 10px 7px!important;
+ }
+ html:not(.chat-open):not(.reels-active) body #app main#view .hm .stories .add-story,
+ html:not(.chat-open):not(.reels-active) body #app main#view .hm .stories .add-story:hover,
+ html:not(.chat-open):not(.reels-active) body #app main#view .hm .stories .add-story:focus,
+ html:not(.chat-open):not(.reels-active) body #app main#view .hm .stories .add-story:focus-visible,
+ html:not(.chat-open):not(.reels-active) body #app main#view .hm .stories .add-story:active{
+  background:transparent!important;background-color:transparent!important;
+  border:0!important;outline:0!important;box-shadow:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+ }
+ html:not(.chat-open):not(.reels-active) body #app main#view .hm .stories .add-story .ring{
+  background:var(--ring)!important;border:0!important;box-shadow:none!important;
+ }
+ html:not(.chat-open):not(.reels-active) body #app main#view .hm .stories .add-story .story-avatar{
+  border-radius:50%!important;
+ }
+}
