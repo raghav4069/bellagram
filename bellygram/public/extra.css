@@ -4120,3 +4120,33 @@ html:not([data-new-year="on"]) #view{
  html:not([data-new-year="on"]) #mtop,
  html:not([data-new-year="on"]) #view{animation:none!important}
 }
+
+
+/* Replay the complete app entrance whenever the app is revealed or the theme changes. */
+#app.bellygram-entrance #sb{
+ animation:bellygram-shell-rise .72s cubic-bezier(.2,.75,.25,1) both;
+}
+#app.bellygram-entrance #mtop{
+ animation:bellygram-header-drop .68s cubic-bezier(.2,.75,.25,1) both!important;
+}
+#app.bellygram-entrance #view{
+ animation:bellygram-content-rise .82s cubic-bezier(.2,.75,.25,1) both!important;
+}
+@keyframes bellygram-shell-rise{
+ from{opacity:0;transform:translate3d(-9px,0,0)}
+ to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes bellygram-header-drop{
+ from{opacity:0;translate:0 -9px}
+ to{opacity:1;translate:0 0}
+}
+@keyframes bellygram-content-rise{
+ 0%{opacity:0;translate:0 13px;filter:blur(1.2px)}
+ 72%{opacity:1;filter:blur(0)}
+ 100%{translate:0 0;filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ #app.bellygram-entrance #sb,
+ #app.bellygram-entrance #mtop,
+ #app.bellygram-entrance #view{animation:none!important}
+}
