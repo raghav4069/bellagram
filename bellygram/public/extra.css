@@ -1008,7 +1008,6 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
   #sb.sb>.nmore{display:flex!important;flex:0 0 44px!important;width:44px!important;height:46px!important;min-height:46px!important;padding:3px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;border-radius:14px!important}
   #sb.sb>.nmore .lb{display:none!important}
   main#view,main#view.flush{margin-left:0!important;margin-bottom:76px!important;padding:8px 10px!important}
-  #mm{left:auto!important;right:62px!important;bottom:76px!important;top:auto!important}
   #landscape-nav-toggle{
     position:fixed!important;z-index:10001!important;right:7px!important;top:50%!important;
     transform:translateY(-50%)!important;width:42px!important;height:54px!important;
