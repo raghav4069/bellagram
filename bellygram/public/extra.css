@@ -4204,3 +4204,33 @@ html:not([data-new-year="on"]) #view{
 }
 .accessibility-size-bar>.rd{gap:0!important;min-height:38px!important}
 .accessibility-size-bar>.rd input{width:17px!important;height:17px!important}
+
+
+/* Compact horizontal glass reaction picker shown on double-tap, never in the long-press menu. */
+.message-reaction-picker{
+ position:fixed!important;z-index:10050!important;
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:space-evenly!important;gap:3px!important;
+ min-height:50px!important;padding:5px 8px!important;box-sizing:border-box!important;
+ border:1px solid rgba(255,255,255,.2)!important;border-radius:999px!important;
+ background:rgba(20,27,40,.62)!important;color:#fff!important;
+ box-shadow:0 14px 42px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.16)!important;
+ backdrop-filter:blur(30px) saturate(180%)!important;
+ -webkit-backdrop-filter:blur(30px) saturate(180%)!important;
+ animation:bg-reaction-picker-in .2s cubic-bezier(.2,.8,.2,1) both!important;
+}
+.message-reaction-choice{
+ flex:1 1 0!important;min-width:0!important;width:39px!important;height:39px!important;
+ display:grid!important;place-items:center!important;padding:0!important;margin:0!important;
+ border:0!important;border-radius:50%!important;background:transparent!important;
+ color:inherit!important;font-family:inherit!important;font-size:23px!important;line-height:1!important;
+ cursor:pointer!important;transition:transform .16s ease,background .16s ease!important;
+ -webkit-tap-highlight-color:transparent!important;
+}
+.message-reaction-choice:active{transform:scale(1.24)!important;background:rgba(255,255,255,.14)!important}
+@keyframes bg-reaction-picker-in{
+ from{opacity:0;transform:translateY(7px) scale(.94);filter:blur(3px)}
+ to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@media(max-width:380px){.message-reaction-picker{gap:0!important;padding:4px 5px!important}.message-reaction-choice{font-size:21px!important;height:37px!important}}
+@media(prefers-reduced-motion:reduce){.message-reaction-picker,.message-reaction-choice{animation:none!important;transition:none!important}}
