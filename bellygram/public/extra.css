@@ -4090,3 +4090,33 @@ html[data-new-year="on"] #mtop .newyear-hanging-sign{
  #app .btn,#app .ib,#app .ni,#app .mi,#app .card,#app .tile,#app .post,#app .story,
  #app input,#app textarea,#app select{transition:none!important}
 }
+
+
+/* Regular Bellygram page-load entrance motion (separate from the New Year theme). */
+html:not([data-new-year="on"]) #app{
+ animation:bellygram-page-enter .72s cubic-bezier(.2,.75,.25,1) both;
+}
+html:not([data-new-year="on"]) #mtop{
+ animation:bellygram-header-enter .62s cubic-bezier(.2,.75,.25,1) both;
+}
+html:not([data-new-year="on"]) #view{
+ animation:bellygram-content-enter .78s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes bellygram-page-enter{
+ from{opacity:.0}
+ to{opacity:1}
+}
+@keyframes bellygram-header-enter{
+ from{opacity:0;transform:translate3d(0,-7px,0)}
+ to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes bellygram-content-enter{
+ 0%{opacity:0;transform:translate3d(0,10px,0);filter:blur(1.5px)}
+ 65%{opacity:1;filter:blur(0)}
+ 100%{transform:translate3d(0,0,0);filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ html:not([data-new-year="on"]) #app,
+ html:not([data-new-year="on"]) #mtop,
+ html:not([data-new-year="on"]) #view{animation:none!important}
+}
