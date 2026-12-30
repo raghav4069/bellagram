@@ -4500,3 +4500,24 @@ html[data-theme="spidey"] #app .ni:focus-visible{outline-color:#79baff!important
   border-radius:50%!important;
  }
 }
+
+
+/* Final menu relocation: top-bar More is a left-anchored dropdown. */
+@media(max-width:767px){
+ html:not(.chat-open):not(.reels-active) body #app header#mtop .newyear-menu-button{
+  position:absolute!important;left:12px!important;right:auto!important;top:50%!important;
+  transform:translateY(-50%)!important;z-index:4!important;
+  box-sizing:border-box!important;width:40px!important;height:40px!important;
+  min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+ }
+ html:not(.chat-open):not(.reels-active) body #app header#mtop .newyear-menu-button svg{width:20px!important;height:20px!important}
+ html:not(.chat-open):not(.reels-active) body #app header#mtop .newyear-header-actions{margin-left:auto!important;margin-right:0!important}
+ html:not(.chat-open):not(.reels-active) body #app #mm{
+  position:fixed!important;left:12px!important;right:auto!important;
+  top:calc(56px + env(safe-area-inset-top,0px) + 8px)!important;bottom:auto!important;
+  width:min(266px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;
+  max-height:calc(100dvh - 84px - env(safe-area-inset-top,0px))!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;z-index:10002!important;
+ }
+}
