@@ -4749,3 +4749,32 @@ html.rm *,html.rm *::after{animation:none!important}
 .px-round{width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff33;background:#0008;color:#fff}
 .px-round.on{background:#fff;color:#000}
 .px-row,.chat-context-action{display:flex!important;align-items:center;gap:12px;justify-content:flex-start!important}
+
+.px-gone{display:none!important}
+.px-wrap{flex-wrap:wrap!important;row-gap:8px}
+#view .btn,#view .inp{border-radius:999px}
+#view .sr{border-radius:22px}
+.profile-hero{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center;border-radius:30px!important;animation:ny-rise .4s ease-out}
+.profile-hero>*{max-width:100%;align-items:center;justify-content:center}
+.profile-hero .profile-stats,.profile-hero .profile-actions{justify-content:center;width:100%}
+.profile-hero .av{box-shadow:0 0 0 3px var(--sec),0 0 0 6px var(--mut)}
+.tabs{justify-content:space-around;border-radius:99px;background:#ffffff0d;padding:4px}
+.tabs>.on{background:#ffffff1c!important;border-radius:99px!important}
+@keyframes ny-rise{from{opacity:0;translate:0 14px}}
+html[data-theme="spidey"] body{background:radial-gradient(circle at 50% -10%,#7a0f22 0,#14101f 38%,#070b16 100%) fixed!important}
+html[data-theme="spidey"] #mtop{background:linear-gradient(100deg,#c1121f,#780016 45%,#0b2a6f)!important;border-bottom:2px solid #ff4d5e!important}
+html[data-theme="spidey"] #mtop::before{opacity:.25!important}
+html[data-theme="spidey"] #mtop .ib{background:#0006!important;border:1px solid #fff5!important}
+html[data-theme="spidey"] #sb{background:#0a1430ee!important;border:1px solid #2f6bff66!important}
+html[data-theme="spidey"] .ni.on{background:linear-gradient(135deg,#e11d32,#1d4ed8)!important;color:#fff!important}
+html[data-theme="spidey"] :is(.post,.srow,.sr,.profile-hero){background-image:linear-gradient(145deg,#c1121f22,#1d4ed822)!important;border-color:#ff4d5e44!important}
+html[data-theme="spidey"] .btn.pri{background:linear-gradient(120deg,#e11d32,#1d4ed8)!important;color:#fff}
+html[data-new-year="on"] #mtop{background:linear-gradient(110deg,#2a1060,#6d1b7b 50%,#b4691f)!important;border-bottom:2px solid #ffd66b!important}
+html[data-new-year="on"] #mtop .newyear-hanging-sign{display:none!important}
+html[data-new-year="on"] #mtop .newyear-brand-name{color:#ffe29a!important;text-shadow:0 0 12px #ffb300}
+html[data-new-year="on"] #sb{border:1px solid #ffd66b88!important}
+.ny-sky{position:fixed;inset:0;pointer-events:none;z-index:9000;overflow:hidden}
+.ny-sky i{position:absolute;top:-12px;width:6px;height:10px;border-radius:2px;background:#ffd66b;opacity:.8;animation:ny-fall linear infinite}
+.ny-sky i:nth-child(3n){background:#ff6b9a}.ny-sky i:nth-child(3n+1){background:#6be0ff}
+@keyframes ny-fall{to{translate:20px 105vh;rotate:540deg}}
+html.reels-active .ny-sky,html.chat-open .ny-sky,html.rm .ny-sky{display:none}
