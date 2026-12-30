@@ -4034,3 +4034,59 @@ html[data-new-year="on"] #mtop .newyear-hanging-sign{
   animation:none!important;transition:none!important;filter:none!important
  }
 }
+
+
+/* General Bellygram interaction polish. New Year snowfall and sign timing are intentionally untouched. */
+#app .btn,
+#app .ib,
+#app .ni,
+#app .mi,
+#app .card,
+#app .tile,
+#app .post,
+#app .story,
+#app input,
+#app textarea,
+#app select{
+ transition:transform .22s cubic-bezier(.2,.75,.25,1),
+             opacity .22s ease,
+             box-shadow .24s ease,
+             background-color .22s ease,
+             border-color .22s ease!important;
+}
+#app .btn:active,
+#app .ib:active,
+#app .ni:active,
+#app .mi:active{
+ transform:scale(.965)!important;
+}
+#app .card,
+#app .tile,
+#app .post,
+#app .story{
+ backface-visibility:hidden;
+}
+#app .btn:focus-visible,
+#app .ib:focus-visible,
+#app .ni:focus-visible,
+#app .mi:focus-visible{
+ outline:2px solid color-mix(in srgb,var(--pri) 72%,white)!important;
+ outline-offset:2px!important;
+}
+@media(hover:hover) and (pointer:fine){
+ #app .btn:hover,
+ #app .ib:hover,
+ #app .ni:hover,
+ #app .mi:hover{
+  filter:brightness(1.045);
+ }
+ #app .card:hover,
+ #app .tile:hover,
+ #app .post:hover{
+  border-color:color-mix(in srgb,var(--line) 70%,var(--pri))!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #app .btn,#app .ib,#app .ni,#app .mi,#app .card,#app .tile,#app .post,#app .story,
+ #app input,#app textarea,#app select{transition:none!important}
+}
