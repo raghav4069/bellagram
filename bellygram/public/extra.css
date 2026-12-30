@@ -3916,3 +3916,17 @@ html[data-new-year="on"] #app .card,html[data-new-year="on"] #app .post,html[dat
 @keyframes belly-newyear-snow{from{transform:translate3d(0,-170px,0)}to{transform:translate3d(24px,calc(100vh + 170px),0)}}
 @media(prefers-reduced-motion:reduce){html[data-new-year="on"] body::before,html[data-new-year="on"] body::after{animation:none!important;opacity:.18!important}}
 html[data-new-year="off"] body::before,html[data-new-year="off"] body::after{content:none!important;display:none!important}
+
+
+/* New Year header sign and selected accessibility size summary. */
+.accessibility-size-wrap{display:flex;flex-direction:column;gap:7px;min-width:0}
+.accessibility-size-current{font-size:12px;font-weight:750;letter-spacing:.02em;color:var(--pri);padding:0 3px 2px}
+.newyear-header-brand{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05;overflow:visible!important}
+.newyear-brand-name{font-weight:800;line-height:1.1}
+.newyear-hanging-sign{display:none;position:relative;margin-top:13px;padding:5px 13px 6px;border:1px solid rgba(239,207,139,.86);border-radius:5px 5px 8px 8px;background:linear-gradient(145deg,#8d202b,#50121e 58%,#2c1018);color:#ffe8b6;font-size:9px;font-weight:900;letter-spacing:.14em;line-height:1.2;white-space:nowrap;text-shadow:0 1px 4px #0008;box-shadow:0 4px 12px #0005,inset 0 1px 0 #ffffff38;transform-origin:top center;animation:belly-sign-sway 4.8s ease-in-out infinite}
+.newyear-hanging-sign:before,.newyear-hanging-sign:after{content:"";position:absolute;top:-14px;width:1px;height:14px;background:linear-gradient(#e9d6a9,#9b7847);box-shadow:0 0 2px #f7e4b4}
+.newyear-hanging-sign:before{left:19%}.newyear-hanging-sign:after{right:19%}
+html[data-new-year="on"] .newyear-hanging-sign{display:block}
+@keyframes belly-sign-sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+@media(max-width:767px){#mtop .newyear-header-brand{min-width:0;margin:auto;padding-bottom:2px}#mtop .newyear-hanging-sign{font-size:8px;padding:4px 10px 5px;margin-top:11px}}
+@media(prefers-reduced-motion:reduce){.newyear-hanging-sign{animation:none!important}}
