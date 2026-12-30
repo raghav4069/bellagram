@@ -4582,3 +4582,9 @@ html.reels-active body #app header#mtop.mtop{
  visibility:hidden!important;
  pointer-events:none!important;
 }
+
+/* polish */
+.btn,.ib,.ni,.mi{transition:transform .12s ease}
+.btn:active,.ib:active,.ni:active,.mi:active{transform:scale(.96)}
+.btn,.inp{border-radius:14px}
+html.rm .btn,html.rm .ib,html.rm .ni,html.rm .mi{transition:none}
