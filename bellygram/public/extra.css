@@ -4778,3 +4778,9 @@ html[data-new-year="on"] #sb{border:1px solid #ffd66b88!important}
 .ny-sky i:nth-child(3n){background:#ff6b9a}.ny-sky i:nth-child(3n+1){background:#6be0ff}
 @keyframes ny-fall{to{translate:20px 105vh;rotate:540deg}}
 html.reels-active .ny-sky,html.chat-open .ny-sky,html.rm .ny-sky{display:none}
+
+html body #app #view textarea,dialog textarea{border-radius:18px!important}
+html body #app #view .profile-hero .profile-stats{border:1px solid #ffffff24!important;border-radius:24px!important;padding:8px!important;gap:8px;background:#ffffff0a!important}
+html body #app #view .profile-hero .profile-stats>*{border-radius:18px!important;border:0!important}
+html body #app #view .tabs{border:1px solid #ffffff1c!important;border-radius:99px!important;overflow:hidden}
+html body #app #view .tabs>*{border:0!important;border-radius:99px!important}
