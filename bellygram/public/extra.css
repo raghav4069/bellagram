@@ -4595,3 +4595,6 @@ html:not(.chat-open):not(.reels-active) #view .stories{margin-top:12px!important
 html:not(.chat-open):not(.reels-active) body #app main#view{margin-top:10px!important}
 html.reels-active body .reels-page .reel .pl>iframe.youtube-reel-player{position:absolute!important;left:0;top:calc(60px + env(safe-area-inset-top,0px))!important;height:calc(100% - 60px - env(safe-area-inset-top,0px))!important}
 html.reels-active body .reels-page .reel:has(iframe.youtube-reel-player) .meta{display:none!important}
+
+@media(max-width:767px){html:not(.chat-open):not(.reels-active) body #app main#view{margin-top:calc(64px + env(safe-area-inset-top,0px))!important}}
+html.reels-active body .reels-page #rv>.reel>.pl>iframe.youtube-reel-player{top:calc(60px + env(safe-area-inset-top,0px))!important;bottom:auto!important;height:calc(100% - 60px - env(safe-area-inset-top,0px))!important}
