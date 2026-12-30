@@ -9,14 +9,17 @@ function screen(a){
  const grid=h('div',{className:'gc2-grid'}),status=h('div',{className:'gc2-status'},'Connecting…');
  const mute=h('button',{className:'gc2-btn',type:'button'},'Mute'),end=h('button',{className:'gc2-btn red',type:'button'},'Leave'),min=h('button',{className:'gc2-min',type:'button'},'Minimise');
  const pill=h('button',{className:'gc2-pill',type:'button'},'Return to call');
- const root=h('div',{className:'gc2'},min,h('h2',{},a.name),status,grid,h('div',{className:'gc2-bar'},mute,end));
- pill.hidden=true;document.body.append(root,pill);
- min.onclick=()=>{root.hidden=true;pill.hidden=false};
- pill.onclick=()=>{root.hidden=false;pill.hidden=true};
+ const root=h('dialog',{className:'gc2'},min,h('h2',{},a.name),status,grid,h('div',{className:'gc2-bar'},mute,end));
+ pill.hidden=true;document.body.append(root);root.showModal();
+ const home=()=>{const host=[...document.querySelectorAll('dialog[open]')].filter(x=>x!==root).pop()||document.body;if(pill.parentNode!==host)host.append(pill)};
+ min.onclick=()=>{root.close();pill.hidden=false;home()};
+ root.addEventListener('cancel',e=>{e.preventDefault();min.onclick()});
+ pill.onclick=e=>{e?.stopPropagation();if(!root.open)root.showModal();pill.hidden=true};
  mute.onclick=()=>{a.muted=!a.muted;mute.textContent=a.muted?'Unmute':'Mute';mute.classList.toggle('off',a.muted)};
  end.onclick=()=>callCleanup(true);
  const tiles=new Map();
  const tick=setInterval(()=>{
+  if(!pill.hidden)home();
   for(const [u,t] of tiles)if(!a.participants.has(u)){t.remove();tiles.delete(u)}
   for(const u of a.participants.keys()){
    if(!tiles.has(u)){const t=h('div',{className:'gc2-tile'},av(u,'lg'),h('b',{},u===me?'You':u));tiles.set(u,t);grid.append(t)}
