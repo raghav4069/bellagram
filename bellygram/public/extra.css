@@ -4188,3 +4188,19 @@ html:not([data-new-year="on"]) #view{
  #app.bellygram-entrance .sb .logo .lg-f,
  #app.bellygram-entrance #view > *{animation:none!important}
 }
+
+
+/* Keep the selected size summary; visually hide the repeated size names in the option row. */
+.accessibility-size-bar>.rd .st{
+ position:absolute!important;
+ width:1px!important;
+ height:1px!important;
+ padding:0!important;
+ margin:-1px!important;
+ overflow:hidden!important;
+ clip:rect(0,0,0,0)!important;
+ white-space:nowrap!important;
+ border:0!important;
+}
+.accessibility-size-bar>.rd{gap:0!important;min-height:38px!important}
+.accessibility-size-bar>.rd input{width:17px!important;height:17px!important}
