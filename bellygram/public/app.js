@@ -36,7 +36,23 @@ const ago=t=>{if(!t)return'';const s=(Date.now()-new Date(t))/1000;return s<3600
 const cnt=n=>S.hideCounts?'':n;
 const user=n=>{pu=n;go('me')},nameLink=n=>h('b',{style:'cursor:pointer',onclick:()=>user(n)},n);
 const reduce=()=>!!S.reduceMotion;
-function applyNewYearTheme(){document.documentElement.dataset.newYear=localStorage.bellyNewYearTheme==='on'?'on':'off'}
+function playBellygramEntrance(){
+ const app=document.getElementById('app');
+ if(!app||app.hidden)return;
+ app.classList.remove('bellygram-entrance');
+ void app.offsetWidth;
+ requestAnimationFrame(()=>app.classList.add('bellygram-entrance'));
+}
+function applyNewYearTheme(){
+ document.documentElement.dataset.newYear=localStorage.bellyNewYearTheme==='on'?'on':'off';
+ playBellygramEntrance();
+}
+const bellygramEntranceRoot=document.getElementById('app');
+if(bellygramEntranceRoot&&'MutationObserver'in window){
+ new MutationObserver(()=>{
+  if(!bellygramEntranceRoot.hidden)playBellygramEntrance();
+ }).observe(bellygramEntranceRoot,{attributes:true,attributeFilter:['hidden']});
+}
 applyNewYearTheme();
 
 /* ---------- dialogs ---------- */
