@@ -4553,3 +4553,8 @@ html:not(.chat-open):not(.reels-active) body #app #mm{position:fixed!important;l
 /* centre header brand */
 html:not(.chat-open):not(.reels-active) body #app header#mtop.mtop .newyear-header-left{position:static!important}
 html:not(.chat-open):not(.reels-active) body #app header#mtop.mtop .newyear-header-left .newyear-header-brand{position:absolute!important;left:50%!important;top:calc(50% + env(safe-area-inset-top,0px)/2)!important;transform:translate(-50%,-50%)!important;width:max-content!important;max-width:calc(100% - 112px)!important}
+
+/* mobile menu below the top-left button */
+@media(max-width:767px){
+html body #mm.mm{position:fixed!important;left:8px!important;right:auto!important;top:calc(64px + env(safe-area-inset-top,0px))!important;bottom:auto!important;transform-origin:top left!important;max-height:calc(100dvh - 160px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;overflow-y:auto!important;z-index:10002!important}
+}
