@@ -1123,11 +1123,9 @@ dialog.md.chat-context-menu::backdrop{background:#05091478;backdrop-filter:blur(
     -webkit-backdrop-filter:blur(30px) saturate(175%)!important;
     color:var(--fg)!important;
   }
-  /* Keep every More-menu action on-screen in short landscape viewports. */
+  /* Landscape menu surface styling; position is anchored by the final left-header rule. */
   html body #mm{
-    position:fixed!important;left:auto!important;right:58px!important;
-    top:auto!important;bottom:76px!important;
-    width:min(270px,calc(100vw - 76px))!important;
+    width:min(270px,calc(100vw - 24px))!important;
     max-height:calc(100dvh - 92px)!important;
     overflow-y:auto!important;overscroll-behavior:contain!important;
     z-index:10002!important;
