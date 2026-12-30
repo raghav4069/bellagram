@@ -36,6 +36,8 @@ const ago=t=>{if(!t)return'';const s=(Date.now()-new Date(t))/1000;return s<3600
 const cnt=n=>S.hideCounts?'':n;
 const user=n=>{pu=n;go('me')},nameLink=n=>h('b',{style:'cursor:pointer',onclick:()=>user(n)},n);
 const reduce=()=>!!S.reduceMotion;
+function applyNewYearTheme(){document.documentElement.dataset.newYear=localStorage.bellyNewYearTheme==='on'?'on':'off'}
+applyNewYearTheme();
 
 /* ---------- dialogs ---------- */
 function modal(content,cls=''){const d=h('dialog',{className:'md '+cls},h('div',{className:'mb'},content));d.onclose=()=>d.remove();d.addEventListener('click',e=>{if(e.target==d)d.close()});document.body.append(d);d.showModal();return d}
@@ -721,7 +723,7 @@ const toggle=(on,fn)=>{const b=h('button',{className:'tg'+(on?' on':''),role:'sw
  b.onclick=async()=>{const n=!on;b.classList.toggle('on',n);b.setAttribute('aria-checked',n);try{await fn(n);on=n}catch{b.classList.toggle('on',on);b.setAttribute('aria-checked',on)}};return b};
 const save=async(k,val)=>{S=await api('settings',{[k]:val});ME.settings=S;if(k==='language'){localStorage.bellyLanguage=val;location.reload();return}prefs()};
 const srow=(t,sub,ctl)=>h('div',{className:'sr'},h('div',{},h('div',{className:'st'},t),sub?h('div',{className:'ss'},sub):null),ctl);
-const radios=(name,opts,cur,fn)=>h('div',{className:'sbox'},opts.map(([val,label,sub])=>h('label',{className:'rd'},h('div',{},h('div',{className:'st'},label),sub?h('div',{className:'ss'},sub):null),h('input',{type:'radio',name,checked:val==cur,onchange:()=>fn(val).catch(()=>{})}))));
+const radios=(name,opts,cur,fn,extraClass='')=>h('div',{className:'sbox '+extraClass},opts.map(([val,label,sub])=>h('label',{className:'rd'},h('div',{},h('div',{className:'st'},label),sub?h('div',{className:'ss'},sub):null),h('input',{type:'radio',name,checked:val==cur,onchange:()=>fn(val).catch(()=>{})}))));
 function listPanel(kind,title,desc,empty){const box=h('div'),res=h('div'),q=h('input',{className:'inp',placeholder:'Search people'});let cur=[],t;
  const row=(n,on)=>h('div',{className:'lrow'},av(n,'md'),h('div',{className:'grow'},h('b',{},n)),h('button',{className:on?'btn':'btn pri',onclick:async()=>{await api(`lists/${kind}/${n}`,{});await load()}},on?'Remove':kind=='blocked'?'Block':'Add'));
  async function find(){const us=await api('search?q='+encodeURIComponent(q.value.trim()));res.replaceChildren(...us.map(u=>row(u.username,cur.includes(u.username))))}
@@ -873,7 +875,8 @@ const PANEL={
    h('h3',{},'Accessibility'),
    h('div',{className:'sbox'},
     srow('Reduce motion','Turn off decorative transitions and smooth scrolling.',toggle(!!S.reduceMotion,v=>save('reduceMotion',v))),
-    srow('Text and interface size','Adjust text, buttons, pages and content across Bellygram.',radios('belly-ui-scale',[['small','Small','Compact interface'],['medium','Medium','Default size'],['large','Large','Larger text and controls'],['extra-large','Extra large','Maximum comfortable size']],localStorage.bellyUiScale||'medium',v=>{localStorage.bellyUiScale=v;document.documentElement.style.setProperty('--belly-ui-scale',({small:'.9',medium:'1',large:'1.1','extra-large':'1.2'})[v]||'1');return Promise.resolve()}))
+    srow('New Year theme','Snowfall, soft sparkles and festive glass highlights. Turn it off to restore the default theme.',toggle(localStorage.bellyNewYearTheme==='on',v=>{localStorage.bellyNewYearTheme=v?'on':'off';applyNewYearTheme();return Promise.resolve()})),
+    srow('Text and interface size','Adjust text, buttons, pages and content across Bellygram.',radios('belly-ui-scale',[['small','Small',''],['medium','Medium','Default'],['large','Large',''],['extra-large','Extra large','']],localStorage.bellyUiScale||'medium',v=>{localStorage.bellyUiScale=v;document.documentElement.style.setProperty('--belly-ui-scale',({small:'.9',medium:'1',large:'1.1','extra-large':'1.2'})[v]||'1');return Promise.resolve()},'accessibility-size-bar'))
    ),
    h('h3',{style:'margin-top:24px'},'App background'),
    h('p',{className:'mut'},'Choose a photo, adjust its crop and save it as your app background. This setting is stored on this device.'),
