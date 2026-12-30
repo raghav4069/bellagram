@@ -4675,3 +4675,71 @@ dialog.md[open]:not(.gc2){animation:a-spring .3s cubic-bezier(.2,1.3,.4,1)}
 @keyframes a-left{from{opacity:0;transform:translateX(-16px)}}
 @keyframes a-bounce{40%{transform:translateY(-5px)}}
 html.rm *{animation:none!important}
+
+/* 50 more animations */
+#mtop .newyear-header-logo{animation:k-spin .7s ease-out}
+#mtop .newyear-brand-name{animation:k-right .5s ease-out}
+#mtop .newyear-menu-button{animation:k-left .4s ease-out}
+#mtop .newyear-header-actions{animation:k-right .4s ease-out}
+.newyear-menu-button:active svg{animation:k-turn .3s}
+#sb{animation:k-up .4s ease-out}
+.ni:active svg{animation:k-pop .3s}
+.n-chat[data-unread]:not([data-unread=""])::after{animation:k-pop .4s}
+#mm .mi{animation:k-left .25s ease-out both}
+.mi:active svg{animation:k-wiggle .3s}
+.stories .story{animation:k-zoom .35s ease-out both}
+.add-story .story-avatar{animation:k-float 2s ease-in-out 2}
+.home-reel-card{animation:k-up .4s ease-out both}
+.post .ph .av{animation:k-zoom .4s ease-out}
+.post .tx{animation:k-fade .6s}
+.post .ib:active svg{animation:k-pop .3s}
+.mt{animation:k-down .3s ease-out}
+.inp:focus{animation:k-breathe .35s}
+.discover-search{animation:k-down .35s ease-out}
+.px-recent .btn{animation:k-zoom .25s ease-out both}
+.tabs>.on{animation:k-pop .3s}
+.profile-actions .btn{animation:k-up .35s ease-out both}
+.profile-hero .pfn{animation:k-right .4s ease-out}
+.profile-hero .tx{animation:k-fade .8s}
+.grid>*{animation:k-zoom .3s ease-out both}
+.chat-section{animation:k-fade .5s}
+.chat-head-identity{animation:k-down .3s ease-out}
+.bub:not(.me){animation:k-left .25s ease-out}
+.chat-reply-quote{animation:k-fade .4s}
+.px-date{animation:k-zoom .3s}
+.chat-reaction{animation:k-pop .35s}
+.message-reaction-choice{animation:k-up .2s ease-out both}
+.chat-context-action{animation:k-up .2s ease-out both}
+.px-down:not([hidden]){animation:k-pop .3s}
+.px-note{animation:k-up .3s ease-out}
+.px-toast{animation:k-fade .25s}
+.px-net:not([hidden]){animation:k-shake .45s}
+.chat-detail-item{animation:k-up .25s ease-out both}
+.group-members-heading{animation:k-right .3s}
+.gc2[open]{animation:k-fade .3s}
+.gc2-tile{animation:k-zoom .35s ease-out}
+.gc2-status{animation:k-pulse 1.6s ease-in-out 4}
+.gc2-btn:active{animation:k-pop .25s}
+.gc2-pill:not([hidden]){animation:k-pulse 1.6s ease-in-out infinite}
+.reel .rail .rb{animation:k-right .3s ease-out both}
+.reel .rail .rb:active svg{animation:k-wiggle .3s}
+.reel .meta{animation:k-up .4s ease-out}
+.reel-section-tab.on{animation:k-pop .3s}
+.reel-exit{animation:k-left .35s}
+.srow:active .av{animation:k-pop .3s}
+@keyframes k-up{from{opacity:0;translate:0 12px}}
+@keyframes k-down{from{opacity:0;translate:0 -10px}}
+@keyframes k-left{from{opacity:0;translate:-14px 0}}
+@keyframes k-right{from{opacity:0;translate:14px 0}}
+@keyframes k-zoom{from{opacity:0;scale:.85}}
+@keyframes k-fade{from{opacity:0}}
+@keyframes k-pop{50%{scale:1.2}}
+@keyframes k-breathe{50%{scale:1.015}}
+@keyframes k-pulse{50%{opacity:.6}}
+@keyframes k-float{50%{translate:0 -4px}}
+@keyframes k-spin{from{rotate:-180deg;scale:.6}}
+@keyframes k-turn{50%{rotate:90deg}}
+@keyframes k-wiggle{33%{rotate:-12deg}66%{rotate:12deg}}
+@keyframes k-shake{25%{translate:-6px 0}75%{translate:6px 0}}
+html.rm *,html.rm *::after{animation:none!important}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important}}
