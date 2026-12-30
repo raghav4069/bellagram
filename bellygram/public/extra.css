@@ -4598,3 +4598,13 @@ html.reels-active body .reels-page .reel:has(iframe.youtube-reel-player) .meta{d
 
 @media(max-width:767px){html:not(.chat-open):not(.reels-active) body #app main#view{margin-top:calc(64px + env(safe-area-inset-top,0px))!important}}
 html.reels-active body .reels-page #rv>.reel>.pl>iframe.youtube-reel-player{top:calc(60px + env(safe-area-inset-top,0px))!important;bottom:auto!important;height:calc(100% - 60px - env(safe-area-inset-top,0px))!important}
+
+dialog:has(.group-members-heading),dialog:has(.group-members-heading) *{backdrop-filter:none!important;box-shadow:none!important;transition:none!important;animation:none!important}
+dialog:has(.group-members-heading),.chat-context-menu{background:var(--sec)!important}
+.chat-context-menu{backdrop-filter:none!important}
+.bub{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.profile-hero{background-size:200% 200%!important;animation:hero 10s ease infinite alternate}
+@keyframes hero{from{background-position:0 0}to{background-position:100% 100%}}
+html:not(.rm) .post,html:not(.rm) .profile-hero{border:1px solid #ffffff22}
+html.rm .profile-hero{animation:none}
+.reels-page .reel .rail .rb small{font-size:11px}
