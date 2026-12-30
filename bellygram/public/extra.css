@@ -4630,3 +4630,13 @@ dialog.md[open]{animation:px-up .2s ease-out}
 .post .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .post .tx.px-open{-webkit-line-clamp:unset}
 html.rm dialog.md[open]{animation:none}
+
+.px-net{position:fixed;left:12px;right:12px;bottom:100px;z-index:30000;padding:10px;border-radius:12px;background:#b42335;color:#fff;text-align:center;font-size:13px}
+.px-net[hidden]{display:none}
+.px-flash{outline:2px solid #2fbf71;outline-offset:2px}
+.px-count{font-size:10px;color:var(--mut)}
+::highlight(px){background:#ffd54a;color:#000}
+.n-chat{position:relative}
+.n-chat[data-unread]:not([data-unread=""])::after{content:attr(data-unread);position:absolute;top:2px;right:8px;min-width:16px;height:16px;border-radius:9px;background:#e5364b;color:#fff;font:700 10px/16px sans-serif;text-align:center}
+html.px-black,html.px-black body,html.px-black #view{--bg:#000;--sec:#0b0b0b;background:#000!important}
+@media(max-width:767px){html body #app header#mtop,html body #app #sb{-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}}
