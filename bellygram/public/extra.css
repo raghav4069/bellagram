@@ -4238,7 +4238,7 @@ html:not([data-new-year="on"]) #view{
 
 /* Tighten the home feed spacing below the fixed top bar and between stories and posts. */
 @media(max-width:767px){
- body #app main#view:not(.flush){padding-top:50px!important}
+ body #app main#view{padding-top:48px!important}
  #view .hm{margin-top:0!important}
  #view .hm>div:first-child{min-width:0!important}
  #view .hm .stories{
