@@ -3930,3 +3930,12 @@ html[data-new-year="on"] .newyear-hanging-sign{display:block}
 @keyframes belly-sign-sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
 @media(max-width:767px){#mtop .newyear-header-brand{min-width:0;margin:auto;padding-bottom:2px}#mtop .newyear-hanging-sign{font-size:8px;padding:4px 10px 5px;margin-top:11px}}
 @media(prefers-reduced-motion:reduce){.newyear-hanging-sign{animation:none!important}}
+
+
+/* Center the complete Bellygram identity in the mobile top bar. */
+#mtop{position:relative!important;min-height:72px!important}
+#mtop .newyear-header-brand{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;z-index:2!important;width:max-content!important;max-width:calc(100% - 116px)!important;gap:2px!important;padding:3px 8px!important}
+#mtop .newyear-header-logo{display:block!important;width:34px!important;height:34px!important;object-fit:contain!important;flex:none!important}
+#mtop .newyear-brand-name{font-size:17px!important;font-weight:850!important;letter-spacing:.01em!important}
+#mtop .newyear-hanging-sign{margin-top:11px!important}
+@media(max-width:767px){#mtop{min-height:76px!important}#mtop .newyear-header-logo{width:36px!important;height:36px!important}#mtop .newyear-brand-name{font-size:18px!important}#mtop .newyear-header-brand{max-width:calc(100% - 112px)!important}}
