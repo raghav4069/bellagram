@@ -10,7 +10,8 @@ const upload=multer({storage:multer.diskStorage({destination:UPLOAD_DIR,filename
  limits:{fileSize:50e6},fileFilter:(r,f,cb)=>cb(null,!!types[f.mimetype])});
 app.use((q,s,n)=>{s.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'strict-origin-when-cross-origin'});n()});
 app.use(express.json({limit:'20kb'}));
-app.use(express.static('public'));
+app.use(require('compression')());
+app.use(express.static('public',{setHeaders:(res,file)=>res.setHeader('Cache-Control',/\.(js|css)$/.test(file)?'public, max-age=3600':'no-cache')}));
 // Maintenance mode is enforced on API routes; the client renders the public maintenance screen.
 app.use('/api',async(q,s,n)=>{try{
  if(q.path==='/maintenance'||q.path==='/me'||q.path==='/login')return n();

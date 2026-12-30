@@ -4640,3 +4640,8 @@ html.rm dialog.md[open]{animation:none}
 .n-chat[data-unread]:not([data-unread=""])::after{content:attr(data-unread);position:absolute;top:2px;right:8px;min-width:16px;height:16px;border-radius:9px;background:#e5364b;color:#fff;font:700 10px/16px sans-serif;text-align:center}
 html.px-black,html.px-black body,html.px-black #view{--bg:#000;--sec:#0b0b0b;background:#000!important}
 @media(max-width:767px){html body #app header#mtop,html body #app #sb{-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}}
+
+.px-up{position:fixed;top:0;left:0;right:0;height:3px;z-index:30000;background:linear-gradient(90deg,transparent,#2fbf71,transparent);background-size:50% 100%;animation:px-load 1s linear infinite}
+.px-up[hidden]{display:none}
+@keyframes px-load{from{background-position:-100% 0}to{background-position:200% 0}}
+.group-chat-feed .bub.px-same{margin-top:-4px}
