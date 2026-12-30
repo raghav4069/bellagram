@@ -4234,3 +4234,20 @@ html:not([data-new-year="on"]) #view{
 }
 @media(max-width:380px){.message-reaction-picker{gap:0!important;padding:4px 5px!important}.message-reaction-choice{font-size:21px!important;height:37px!important}}
 @media(prefers-reduced-motion:reduce){.message-reaction-picker,.message-reaction-choice{animation:none!important;transition:none!important}}
+
+
+/* Tighten the home feed spacing below the fixed top bar and between stories and posts. */
+@media(max-width:767px){
+ body #app main#view:not(.flush){padding-top:50px!important}
+ #view .hm{margin-top:0!important}
+ #view .hm>div:first-child{min-width:0!important}
+ #view .hm .stories{
+  margin-top:0!important;
+  padding:2px 10px 7px!important;
+  gap:11px!important;
+ }
+ #view .hm .stories .story{width:62px!important}
+ #view .hm .stories .ring{width:62px!important;height:62px!important;margin-bottom:3px!important}
+ #view .hm .post{margin-top:0!important;margin-bottom:13px!important;padding-bottom:9px!important}
+ #view .hm .post .ph{padding-top:5px!important;padding-bottom:5px!important}
+}
