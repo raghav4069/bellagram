@@ -4784,3 +4784,8 @@ html body #app #view .profile-hero .profile-stats{border:1px solid #ffffff24!imp
 html body #app #view .profile-hero .profile-stats>*{border-radius:18px!important;border:0!important}
 html body #app #view .tabs{border:1px solid #ffffff1c!important;border-radius:99px!important;overflow:hidden}
 html body #app #view .tabs>*{border:0!important;border-radius:99px!important}
+
+.px-reposts{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.px-repost{flex-wrap:wrap;gap:10px;padding:10px}
+.px-repost img{width:64px;height:86px;object-fit:cover;border-radius:12px}
+.px-repost .grow{display:flex;flex-direction:column;min-width:0;overflow:hidden}
