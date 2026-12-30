@@ -4290,3 +4290,25 @@ html:not([data-new-year="on"]) #view{
  .group-chat-dialog .group-chat-feed{min-height:0!important}
  .group-chat-dialog .group-chat-compose .inp{font-size:16px!important}
 }
+
+
+/* Group chat parity and visibility fixes */
+.group-chat-dialog .group-chat-feed{touch-action:pan-y!important}
+.group-chat-dialog .group-chat-feed .bub{touch-action:manipulation!important;user-select:text;-webkit-user-select:text}
+.group-chat-dialog .group-chat-feed .bub.me{align-self:flex-end}
+.group-chat-dialog .group-chat-feed .bub:not(.me){align-self:flex-start}
+.group-details-dialog{z-index:10020!important}
+.group-details-dialog .mb{overflow-y:auto!important;overscroll-behavior:contain!important;min-height:0!important}
+.group-details-dialog .group-members-heading{position:sticky;top:0;z-index:2;padding:9px 10px;border-radius:12px;background:rgba(24,29,39,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.group-details-dialog .group-members-list{position:relative;z-index:1;display:flex!important;flex-direction:column!important;flex:none!important;max-height:38dvh!important;min-height:70px!important;overflow-y:auto!important;visibility:visible!important;opacity:1!important;background:rgba(0,0,0,.14);border:1px solid var(--line);border-radius:15px;padding:7px}
+.group-view-members{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:3!important;min-height:44px!important}
+.group-members-dialog{width:min(480px,calc(100vw - 20px))!important;max-height:82dvh!important;z-index:10030!important}
+.group-members-dialog .mb{max-height:82dvh!important;overflow:auto!important}
+.group-members-list-modal{max-height:68dvh!important;min-height:100px!important}
+.group-chat-call{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:4!important}
+.group-call-dialog{z-index:10040!important}
+@media(max-width:767px){
+ .group-details-dialog{width:calc(100vw - 12px)!important;max-height:90dvh!important}
+ .group-details-dialog .mb{max-height:90dvh!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important}
+ .group-details-dialog .group-members-list{max-height:32dvh!important}
+}
