@@ -4743,3 +4743,9 @@ html.rm *{animation:none!important}
 @keyframes k-shake{25%{translate:-6px 0}75%{translate:6px 0}}
 html.rm *,html.rm *::after{animation:none!important}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important}}
+
+.reels-page .reel .rail .rb.px-moved,.reels-page .reel .rail .rb-auto,.reels-page .reel .reel-mute{display:none!important}
+.px-top{position:fixed;right:10px;top:calc(12px + env(safe-area-inset-top,0px));z-index:10001;display:flex;gap:6px}
+.px-round{width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff33;background:#0008;color:#fff}
+.px-round.on{background:#fff;color:#000}
+.px-row,.chat-context-action{display:flex!important;align-items:center;gap:12px;justify-content:flex-start!important}
