@@ -4913,36 +4913,36 @@ input[type=range]:active{animation:h-glow .35s ease-out}
 html.rm *{animation:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
+
+/* pinned chats */
+.px-pin{margin-left:auto;background:none;border:0;color:var(--mut);padding:8px;opacity:.55}
+.px-pin.on{color:#ffb347;opacity:1}
+
 /* spidey lava theme */
-html[data-theme="spidey"]:not(#_):not(#__) {--sec:#170a0c;--line:#ff4d2e33}
-html[data-theme="spidey"]:not(#_):not(#__) body{background:#090405!important;color:#fff1ec}
+html[data-theme="spidey"]:not(#_):not(#__){--sec:#251a22;--line:#e9a58c26}
+html[data-theme="spidey"]:not(#_):not(#__) body{background:linear-gradient(170deg,#2b1c2b 0,#1d141d 55%,#26181a 100%) fixed!important;color:#f7ece6}
 html[data-theme="spidey"]:not(#_):not(#__) :is(#app,#view,#auth){background:transparent!important}
-.sp-lava{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.sp-lava i{position:absolute;width:90vmax;height:90vmax;border-radius:50%;background:radial-gradient(circle,#ff3b1f55 0,#9d0b0b33 38%,transparent 68%);animation:sp-flow 16s ease-in-out infinite alternate}
-.sp-lava i:nth-child(1){left:-45vmax;bottom:-40vmax}
-.sp-lava i:nth-child(2){right:-50vmax;top:-45vmax;animation-duration:21s}
-.sp-lava i:nth-child(3){right:-35vmax;bottom:-55vmax;animation-duration:12s;animation-delay:-6s}
-.sp-lava b{position:absolute;bottom:-8px;width:4px;height:4px;border-radius:50%;background:#ff8a3d;box-shadow:0 0 8px 2px #ff3b1f;animation:sp-ember linear infinite}
-.sp-spider{position:fixed;left:0;top:0;z-index:9500;pointer-events:none;filter:drop-shadow(0 0 5px #ff3b1f99);animation:sp-walk 38s linear infinite}
-.sp-a,.sp-b{transform-origin:32px 34px;animation:sp-leg .35s ease-in-out infinite alternate}
-.sp-b{animation-direction:alternate-reverse}
-html[data-theme="spidey"]:not(#_):not(#__) #mtop{background:#120608e6!important;border-bottom:1px solid #ff4d2e88!important;box-shadow:0 6px 24px #ff2a0022!important}
+.sp-cozy{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 40% at 12% 8%,#d9846a2e,transparent),radial-gradient(70% 45% at 92% 92%,#8d5a8c2e,transparent)}
+.sp-fly{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffd9a8;box-shadow:0 0 8px 2px #ffc98a66;opacity:.2;animation:sp-fly 7s ease-in-out infinite}
+html[data-theme="spidey"]:not(#_):not(#__) #mtop{background:#2a1c27f2!important;border-bottom:1px solid #e9a58c33!important;box-shadow:0 8px 24px #0004!important}
 html[data-theme="spidey"]:not(#_):not(#__) #mtop::before{display:none!important}
 html[data-theme="spidey"]:not(#_):not(#__) #mtop .ib{background:transparent!important;border:0!important;box-shadow:none!important}
-html[data-theme="spidey"]:not(#_):not(#__) #sb{background:#120608e6!important;border:1px solid #ff4d2e44!important;box-shadow:0 0 24px #ff2a0022!important}
+html[data-theme="spidey"]:not(#_):not(#__) :is(#sb,#mm,.reel-section-tabs,.message-reaction-picker,.chat-context-menu){background:#2a1c27f2!important;border:1px solid #e9a58c33!important}
 html[data-theme="spidey"]:not(#_):not(#__) .ni{border-color:transparent!important;background:transparent!important}
-html[data-theme="spidey"]:not(#_):not(#__) .ni.on{background:#ff3b1f22!important;color:#ff7a5c!important;animation:sp-glow 2s ease-in-out infinite}
-html[data-theme="spidey"]:not(#_):not(#__) :is(.post,.srow,.sr,.profile-hero,.home-reel-card,dialog.md){background-image:none!important;background-color:#170a0ccc!important;border:1px solid #ff4d2e2e!important;box-shadow:none!important}
-html[data-theme="spidey"]:not(#_):not(#__) .btn.pri{background:linear-gradient(110deg,#b50d0d,#ff4d2e,#ff8a3d,#b50d0d)!important;background-size:300% 100%!important;animation:sp-shine 5s linear infinite;border:0!important;color:#fff!important}
-html[data-theme="spidey"]:not(#_):not(#__) .story .ring{background:conic-gradient(#ff2a00,#ff8a3d,#7a0505,#ff2a00)!important;animation:sp-ring 6s linear infinite}
-html[data-theme="spidey"]:not(#_):not(#__) .story .ring>*{animation:sp-ring 6s linear infinite reverse}
-@keyframes sp-flow{to{transform:translate(12vmax,-10vmax) scale(1.25)}}
-@keyframes sp-ember{to{transform:translate(24px,-105vh);opacity:0}}
-@keyframes sp-leg{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
-@keyframes sp-walk{0%{transform:translate(-60px,18vh) rotate(90deg)}22%{transform:translate(105vw,42vh) rotate(105deg)}23%{transform:translate(105vw,70vh) rotate(-90deg)}48%{transform:translate(-60px,58vh) rotate(-100deg)}49%{transform:translate(20vw,-60px) rotate(180deg)}74%{transform:translate(75vw,105vh) rotate(155deg)}75%,100%{transform:translate(-60px,105vh) rotate(90deg)}}
-@keyframes sp-glow{50%{box-shadow:0 0 16px #ff3b1f88}}
-@keyframes sp-shine{to{background-position:300% 0}}
-@keyframes sp-ring{to{transform:rotate(1turn)}}
-html.reels-active .sp-fx,html.rm .sp-fx{display:none}
-html.chat-open .sp-spider{display:none}
-@media(prefers-reduced-motion:reduce){.sp-fx{display:none}}
+html[data-theme="spidey"]:not(#_):not(#__) .ni.on{background:#e9a58c24!important;color:#ffc4ae!important}
+html[data-theme="spidey"]:not(#_):not(#__) :is(.post,.srow,.sr,.profile-hero,.home-reel-card,dialog.md){background-image:none!important;background-color:#2a1d27d9!important;border:1px solid #e9a58c21!important;box-shadow:0 8px 22px #0003!important}
+html[data-theme="spidey"]:not(#_):not(#__) .btn.pri{background:linear-gradient(120deg,#c9624f,#d98a63)!important;border:0!important;color:#fff!important}
+html[data-theme="spidey"]:not(#_):not(#__) .story .ring{background:conic-gradient(#e9a58c,#c9624f,#8d5a8c,#e9a58c)!important}
+html[data-theme="spidey"]:not(#_):not(#__) #auth .inp{background:#1d141d!important;border:1px solid #e9a58c3d!important;border-radius:16px!important}
+html[data-theme="spidey"]:not(#_):not(#__) #auth>:not(.sp-hang){background-color:#2a1d27e6;border-radius:28px}
+.reel-section-tabs{position:relative}
+.sp-walker{position:absolute;top:1px;left:6%;width:24px;height:18px;line-height:0;pointer-events:none;z-index:5;animation:sp-stroll 16s ease-in-out infinite alternate}
+.sp-walker .l1,.sp-walker .l2{transform-origin:20px 17px;animation:sp-leg .4s ease-in-out infinite alternate}
+.sp-walker .l2{animation-direction:alternate-reverse}
+.sp-hang{position:fixed;right:28px;top:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:20;animation:sp-hang 5s ease-in-out infinite alternate}
+.sp-hang i{width:1px;height:90px;background:#e9a58c66}
+@keyframes sp-stroll{from{left:6%}to{left:calc(94% - 24px)}}
+@keyframes sp-leg{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes sp-hang{to{transform:translateY(34px)}}
+@keyframes sp-fly{50%{opacity:.9;transform:translate(10px,-16px)}}
+html.reels-active .sp-cozy,html.rm .sp-cozy,html.rm .sp-walker,html.rm .sp-hang{display:none}
