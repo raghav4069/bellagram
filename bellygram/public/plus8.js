@@ -10,20 +10,19 @@ const store=(k,v)=>{const key=k+':'+me;if(v!==undefined)localStorage.setItem(key
 const folders=()=>store('pxFolders')||{};let open='';
 const name=r=>r.querySelector('b').textContent.trim();
 const rows=()=>[...document.querySelectorAll('#view .srow')].filter(r=>r.querySelector('b')&&!r.closest('.px-results'));
-function assign(chat){const inp=h('input',{className:'inp',placeholder:'New folder name',maxLength:20});
- const set=f=>{const all=folders();for(const k in all)all[k]=all[k].filter(x=>x!==chat);if(f)all[f]=[...(all[f]||[]),chat];for(const k in all)if(!all[k].length)delete all[k];store('pxFolders',all);d.close();draw(true)};
- const d=modal([h('div',{className:'mt'},'Move '+chat),...Object.keys(folders()).map(f=>h('button',{className:'btn full',onclick:()=>set(f)},f)),inp,h('button',{className:'btn pri full',onclick:()=>inp.value.trim()&&set(inp.value.trim())},'Create folder'),h('button',{className:'btn full',onclick:()=>set('')},'Remove from folder')])}
-function draw(force){
- if(view!=='chat')return;const head=[...document.querySelectorAll('#view .chat-section')].find(x=>x.textContent.trim()==='Chats');if(!head)return;
- const all=folders();if(!all[open])open='';
- let bar=head.parentElement.querySelector(':scope>.px-tools');
- if(!bar||force){const out=h('div',{className:'px-results'}),search=h('input',{className:'inp',placeholder:'Search all messages'});let t;
-  search.oninput=()=>{clearTimeout(t);t=setTimeout(async()=>{const q=search.value.trim();try{const list=q.length<2?[]:await real('chat-search?q='+encodeURIComponent(q));if(q!==search.value.trim())return;
-   out.replaceChildren(...list.map(x=>h('button',{className:'btn full px-hit',onclick:()=>rows().find(r=>name(r)===x.chat)?.click()},x.chat+': '+x.body.slice(0,70))));if(q.length>1&&!list.length)out.textContent='No messages found.'}catch(e){out.textContent=e.error||'Search failed'}},300)};
-  const chips=h('div',{className:'px-chips'},...['',...Object.keys(all)].map(f=>h('button',{className:'px-chip'+(f===open?' on':''),onclick:()=>{open=f;draw(true)}},f||'All')));
-  const next=h('div',{className:'px-tools'},search,out,chips);bar?bar.replaceWith(next):head.before(next)}
- rows().forEach(r=>{const n=name(r);r.classList.toggle('px-hide',!!open&&!all[open].includes(n));
-  if(!r.querySelector('.px-folder'))r.append(h('button',{className:'px-folder',type:'button',title:'Add to folder',onclick:e=>{e.stopPropagation();e.preventDefault();assign(n)}},'+'))});
+const chats=()=>[...new Set(rows().map(name))];
+function folderDlg(){
+ const all=folders(),pick=h('select',{className:'inp'},...chats().map(c=>h('option',{value:c},c))),inp=h('input',{className:'inp',placeholder:'Folder name',maxLength:20});
+ const save=f=>{const c=pick.value,a=folders();for(const k in a){a[k]=a[k].filter(x=>x!==c);if(!a[k].length)delete a[k]}if(f)a[f]=[...(a[f]||[]),c];store('pxFolders',a);d.close();draw()};
+ const show=f=>{open=f;d.close();draw()};
+ const d=modal([h('div',{className:'mt'},'Folders'),h('button',{className:'btn full',onclick:()=>show('')},'Show all chats'),...Object.keys(all).map(f=>h('button',{className:'btn full',onclick:()=>show(f)},'Show '+f)),h('b',{},'Move a chat'),pick,inp,h('button',{className:'btn full',onclick:()=>inp.value.trim()&&save(inp.value.trim())},'Save to folder'),h('button',{className:'btn full',onclick:()=>save('')},'Remove from folder'),h('button',{className:'btn full',onclick:()=>d.close()},'Close')]);
+}
+function draw(){
+ if(view!=='chat')return;const all=folders();if(!all[open])open='';
+ const menu=document.querySelector('#view .chat-list-more-menu');
+ if(menu&&!menu.querySelector('.px-folders'))menu.append(h('button',{className:'px-folders',type:'button',onclick:()=>{menu.hidden=true;folderDlg()}},'Folders'));
+ rows().forEach(r=>r.classList.toggle('px-hide',!!open&&!all[open].includes(name(r))));
+ document.querySelectorAll('#view .chat-section').forEach(x=>{if(x.textContent.trim()==='Chats')x.classList.add('px-hide')});
 }
 function voices(){document.querySelectorAll('.thr audio,.group-chat-feed audio').forEach(a=>{if(a.dataset.speed)return;a.dataset.speed=1;
  const b=h('button',{className:'px-speed',type:'button',onclick:e=>{e.stopPropagation();const v=a.playbackRate===1?1.5:a.playbackRate===1.5?2:1;a.playbackRate=a.defaultPlaybackRate=v;b.textContent=v+'x'}},'1x');a.after(b)})}

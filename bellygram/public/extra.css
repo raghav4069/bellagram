@@ -5015,3 +5015,9 @@ html[data-theme="spidey"]:not(#_):not(#__):not(#___) :is(#sb,#mm,.reel-section-t
 .px-folder{background:none;border:0;color:var(--mut);font-size:20px;padding:6px}
 .px-hide{display:none!important}
 .px-seen{align-self:flex-end;font-size:10px;color:var(--mut)}
+
+/* smooth mode */
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not(#_) :is(#view,#mtop,#sb,dialog) *:not(.sp-walker,.sp-walker *,.spinner,[class*=spinner]){animation:none!important}
+html:not(#_) dialog[open]:not(.gc2){animation:px-up .18s ease-out!important}
+.px-folders{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:12px 14px;font:inherit}
