@@ -5021,3 +5021,9 @@ html[data-theme="spidey"]:not(#_):not(#__):not(#___) :is(#sb,#mm,.reel-section-t
 html:not(#_) :is(#view,#mtop,#sb,dialog) *:not(.sp-walker,.sp-walker *,.spinner,[class*=spinner]){animation:none!important}
 html:not(#_) dialog[open]:not(.gc2){animation:px-up .18s ease-out!important}
 .px-folders{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:12px 14px;font:inherit}
+
+/* tools */
+.tl-gone{display:none!important}
+.tl-plus,.tl-arch{flex:0 0 auto;background:none;border:0;color:inherit;font-size:22px;padding:6px}
+html.tl-contrast{filter:contrast(1.25)}
+html.tl-onehand #view{padding-top:28vh!important}
