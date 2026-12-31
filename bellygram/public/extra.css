@@ -5006,3 +5006,12 @@ html[data-theme="spidey"]:not(#_):not(#__):not(#___) .bub.me{background:#c22b31!
 html[data-theme="spidey"]:not(#_):not(#__):not(#___) :is(.mt,h2,h3){color:#f4eeee}
 html[data-theme="spidey"]:not(#_):not(#__):not(#___) #mtop>.sp-walker{top:auto!important;bottom:-7px}
 html[data-theme="spidey"]:not(#_):not(#__):not(#___) :is(#sb,#mm,.reel-section-tabs)>.sp-walker{top:-11px!important}
+
+.px-tools,.px-results{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.px-hit{text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.px-chips{display:flex;gap:6px;overflow-x:auto}
+.px-chip,.px-speed{border:1px solid var(--line);background:none;color:inherit;border-radius:99px;padding:5px 12px;font-size:12px}
+.px-chip.on{background:#d62f35;color:#fff}
+.px-folder{background:none;border:0;color:var(--mut);font-size:20px;padding:6px}
+.px-hide{display:none!important}
+.px-seen{align-self:flex-end;font-size:10px;color:var(--mut)}
