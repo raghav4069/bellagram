@@ -4789,3 +4789,126 @@ html body #app #view .tabs>*{border:0!important;border-radius:99px!important}
 .px-repost{flex-wrap:wrap;gap:10px;padding:10px}
 .px-repost img{width:64px;height:86px;object-fit:cover;border-radius:12px}
 .px-repost .grow{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+
+/* 100 animations */
+.btn.pri:active{animation:h-press-b .35s ease-out}
+.btn.danger:active{animation:h-shake .35s ease-out}
+.btn.full:active{animation:h-press-b .35s ease-out}
+.profile-actions .btn:active{animation:h-bounce .35s ease-out}
+.tabs>*:active{animation:h-jelly .35s ease-out}
+.srow .btn:active{animation:h-press-b .35s ease-out}
+.chat-context-action:active{animation:h-nudge .35s ease-out}
+.chat-detail-item:active{animation:h-squash .35s ease-out}
+.sr:active{animation:h-nudge .35s ease-out}
+.ib:active{animation:h-jelly .35s ease-out}
+.chat-head-identity:active{animation:h-squash .35s ease-out}
+.chat-reaction:active{animation:h-jelly .35s ease-out}
+.story:active .ring{animation:h-spin .35s ease-out}
+.profile-hero .av:active{animation:h-wobble .35s ease-out}
+.home-reel-card .btn:active{animation:h-bounce .35s ease-out}
+.reel-section-tab:active{animation:h-jelly .35s ease-out}
+.reel-exit:active{animation:h-nudge .35s ease-out}
+.px-round:active{animation:h-spin .35s ease-out}
+.px-down:active{animation:h-bounce .35s ease-out}
+.newyear-header-actions .ib:active{animation:h-spin .35s ease-out}
+.n-home:active svg{animation:h-jump .35s ease-out}
+.n-chat:active svg{animation:h-swing .35s ease-out}
+.heart:active svg{animation:h-beat .35s ease-out}
+.rb-like:active svg{animation:h-beat .35s ease-out}
+.rb-col:active svg{animation:h-jump .35s ease-out}
+.rb-link:active svg{animation:h-swing .35s ease-out}
+.rb-hide:active svg{animation:h-spin .35s ease-out}
+.rb-more:active svg{animation:h-spin .35s ease-out}
+.px-row:active svg{animation:h-nudge .35s ease-out}
+.gc2-min:active{animation:h-squash .35s ease-out}
+.px-blackbtn:active svg{animation:h-swing .35s ease-out}
+.px-saver:active svg{animation:h-jump .35s ease-out}
+.profile-stats{animation:h-zoom .35s ease-out}
+.profile-actions{animation:h-rise .35s ease-out}
+.tabs{animation:h-rise .35s ease-out}
+.sr{animation:h-rise .35s ease-out}
+.empty{animation:h-zoom .35s ease-out}
+.tile{animation:h-zoom .35s ease-out}
+.story-avatar{animation:h-flip .35s ease-out}
+.ph b{animation:h-left .35s ease-out}
+.post .acts{animation:h-rise .35s ease-out}
+.post .likes{animation:h-left .35s ease-out}
+.srow b{animation:h-left .35s ease-out}
+.chat-context-menu .mt{animation:h-drop .35s ease-out}
+.chat-shared-image{animation:h-zoom .35s ease-out}
+audio{animation:h-left .35s ease-out}
+.group-chat-top{animation:h-drop .35s ease-out}
+.group-chat-compose{animation:h-rise .35s ease-out}
+.mf{animation:h-rise .35s ease-out}
+.px-repost{animation:h-right .35s ease-out}
+.px-repost img{animation:h-flip .35s ease-out}
+.px-reposts .mt{animation:h-drop .35s ease-out}
+.gc2 h2{animation:h-drop .35s ease-out}
+.gc2-bar{animation:h-rise .35s ease-out}
+.gc2-tile b{animation:h-fade .35s ease-out}
+dialog.md h2{animation:h-drop .35s ease-out}
+dialog.md .btn{animation:h-rise .35s ease-out}
+dialog.md .inp{animation:h-zoom .35s ease-out}
+.px-top{animation:h-drop .35s ease-out}
+.reel .meta .av{animation:h-flip .35s ease-out}
+.youtube-reel-player{animation:h-fade .35s ease-out}
+.home-reel-media{animation:h-fade .35s ease-out}
+.badge{animation:h-beat .35s ease-out}
+.inp:focus{animation:h-glow .35s ease-out}
+textarea:focus{animation:h-glow .35s ease-out}
+.discover-search:focus{animation:h-squash .35s ease-out}
+.chat-message-search:focus{animation:h-glow .35s ease-out}
+.group-chat-search:focus{animation:h-glow .35s ease-out}
+.ni.on{animation:h-squash .35s ease-out}
+.heart.on{animation:h-jelly .35s ease-out}
+.rb.on{animation:h-jelly .35s ease-out}
+.rb.on svg{animation:h-beat .35s ease-out}
+.tabs>.on{animation:h-glow .35s ease-out}
+.px-round.on svg{animation:h-spin .35s ease-out}
+.gc2-btn.off{animation:h-wobble .35s ease-out}
+.gc2-tile.talking{animation:h-beat .35s ease-out}
+.px-flash{animation:h-beat .35s ease-out}
+.px-black #view{animation:h-fade .35s ease-out}
+input[type=checkbox]:checked{animation:h-jelly .35s ease-out}
+input[type=range]:active{animation:h-glow .35s ease-out}
+.post>img{animation:h-zoom .35s ease-out}
+.post video{animation:h-fade .35s ease-out}
+.thr{animation:h-fade .35s ease-out}
+.group-chat-feed{animation:h-fade .35s ease-out}
+#mm{animation:h-drop .35s ease-out}
+.chat-context-menu{animation:h-zoom .35s ease-out}
+.stats b{animation:h-drop .35s ease-out}
+.px-recent{animation:h-left .35s ease-out}
+.story-viewer{animation:h-zoom .35s ease-out}
+.lightbox{animation:h-zoom .35s ease-out}
+.profile-photo-viewer img{animation:h-flip .35s ease-out}
+.mb{animation:h-fade .35s ease-out}
+.ph{animation:h-left .35s ease-out}
+.grid{animation:h-fade .35s ease-out}
+.gc2-grid{animation:h-rise .35s ease-out}
+.story-viewer button:active{animation:h-press-b .35s ease-out}
+.chat-shared-image:active{animation:h-squash .35s ease-out}
+.tile:active{animation:h-press-b .35s ease-out}
+.ph .av:active{animation:h-spin .35s ease-out}
+.group-members-heading:active{animation:h-nudge .35s ease-out}
+@keyframes h-press-b{50%{scale:.9}}
+@keyframes h-shake{25%{translate:-5px 0}75%{translate:5px 0}}
+@keyframes h-bounce{40%{translate:0 -6px}70%{translate:0 2px}}
+@keyframes h-jelly{30%{scale:1.15 .85}60%{scale:.92 1.08}}
+@keyframes h-nudge{50%{translate:6px 0}}
+@keyframes h-squash{50%{scale:1.05 .93}}
+@keyframes h-spin{to{rotate:1turn}}
+@keyframes h-wobble{25%{rotate:-7deg}75%{rotate:7deg}}
+@keyframes h-jump{50%{translate:0 -7px}}
+@keyframes h-swing{30%{rotate:18deg}60%{rotate:-12deg}}
+@keyframes h-beat{30%{scale:1.3}60%{scale:.95}}
+@keyframes h-zoom{from{scale:.82;opacity:0}}
+@keyframes h-rise{from{translate:0 16px;opacity:0}}
+@keyframes h-drop{from{translate:0 -14px;opacity:0}}
+@keyframes h-left{from{translate:-16px 0;opacity:0}}
+@keyframes h-right{from{translate:16px 0;opacity:0}}
+@keyframes h-flip{from{rotate:y 90deg;opacity:0}}
+@keyframes h-fade{from{opacity:0}}
+@keyframes h-glow{50%{filter:brightness(1.35)}}
+html.rm *{animation:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
