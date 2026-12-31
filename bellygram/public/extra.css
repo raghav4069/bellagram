@@ -5027,3 +5027,6 @@ html:not(#_) dialog[open]:not(.gc2){animation:px-up .18s ease-out!important}
 .tl-plus,.tl-arch{flex:0 0 auto;background:none;border:0;color:inherit;font-size:22px;padding:6px}
 html.tl-contrast{filter:contrast(1.25)}
 html.tl-onehand #view{padding-top:28vh!important}
+
+/* lock */
+.px-lock{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:30vh 28px;box-sizing:border-box;background:#0e0c0e;color:#fff;text-align:center}
