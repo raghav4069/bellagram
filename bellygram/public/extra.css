@@ -5030,3 +5030,45 @@ html.tl-onehand #view{padding-top:28vh!important}
 
 /* lock */
 .px-lock{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:30vh 28px;box-sizing:border-box;background:#0e0c0e;color:#fff;text-align:center}
+
+/* classic insta layout */
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) body{--ib:#000;--if:#f5f5f5;--il:#262626;--is:#121212;background:var(--ib)!important;color:var(--if)}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) :is(#app,#view,#view .hm,#view .dm,#view .dml){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) :is(#mtop,#sb){background:var(--ib)!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #mtop{border-bottom:1px solid var(--il)!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #sb{border-top:1px solid var(--il)!important;left:0!important;right:0!important;bottom:0!important;width:100%!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) .ni{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) .ni.on,.ni.on svg{color:var(--if)!important;stroke-width:2.8}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) .ni span:not(:has(svg)),.ni small{display:none!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) :is(.post,.home-reel-card){background:transparent!important;border:0!important;border-bottom:1px solid var(--il)!important;border-radius:0!important;box-shadow:none!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #view .srow{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:8px 4px!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #view .srow .av{width:56px;height:56px}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) .story .ring{background:conic-gradient(#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75)!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) .btn{background:var(--il)!important;color:var(--if)!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) .btn.pri{background:#0095f6!important;color:#fff!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) .inp{background:var(--il)!important;border:0!important;border-radius:12px!important;color:var(--if)!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) .bub{background:var(--il)!important;border-radius:20px!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) .bub.me{background:linear-gradient(135deg,#7638fa,#3b82f6)!important;color:#fff!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #view .profile-hero{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:flex-start!important;text-align:left!important;background:transparent!important;border:0!important;border-radius:0!important;padding:8px 0!important;gap:14px}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #view .profile-hero>*{align-items:flex-start;justify-content:flex-start}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #view .profile-hero .profile-stats{background:transparent!important;border:0!important;padding:0!important;justify-content:space-between}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #view .profile-hero .profile-stats>*{display:flex;flex-direction:column;align-items:center;background:transparent!important;padding:0!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #view .profile-hero .profile-actions{justify-content:flex-start}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #view .profile-hero .profile-actions .btn{flex:1}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #view .profile-hero .av{box-shadow:none!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #view .tabs{background:transparent!important;border:0!important;border-top:1px solid var(--il)!important;border-radius:0!important;padding:0!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #view .tabs>*{background:transparent!important;border-radius:0!important;flex:1}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #view .tabs>.on{color:var(--if)!important;border-bottom:2px solid var(--if)!important;box-shadow:none!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #view .grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:2px!important}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___) #view .grid>*{border-radius:0!important;aspect-ratio:1;object-fit:cover}
+html[data-theme="instagram"][data-a="light"]:not(#_):not(#__):not(#___):not(#____) body{--ib:#fff;--if:#111;--il:#efefef;--is:#fafafa}
+
+.ig-gone{display:none!important}
+.mn-card{border:1px solid #8883;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;flex-shrink:0;margin-bottom:6px}
+.mn-card>.sl{border:0!important;border-radius:0!important;width:100%}
+.sg{font-size:11px!important;letter-spacing:.12em;text-transform:uppercase;opacity:.6;margin:18px 6px 8px!important}
+html:not(#_) #view .srow :is(.px-pin:not(.on),.tl-arch,.px-folder){display:none!important}
+html:not(#_) #view .chat-list-more-menu{left:auto!important;right:-90px!important;min-width:180px!important}
+.ig-burst{position:fixed;z-index:30000;translate:-50% -50%;pointer-events:none;color:#fff;animation:ig-burst .7s ease-out forwards}
+.ig-burst svg{fill:currentColor}
+@keyframes ig-burst{0%{scale:.3;opacity:0}30%{scale:1.1;opacity:1}100%{scale:1;opacity:0}}
