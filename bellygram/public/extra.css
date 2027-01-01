@@ -5281,8 +5281,8 @@ html.reels-active .reels-page .reel .rail .rb:active svg{transform:scale(1.18)!i
 
 /* Reels refinement: clear tabs, compact actions, reliable touch targets */
 html.reels-active .reels-page .reel-top-switcher{
- left:58px!important;right:auto!important;top:calc(10px + env(safe-area-inset-top,0px))!important;
- width:auto!important;max-width:calc(100vw - 116px)!important;z-index:10050!important;
+ left:50%!important;right:auto!important;top:calc(10px + env(safe-area-inset-top,0px))!important;
+ width:max-content!important;max-width:calc(100vw - 120px)!important;transform:translateX(-50%)!important;z-index:10050!important;
 }
 html.reels-active .reel-section-tabs{
  display:flex!important;align-items:center!important;gap:7px!important;padding:4px!important;
