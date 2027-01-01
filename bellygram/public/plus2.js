@@ -21,7 +21,7 @@ const short=new Intl.NumberFormat('en',{notation:'compact'});
 function scan(){
  $$('.profile-stats b').forEach(b=>{if(/^\d{4,}$/.test(b.textContent))b.textContent=short.format(+b.textContent)});
  $$('.reels-page .reel').forEach(s=>{if(!s.r)return;if(hidden().includes(s.r.id)){s.remove();return}const rail=s.querySelector('.rail');if(rail&&!rail.querySelector('.rb-hide'))rail.append(h('button',{className:'rb rb-hide',onclick:()=>{localStorage.pxHidden=JSON.stringify([...hidden(),s.r.id].slice(-500));s.querySelector('video')?.pause();s.remove()}},ic('close'),h('small',{},'Hide')))});
- const m=document.getElementById('mm');if(m&&!m.querySelector('.px-blackbtn'))m.append(h('button',{className:'mi px-blackbtn',onclick:()=>{const on=root.classList.toggle('px-black');localStorage.pxBlack=on?'1':''}},ic('moon',20),'True black'));
+ const m=document.getElementById('mm');if(m&&!m.querySelector('.px-blackbtn'))m.
 }
 if(localStorage.pxBlack)root.classList.add('px-black');
 let queued=0;new MutationObserver(()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;scan()})}).observe(document.body,{childList:true,subtree:true});
