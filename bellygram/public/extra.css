@@ -5500,3 +5500,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 
 /* reels full screen */
 html.reels-active{zoom:1!important}
+
+/* youtube controls */
+html body .reels-page .reel.px-ytc .pl>:not(iframe){display:none!important}
+html body .reels-page .reel.px-ytc .pl>iframe{pointer-events:auto!important}
