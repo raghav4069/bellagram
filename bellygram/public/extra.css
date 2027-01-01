@@ -5350,3 +5350,34 @@ html.reels-active .reels-page .reel .pl .reel-gesture-layer{z-index:2!important}
 html.reels-active .reels-page .reel .pl .reel-mute{z-index:7!important}
 
 
+
+
+/* Reels final edge-to-edge frame and right-side action rail */
+html.reels-active body #view .reels-page,
+html.reels-active body #view .reels-page .rw,
+html.reels-active body #view .reels-page #rv{
+ width:100vw!important;max-width:none!important;margin:0!important;
+}
+html.reels-active body #view .reels-page #rv>.reel{
+ width:100vw!important;height:100dvh!important;min-height:100dvh!important;
+ max-height:100dvh!important;margin:0!important;padding:0!important;
+}
+html.reels-active body #view .reels-page #rv>.reel>.pl{
+ inset:0!important;width:100vw!important;height:100dvh!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+}
+html.reels-active body #view .reels-page #rv>.reel>.pl>video,
+html.reels-active body #view .reels-page #rv>.reel>.pl>iframe{
+ width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ object-fit:cover!important;object-position:center!important;margin:0!important;
+}
+html.reels-active body #view .reels-page #rv>.reel>.rail{
+ position:absolute!important;z-index:30!important;right:8px!important;left:auto!important;
+ top:auto!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ width:54px!important;max-width:54px!important;gap:9px!important;
+ margin:0!important;padding:0!important;transform:none!important;
+}
+html.reels-active body #view .reels-page #rv>.reel>.meta{
+ left:10px!important;right:70px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+}
