@@ -5413,3 +5413,22 @@ html.reels-active body #view .reels-page #rv>.reel>.meta{
  width:auto!important;max-width:none!important;padding:30px 68px 8px 8px!important;
  box-sizing:border-box!important;pointer-events:none!important;
 }
+
+
+/* Reels media correction: the top tab gap belongs to the media frame, not a second iframe offset. */
+html.reels-active body #view .reels-page #rv>.reel>.pl{
+ top:calc(58px + env(safe-area-inset-top,0px))!important;
+ bottom:0!important;left:0!important;right:0!important;
+ height:auto!important;display:block!important;overflow:hidden!important;
+}
+html.reels-active body #view .reels-page #rv>.reel>.pl>video,
+html.reels-active body #view .reels-page #rv>.reel>.pl>iframe{
+ position:absolute!important;inset:0!important;display:block!important;
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+ margin:0!important;object-fit:contain!important;object-position:center center!important;
+}
+html.reels-active body .reels-page .reel .pl>iframe.youtube-reel-player,
+html.reels-active body .reels-page #rv>.reel>.pl>iframe.youtube-reel-player{
+ top:0!important;left:0!important;right:0!important;bottom:0!important;
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+}
