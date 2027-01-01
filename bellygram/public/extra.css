@@ -5504,3 +5504,8 @@ html.reels-active{zoom:1!important}
 /* youtube controls */
 html body .reels-page .reel.px-ytc .pl>:not(iframe){display:none!important}
 html body .reels-page .reel.px-ytc .pl>iframe{pointer-events:auto!important}
+
+/* auto scroll */
+html body .reels-page .reel .pl>.reel-gesture-layer{position:absolute!important;inset:0!important;z-index:4!important}
+html body .reels-page .px-scroll{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:10002;width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid #fff4;background:#0008;color:#fff}
+html body .reels-page .px-scroll.on{background:#fff;color:#000}
