@@ -5348,3 +5348,17 @@ html.reels-active.reels-actions-hidden .reels-page .reel .rail{
 html.reels-active .reels-page .reel .rail>.reel-more-menu[hidden]{display:none!important}
 html.reels-active .reels-page .reel .pl .reel-gesture-layer{z-index:2!important}
 html.reels-active .reels-page .reel .pl .reel-mute{z-index:7!important}
+
+
+/* Reels layout: centered section switcher and lower-right action rail */
+html.reels-active .reels-page .reel-top-switcher{
+ left:50%!important;right:auto!important;top:calc(10px + env(safe-area-inset-top,0px))!important;
+ transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100vw - 24px)!important;
+}
+html.reels-active .reels-page .reel .rail{
+ right:12px!important;bottom:calc(48px + env(safe-area-inset-bottom,0px))!important;
+ gap:11px!important;width:54px!important;
+}
+html.reels-active .reels-page .reel .meta{
+ right:72px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+}
