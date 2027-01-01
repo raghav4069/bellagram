@@ -7,12 +7,13 @@ const label=b=>b.querySelector('small')?.textContent.trim()||'';
 const KEEP=/^(like|save|comment|share|more|\d.*|)$/i;
 const current=()=>$$('.reels-page .reel').find(r=>{const b=r.getBoundingClientRect();return b.top<innerHeight/2&&b.bottom>innerHeight/2});
 function cleanReels(){
- $$('.reels-page .reel .rail button').forEach(b=>{
-  const t=(b.innerText||b.textContent||'').replace(/\s+/g,' ').trim().toLowerCase();
-  if(/^(copy link|auto on|auto next|more|original|follow|collect|repost)$/.test(t))b.remove();
+ $$('.reels-page .reel .rail').forEach(rail=>{
+  const buttons=$$('button',rail);
+  buttons.slice(4).forEach(button=>button.remove());
+  rail.querySelectorAll('.rb-more,.rb-auto,.rb-link,.reel-more-menu').forEach(button=>button.remove());
  });
- $$('.reels-page .reel .rail .rb-more,.reels-page .reel .rail .rb-auto,.reels-page .px-top .px-auto').forEach(b=>b.remove());
- const top=document.querySelector('.reels-page .px-top');if(top&&!top.querySelector('button'))top.remove();
+ const top=document.querySelector('.reels-page .px-top');
+ if(top){top.querySelector('.px-auto')?.remove();if(!top.querySelector('button'))top.remove()}
 }
 function state(){const top=document.querySelector('.px-top');if(!top)return;top.querySelector('.px-auto').classList.toggle('on',localStorage.pxAuto==='1');const m=current()?.querySelector('.reel-mute');top.querySelector('.px-mute').replaceChildren(ic(m?.title.startsWith('Unmute')?'volume-x':'volume-2',18))}
 const MENU=[[/^reply/i,'reply'],[/^(un)?pin/i,'pin'],[/^edit/i,'edit'],[/^(delete|unsend|remove)/i,'trash'],[/^forward/i,'forward'],[/^copy/i,'copy']];
