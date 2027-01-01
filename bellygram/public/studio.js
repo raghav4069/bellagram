@@ -3,7 +3,7 @@
 const root=document.documentElement;
 const OPTS={accent:['Accent colour',['#0a84ff','#30d158','#ff375f','#bf5af2','#ff9f0a','#64d2ff'],['Blue','Green','Pink','Purple','Orange','Aqua']],glass:['Glass strength',['16px','28px','6px'],['Medium','Strong','Light']],radius:['Corners',['20px','28px','10px'],['Soft','Round','Sharp']],bubble:['Chat bubbles',['grad','solid','outline'],['Gradient','Solid','Outline']],size:['Text size',['1','1.08','0.94'],['Normal','Large','Small']],motion:['Motion',['full','less'],['Full','Reduced']]};
 let cfg={};try{cfg=JSON.parse(localStorage.bellyStudio||'{}')}catch{}
-const val=k=>OPTS[k][1].includes(cfg[k])?cfg[k]:OPTS[k][1][0];
+const val=k=>OPTS[k][1].includes(cfg[k])?cfg[k]:(k==='accent'?'#30d158':OPTS[k][1][0]);
 function apply(){root.classList.add('ios');root.style.setProperty('--ac',val('accent'));root.style.setProperty('--bl',val('glass'));root.style.setProperty('--rd',val('radius'));root.dataset.bubble=val('bubble');root.style.zoom=val('size');root.classList.toggle('ios-calm',val('motion')==='less')}
 function studio(){
  const body=h('div');
