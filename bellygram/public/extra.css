@@ -5104,3 +5104,29 @@ html[data-theme="instagram"]:not(#_):not(#__):not(#___) dialog.md:not(.group-cha
 html[data-theme="instagram"]:not(#_):not(#__):not(#___) .chat-context-menu{background:var(--is)!important;border-radius:14px!important}
 html[data-theme="instagram"]:not(#_):not(#__):not(#___) .mn-card,.sl{background:transparent!important;border:0!important;border-radius:0!important}
 html[data-theme="instagram"]:not(#_):not(#__):not(#___) .sl{padding:14px 4px!important}
+
+/* settings rebuild */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) body{--gl:#ffffff0d;--gl2:#ffffff1a}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) :is(#view .set,#view .setl,#view .setr){background:transparent!important;border:0!important;box-shadow:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .su-hero{display:flex;align-items:center;gap:14px;padding:16px;margin:4px 0 12px;border-radius:24px;border:1px solid var(--gl2);background:linear-gradient(135deg,var(--gl2),var(--gl))}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .su-who{display:flex;flex-direction:column;flex:1;min-width:0}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .su-who small{opacity:.6}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .su-quick{display:flex;gap:8px;overflow-x:auto;margin:10px 0 2px;flex-shrink:0}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .su-chip{border:1px solid var(--gl2);background:var(--gl);color:inherit;border-radius:99px;padding:8px 14px;font-size:13px;white-space:nowrap}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .settings-search{position:sticky;top:64px;z-index:5;border-radius:18px!important;border:1px solid var(--gl2)!important;background:#8882!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .mn-card{background:var(--gl)!important;border:1px solid var(--gl2)!important;border-radius:22px!important;overflow:hidden}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .mn-card>.sl,.sl{display:flex!important;align-items:center;gap:12px;background:transparent!important;border:0!important;border-radius:0!important;padding:13px 14px!important;min-height:54px;text-align:left}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .mn-card>.sl+.sl{border-top:1px solid var(--gl)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .sl:active{background:var(--gl2)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .sl>svg:first-child,.sl>span:first-child:has(svg){box-sizing:content-box;padding:7px;border-radius:12px;background:var(--gl2)}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .setting-chevron{margin-left:auto;opacity:.45}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .sg{opacity:.55;margin:18px 10px 8px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .setr .sr{background:var(--gl)!important;border:1px solid var(--gl2)!important;border-radius:18px!important;padding:14px!important;margin:6px 0}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .setr .btn.back{border-radius:99px!important;background:var(--gl)!important;color:inherit!important;border:1px solid var(--gl2)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .setr .inp{border-radius:16px!important;background:var(--gl)!important;border:1px solid var(--gl2)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) :is(#mtop,#sb){-webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) :is(dialog.md,#mm,.chat-list-more-menu){-webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;border:1px solid var(--gl2)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) :is(.post,.profile-hero,.home-reel-card){content-visibility:visible}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .post{content-visibility:auto}
+html[data-a="light"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) body{--gl:#00000008;--gl2:#00000014}
+html[data-theme="instagram"]:not(#_):not(#__):not(#___):not(#____):not(#_____) :is(#mtop,#sb){background:color-mix(in srgb,var(--ib) 94%,transparent)!important}
