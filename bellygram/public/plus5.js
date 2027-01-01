@@ -8,9 +8,13 @@ const KEEP=/^(like|save|comment|share|more|\d.*|)$/i;
 const current=()=>$$('.reels-page .reel').find(r=>{const b=r.getBoundingClientRect();return b.top<innerHeight/2&&b.bottom>innerHeight/2});
 function cleanReels(){
  $$('.reels-page .reel .rail').forEach(rail=>{
-  const buttons=$$('button',rail);
-  buttons.slice(4).forEach(button=>button.remove());
-  rail.querySelectorAll('.rb-more,.rb-auto,.rb-link,.reel-more-menu').forEach(button=>button.remove());
+  const name=b=>b.querySelector('small')?.textContent.trim()||'';
+  $$(':scope>.rb',rail).forEach((b,i)=>{if(!b.classList.contains('rb-more'))b.classList.toggle('px-moved',!(i===0||/^(save|saved|comment|share)$/i.test(name(b))))});
+  if(rail.querySelector(':scope>.rb-more'))return;
+  rail.append(h('button',{className:'rb rb-more',type:'button',onclick:()=>{
+   const items=$$(':scope>.rb.px-moved:not(.rb-auto)',rail).map(o=>h('button',{className:'btn full',type:'button',onclick:()=>{d.close();o.click()}},name(o)||'Option'));
+   const d=modal([h('div',{className:'mt'},'More'),...items,h('button',{className:'btn full',type:'button',onclick:()=>d.close()},'Close')]);
+  }},ic('create',22),h('small',{},'More')));
  });
  const top=document.querySelector('.reels-page .px-top');
  if(top){top.querySelector('.px-auto')?.remove();if(!top.querySelector('button'))top.remove()}

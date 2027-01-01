@@ -5497,3 +5497,6 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) body .reels-page .reel .rail .rb small{font-size:10px!important}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) body .reels-page .reel .rail .rb.rb-more{display:flex!important}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) body .reels-page .reel .rail :is(.rb.px-moved,.rb-auto){display:none!important}
+
+/* reels full screen */
+html.reels-active{zoom:1!important}
