@@ -42,5 +42,4 @@ document.addEventListener('timeupdate',e=>{const v=e.target,r=v.closest?.('.reel
 let hold,fast;
 document.addEventListener('pointerdown',e=>{const v=e.target.closest?.('.reel .pl')?.querySelector('video');if(v)hold=setTimeout(()=>{fast=v;v.playbackRate=2;toast('2x')},500)},true);
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{clearTimeout(hold);if(fast){fast.playbackRate=1;fast=null}},true));
-new MutationObserver(()=>$$('.reels-page .reel').forEach(s=>{const rail=s.querySelector('.rail');if(s.r&&rail&&!rail.querySelector('.rb-link'))rail.append(h('button',{className:'rb rb-link',onclick:()=>copy(new URL(orig(s.r),location.origin).href)},ic('open'),h('small',{},'Copy link')))})).observe(document.getElementById('view'),{childList:true,subtree:true});
 })();
