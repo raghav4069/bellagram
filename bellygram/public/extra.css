@@ -5902,3 +5902,35 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .set.pane .setl{
 #view .setl .sl>span:first-child:has(svg) svg *{
  stroke:currentColor!important;
 }
+
+
+/* Settings: force every option icon to monochrome; remove all icon fills */
+#view .set .sl svg,
+#view .set .sl svg *,
+#view .set .sl i,
+#view .set .sl .icon,
+#view .set .sl [class*="icon"],
+#view .set .sl [data-lucide]{
+ color:var(--fg)!important;
+ stroke:var(--fg)!important;
+ fill:none!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ filter:grayscale(1)!important;
+ opacity:.9!important;
+}
+#view .set .sl [style*="color"],
+#view .set .sl [style*="background"]{
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#view .set .sl .icon-wrap,
+#view .set .sl .setting-icon,
+#view .set .sl .si,
+#view .set .sl .ico{
+ color:var(--fg)!important;
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ filter:grayscale(1)!important;
+}
