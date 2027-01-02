@@ -5934,3 +5934,33 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .set.pane .setl{
  box-shadow:none!important;
  filter:grayscale(1)!important;
 }
+
+
+
+/* Final settings icon neutralization: target the real span > svg structure */
+#view .setl .sl,
+#view .setl .sl:hover,
+#view .setl .sl:active,
+#view .setl .sl.on{
+ color:var(--fg)!important;
+}
+#view .setl .sl>span:first-child,
+#view .setl .sl>span:first-child:has(svg){
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ color:var(--fg)!important;background:transparent!important;
+ border:0!important;box-shadow:none!important;filter:grayscale(1)!important;
+ opacity:.9!important;
+}
+#view .setl .sl>span:first-child svg,
+#view .setl .sl>span:first-child svg *{
+ color:var(--fg)!important;stroke:var(--fg)!important;
+ fill:none!important;background:transparent!important;
+ filter:grayscale(1)!important;box-shadow:none!important;
+}
+#view .setl .sl>span:first-child svg [fill="currentColor"]{
+ fill:var(--fg)!important;
+}
+#view .setl .sl>span:first-child::before,
+#view .setl .sl>span:first-child::after{
+ background:transparent!important;box-shadow:none!important;
+}
