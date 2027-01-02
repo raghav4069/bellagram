@@ -5957,8 +5957,9 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .set.pane .setl{
  fill:none!important;background:transparent!important;
  filter:grayscale(1)!important;box-shadow:none!important;
 }
-#view .setl .sl>span:first-child svg [fill="currentColor"]{
- fill:var(--fg)!important;
+#view .setl .sl>span:first-child svg [fill="currentColor"],
+#view .setl .sl>span:first-child svg [fill]:not([fill="none"]){
+ fill:none!important;
 }
 #view .setl .sl>span:first-child::before,
 #view .setl .sl>span:first-child::after{
