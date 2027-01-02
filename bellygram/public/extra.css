@@ -5523,3 +5523,18 @@ html body #app #sb .ni{position:relative;z-index:1;background:transparent!import
 .tc-ripple,.tc-spark{position:fixed;pointer-events:none;z-index:30000;border-radius:50%;translate:-50% -50%}
 .tc-ripple{width:70px;height:70px;background:radial-gradient(circle,#ffffff66,transparent 70%)}
 .tc-spark{width:7px;height:7px;background:#ff4d6d}
+
+/* chat polish */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) #sb>.tc-pill{display:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) #view .dml{background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 2px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) #view .chat-title>b{font-size:28px!important;font-weight:800;letter-spacing:-.03em}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) #view .dml input.inp{height:42px;min-height:0;border-radius:14px!important;border:0!important;background:#8882!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) #view .chat-list-heading{margin:10px 2px 6px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) #view .dml .srow{gap:12px;padding:10px 8px!important;margin:0!important;background:transparent!important;border:0!important;border-radius:18px!important;box-shadow:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) #view .dml .srow:active{background:#8882!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) #view .dml .srow .av{width:54px!important;height:54px!important;flex:0 0 54px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) #view .dml .srow b{font-size:15.5px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) #view .chat-list-more,#view .request-shortcut{border:0!important;background:#8882!important;border-radius:99px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .bub{padding:9px 14px!important;border-radius:20px!important;line-height:1.35}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .bub.me{border-bottom-right-radius:6px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .bub:not(.me){border-bottom-left-radius:6px!important}
