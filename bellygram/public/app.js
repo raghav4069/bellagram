@@ -587,7 +587,20 @@ async function handleGroupCallSignal(m){if(m.action==='status'){updateGroupCallB
  
  if(m.action==='full'){callCleanup(false);alert('This group call already has 6 participants.');return}
 }
-/* ---------- messages ---------- */
+/* Shared reel links in direct and group chats */
+function chatReelPreview(body){
+ const text=String(body||'');
+ const yt=text.match(/(?:https?:\\/\\/)?(?:www\\.)?(?:youtube\\.com\\/(?:shorts\\/|watch\\?v=)|youtu\\.be\\/)([A-Za-z0-9_-]{11})/i);
+ const ig=text.match(/(?:https?:\\/\\/)?(?:www\\.)?instagram\\.com\\/(?:reel|reels)\\/([A-Za-z0-9_-]+)/i);
+ if(!yt&&!ig)return null;
+ const vertical=!!ig||/youtube\\.com\\/shorts\\//i.test(text);
+ const src=ig?'https://www.instagram.com/reel/'+encodeURIComponent(ig[1])+'/embed/':'https://www.youtube-nocookie.com/embed/'+yt[1]+'?playsinline=1&rel=0';
+ return h('div',{className:'chat-reel-preview'+(vertical?' vertical':' landscape')},
+  h('iframe',{className:'chat-reel-frame',src,title:ig?'Shared Instagram Reel':'Shared YouTube video',
+   allow:'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen',
+   allowFullscreen:true,loading:'lazy',referrerPolicy:'strict-origin-when-cross-origin'}));
+}
+\n/* ---------- messages ---------- */
 
 async function openGroupCreate(){
  const name=h('input',{className:'inp',placeholder:'Group name (required)',maxLength:60}),query=h('input',{className:'inp',placeholder:'Search people to add'}),results=h('div',{className:'group-picker-results'}),file=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp',hidden:true}),preview=h('div',{className:'group-create-avatar'},av('Group','lg')),chosen=new Map,foot=h('div',{className:'mut sm'},'0 of 40 participants selected · You are included');
@@ -668,7 +681,7 @@ async function openGroupChat(id){
   else if(m.message_type==='video'&&m.media)b.append(h('video',{className:'chat-shared-video',src:m.media,controls:true,playsInline:true,preload:'metadata'}));
   else if(m.message_type==='document'&&m.media)b.append(h('a',{className:'chat-shared-document',href:m.media,target:'_blank',rel:'noopener'},ic('file-text',20),m.body||'Open document'));
   else if(m.message_type==='voice'&&m.media)b.append(h('audio',{className:'group-voice-audio',src:m.media,controls:true,preload:'metadata'}));
-  else b.append(h('div',{},m.body));
+  else {const preview=chatReelPreview(m.body);if(preview)b.append(preview);else b.append(h('div',{},m.body));}
   if(m.edited_at)b.append(h('small',{className:'chat-edited'},' · edited'));b.append(h('time',{},ago(m.created)));
   if(m.reactions?.length)renderMessageReactionRow(b,m,'groups/'+id+'/messages/'+m.id+'/react');
   if(m.deleted_at)return b;
@@ -722,7 +735,7 @@ async function chat(){const list=h('div'),thr=h('div',{className:'dmr'}),res=h('
     audio.addEventListener('pause',()=>{play.replaceChildren(ic('play',16));play.title='Play voice message'});
     audio.addEventListener('ended',()=>{audio.currentTime=0;wave.style.setProperty('--voice-progress',0)});
     fetch(x.media).then(r=>r.arrayBuffer()).then(buf=>{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC();return ctx.decodeAudioData(buf).then(data=>{const samples=data.getChannelData(0),step=Math.max(1,Math.floor(samples.length/bars.length));bars.forEach((bar,i)=>{let peak=0;for(let j=i*step;j<Math.min(samples.length,(i+1)*step);j++)peak=Math.max(peak,Math.abs(samples[j]));bar.style.setProperty('--bar-height',Math.max(12,peak*100)+'%')});ctx.close()})}).catch(()=>{});
-   }else {const yt=String(x.body||'').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);if(yt){b.append(h('div',{className:'chat-reel-preview'},h('iframe',{src:'https://www.youtube-nocookie.com/embed/'+yt[1]+'?playsinline=1&rel=0',title:'Shared video',allow:'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share',allowFullscreen:true,loading:'lazy'})))}else b.append(linkify(x.body))}if(x.edited_at)b.append(h('small',{className:'chat-edited'},' · edited'));
+   }else {const preview=chatReelPreview(x.body);if(preview)b.append(preview);else b.append(linkify(x.body))}if(x.edited_at)b.append(h('small',{className:'chat-edited'},' · edited'));
    if(x.reactions?.length)renderMessageReactionRow(b,x,'chat/'+encodeURIComponent(peer)+'/messages/'+x.id+'/react');
    if(x.mine&&x.id===lastMineId&&x.read_at)b.append(h('small',{className:'chat-seen-indicator'},'Seen'));
     const openMessageMenu=()=>{
