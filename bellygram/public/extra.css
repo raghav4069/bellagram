@@ -5888,3 +5888,17 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .set.pane .setl{
  html.ios:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .set.pane .setl,
  html:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .set.pane .setl{display:none!important}
 }
+
+
+/* Instagram-like settings icon ink: same foreground as labels, adapts to theme */
+#view .setl .sl>svg:first-child,
+#view .setl .sl>span:first-child:has(svg),
+#view .setl .sl .setting-icon,
+#view .setl .sl [data-icon]{
+ color:var(--fg)!important;stroke:currentColor!important;fill:none!important;
+ opacity:.96!important;
+}
+#view .setl .sl>svg:first-child *,
+#view .setl .sl>span:first-child:has(svg) svg *{
+ stroke:currentColor!important;
+}
