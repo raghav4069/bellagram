@@ -5525,7 +5525,6 @@ html body #app #sb .ni{position:relative;z-index:1;background:transparent!import
 .tc-spark{width:7px;height:7px;background:#ff4d6d}
 
 /* chat polish */
-html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) #sb>.tc-pill{display:none!important}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) #view .dml{background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 2px!important}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) #view .chat-title>b{font-size:28px!important;font-weight:800;letter-spacing:-.03em}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) #view .dml input.inp{height:42px;min-height:0;border-radius:14px!important;border:0!important;background:#8882!important}
@@ -5538,3 +5537,17 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .bub{padding:9px 14px!important;border-radius:20px!important;line-height:1.35}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .bub.me{border-bottom-right-radius:6px!important}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .bub:not(.me){border-bottom-left-radius:6px!important}
+
+/* sliding bar and notes */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) #sb .ni.on::before,#sb nav .ni.on::before{display:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) #sb>.tc-pill{display:block!important;top:0;border-radius:26px;background:linear-gradient(160deg,color-mix(in srgb,var(--ac,#2fbf71) 38%,transparent),color-mix(in srgb,var(--ac,#2fbf71) 16%,transparent))!important;border:1px solid #ffffff33}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) #view .notes-strip{display:flex!important;gap:14px;overflow-x:auto;padding:6px 4px 10px;align-items:flex-end}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) #view .note-card{flex:0 0 86px;display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent!important;border:0!important;box-shadow:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) #view .note-card>:first-child{position:relative;width:86px;border-radius:18px!important;border:1px solid #ffffff1f!important;box-shadow:0 6px 16px #0004!important;text-align:center;overflow:hidden;font-size:12px;padding:8px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) dialog .ig-text,dialog textarea.note-editor{border-radius:22px!important;text-align:center;font-size:20px;min-height:110px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) dialog .note-view-preview{border-radius:28px!important;min-height:160px!important}
+.nt-reply{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.nt-chips{display:flex;gap:6px;overflow-x:auto;padding:2px}
+.nt-chip{border:0;border-radius:99px;padding:8px 13px;background:#8883;color:inherit;font-size:13px;white-space:nowrap}
+.nt-row{display:flex;gap:8px}.nt-row .inp{flex:1;min-width:0}
+.nt-count{align-self:flex-end;opacity:.6}

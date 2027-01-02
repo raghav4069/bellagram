@@ -8,9 +8,12 @@ const move=(el,frames,ms=420)=>{if(el&&!calm())el.animate(frames,{duration:ms,ea
 function pill(target,animate){
  const bar=document.getElementById('sb');if(!bar||!target)return;
  let p=bar.querySelector(':scope>.tc-pill');if(!p){p=document.createElement('i');p.className='tc-pill';bar.prepend(p);animate=false}
- const b=bar.getBoundingClientRect(),t=target.getBoundingClientRect();if(!t.width||b.height>b.width)return p.remove();
- p.style.transition=animate&&!calm()?'transform .42s '+SPRING+',width .42s '+SPRING:'none';
- p.style.width=t.width+'px';p.style.height=t.height+'px';p.style.top=(t.top-b.top-bar.clientTop)+'px';p.style.transform='translateX('+(t.left-b.left-bar.clientLeft)+'px)';
+ if(!target.offsetWidth||bar.offsetHeight>bar.offsetWidth)return p.remove();
+ let x=0,y=0,n=target;while(n&&n!==bar){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}
+ const to='translate('+x+'px,'+y+'px)',moved=p.style.transform!==to;
+ p.style.transition=animate&&!calm()?'transform .45s '+SPRING+',width .45s '+SPRING:'none';
+ p.style.width=target.offsetWidth+'px';p.style.height=target.offsetHeight+'px';p.style.transform=to;
+ if(animate&&moved&&!calm())p.animate([{scale:'1 1'},{scale:'1.25 .82',offset:.35},{scale:'.94 1.06',offset:.7},{scale:'1 1'}],{duration:480,easing:'ease-out'});
 }
 const sync=()=>{const on=document.querySelector('#sb .ni.on'),p=document.querySelector('#sb>.tc-pill');if(on&&(!p||!p.dataset.hold))pill(on,!!p)};
 function ripple(el,x,y){
