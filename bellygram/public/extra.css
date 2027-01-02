@@ -5877,3 +5877,14 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .set.pane .setl{
  html.ios:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .setr,
  html:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .setr{display:block!important;background:transparent!important}
 }
+
+@media(max-width:899px){
+ html.ios:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .set.pane .setr,
+ html:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .set.pane .setr{
+  display:block!important;min-height:calc(100dvh - 90px)!important;
+  padding:14px 16px 96px!important;background:transparent!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+ }
+ html.ios:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .set.pane .setl,
+ html:not(#_):not(#__):not(#___):not(#____):not(#_____) #view .set.pane .setl{display:none!important}
+}
