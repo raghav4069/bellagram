@@ -5515,3 +5515,11 @@ html body .reels-page .px-scroll.on{background:#fff;color:#000}
 .px-heart{position:fixed;z-index:30000;pointer-events:none;translate:-50% -50%;filter:drop-shadow(0 6px 14px #0006)}
 .px-heart svg{display:block;animation:px-bounce 1s cubic-bezier(.3,.7,.4,1) forwards!important}
 @keyframes px-bounce{0%{transform:scale(0) rotate(-20deg)}25%{transform:scale(1.35) rotate(8deg)}40%{transform:scale(.85)}55%{transform:scale(1.12)}68%{transform:scale(1)}100%{transform:translateY(-70px) scale(.8);opacity:0}}
+
+/* touch feedback */
+.tc-pill{position:absolute;left:0;z-index:0;border-radius:24px;pointer-events:none;background:linear-gradient(160deg,#ffffff38,#ffffff12);box-shadow:inset 0 1px #ffffff55,0 4px 14px #0003}
+html[data-a="light"] .tc-pill{background:#0000000f}
+html body #app #sb .ni{position:relative;z-index:1;background:transparent!important;-webkit-tap-highlight-color:transparent;touch-action:none}
+.tc-ripple,.tc-spark{position:fixed;pointer-events:none;z-index:30000;border-radius:50%;translate:-50% -50%}
+.tc-ripple{width:70px;height:70px;background:radial-gradient(circle,#ffffff66,transparent 70%)}
+.tc-spark{width:7px;height:7px;background:#ff4d6d}
