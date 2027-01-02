@@ -590,17 +590,18 @@ async function handleGroupCallSignal(m){if(m.action==='status'){updateGroupCallB
 /* Shared reel links in direct and group chats */
 function chatReelPreview(body){
  const text=String(body||'');
- const yt=text.match(/(?:https?:\\/\\/)?(?:www\\.)?(?:youtube\\.com\\/(?:shorts\\/|watch\\?v=)|youtu\\.be\\/)([A-Za-z0-9_-]{11})/i);
- const ig=text.match(/(?:https?:\\/\\/)?(?:www\\.)?instagram\\.com\\/(?:reel|reels)\\/([A-Za-z0-9_-]+)/i);
+ const yt=text.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:shorts\/|watch\?v=)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+ const ig=text.match(/(?:https?:\/\/)?(?:www\.)?instagram\.com\/(?:reel|reels)\/([A-Za-z0-9_-]+)/i);
  if(!yt&&!ig)return null;
- const vertical=!!ig||/youtube\\.com\\/shorts\\//i.test(text);
+ const vertical=!!ig||/youtube\.com\/shorts\//i.test(text);
  const src=ig?'https://www.instagram.com/reel/'+encodeURIComponent(ig[1])+'/embed/':'https://www.youtube-nocookie.com/embed/'+yt[1]+'?playsinline=1&rel=0';
  return h('div',{className:'chat-reel-preview'+(vertical?' vertical':' landscape')},
   h('iframe',{className:'chat-reel-frame',src,title:ig?'Shared Instagram Reel':'Shared YouTube video',
    allow:'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen',
    allowFullscreen:true,loading:'lazy',referrerPolicy:'strict-origin-when-cross-origin'}));
 }
-\n/* ---------- messages ---------- */
+
+/* ---------- messages ---------- */
 
 async function openGroupCreate(){
  const name=h('input',{className:'inp',placeholder:'Group name (required)',maxLength:60}),query=h('input',{className:'inp',placeholder:'Search people to add'}),results=h('div',{className:'group-picker-results'}),file=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp',hidden:true}),preview=h('div',{className:'group-create-avatar'},av('Group','lg')),chosen=new Map,foot=h('div',{className:'mut sm'},'0 of 40 participants selected · You are included');
